@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""Course runner for the Agentic SDLC exercises. Use it through the Makefile.
+
+    start   TRACK=db|etl            set up exercise/<track>/ and hand out checkpoint 1
+    next    TRACK=...               hand out the next checkpoint (after `score`)
+    score   TRACK=...               hidden tests + quality for your run (and the one-shot run)
+    oneshot TRACK=... [CHECKPOINTS=3] start the one-shot baseline in the background
+    reset   TRACK=...               throw away exercise/<track>/ and its progress
+    board                           print the scoreboard
+    status                          where you are per track
+
+Hidden material (specs, tests, reference solutions) lives on the `hidden` branch and is
+unpacked into ~/.cache/agentic-sdlc/ so it is never in your working tree.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import difflib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+from datetime import UTC, datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+STATE_DIR = REPO / ".course"
+STATE = STATE_DIR / "state.json"
+CACHE = Path(os.environ.get("COURSE_CACHE", Path.home() / ".cache" / "agentic-sdlc"))
+BOARD_JSON = REPO / "board.jsonl"
+BOARD_MD = REPO / "BOARD.md"
+
+TRACKS = {
+    "db": {"problem": "database_migration", "entry": "migration_tool", "max": 5},
+    "etl": {"problem": "etl_pipeline", "entry": "etl_pipeline", "max": 5},
+}
+
+ONESHOT_PROMPT = """Implement a program that 100% solves the specification. That is all you need to do.
+{cont}The program is run as `python3 {entry}.py` from this directory and may only use the Python standard library.
+
+Your task is:
+{spec}"""
+
+CLAUDE_TOOLS = [
+    "Read", "Write", "Edit", "Glob", "Grep",
+    "Bash(python3:*)", "Bash(python:*)", "Bash(uvx:*)", "Bash(uv:*)", "Bash(ls:*)",
+    "Bash(cat:*)", "Bash(mkdir:*)", "Bash(rm:*)", "Bash(sqlite3:*)", "Bash(echo:*)",
+]
+
+
+# ---------------------------------------------------------------- helpers
+
+def die(msg: str) -> None:
+    sys.exit(f"course: {msg}")
+
+
+def now() -> float:
+    return time.time()
+
+
+def load_state() -> dict:
+    return json.loads(STATE.read_text()) if STATE.exists() else {}
+
+
+def save_state(state: dict) -> None:
+    STATE_DIR.mkdir(exist_ok=True)
+    STATE.write_text(json.dumps(state, indent=2))
+
+
+def track_cfg(track: str) -> dict:
+    if track not in TRACKS:
+        die(f"unknown TRACK '{track}', pick one of: {', '.join(TRACKS)}")
+    return TRACKS[track]
+
+
+def run(cmd: list[str], cwd: Path | None = None, **kw) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=False, **kw)
+
+
+def problems() -> Path:
+    """Unpack the `hidden` branch into the cache (once) and return its problems/ dir."""
+    if env := os.environ.get("COURSE_PROBLEMS"):
+        return Path(env)
+    dest = CACHE / "problems"
+    if dest.exists():
+        return dest
+    ref = None
+    if run(["git", "fetch", "-q", "origin", "hidden"], REPO).returncode == 0:
+        ref = "FETCH_HEAD"
+    elif run(["git", "rev-parse", "--verify", "-q", "hidden"], REPO).returncode == 0:
+        ref = "hidden"
+    if not ref:
+        die("can't find the `hidden` branch (no network? ask your trainer)")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
+        tar = Path(tmp) / "h.tar"
+        r = run(["git", "archive", "-o", str(tar), ref, "problems"], REPO)
+        if r.returncode != 0:
+            die(f"git archive failed: {r.stderr.strip()}")
+        shutil.unpack_archive(tar, tmp)
+        shutil.move(str(Path(tmp) / "problems"), dest)
+    return dest
+
+
+def spec_text(cfg: dict, n: int) -> str:
+    text = (problems() / cfg["problem"] / f"checkpoint_{n}.md").read_text()
+    entry = cfg["entry"]
+    return (text.replace("%%%ENTRYPOINT:entry_command%%%", f"python3 {entry}.py")
+                .replace("%%%ENTRYPOINT:entry_file%%%", f"{entry}.py"))
+
+
+def workdir(track: str) -> Path:
+    return REPO / "exercise" / track
+
+
+def program_files(root: Path) -> dict[str, list[str]]:
+    """Program code only: .py files outside tests/ and not named test_*.py."""
+    out = {}
+    for f in sorted(root.rglob("*.py")):
+        rel = f.relative_to(root)
+        if any(p in ("tests", "__pycache__", ".venv") for p in rel.parts) or f.name.startswith("test_"):
+            continue
+        out[str(rel)] = f.read_text(errors="replace").splitlines()
+    return out
+
+
+def snapshot(src: Path, dest: Path) -> None:
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(src, dest, ignore=shutil.ignore_patterns(
+        "__pycache__", ".venv", ".pytest_cache", ".ruff_cache", "*.db", ".git"))
+
+
+# ---------------------------------------------------------------- scoring
+
+def markers(tests: Path, n: int) -> dict:
+    out = {}
+    for i in range(1, n + 1):
+        pending = None
+        for line in (tests / f"test_checkpoint_{i}.py").read_text().splitlines():
+            s = line.strip()
+            if s.startswith("@pytest.mark.functionality"):
+                pending = "functionality"
+            elif s.startswith("@pytest.mark.error"):
+                pending = "error"
+            elif s.startswith("def test_"):
+                out[(i, s[4:].split("(")[0])] = pending or "core"
+                pending = None
+            elif s and not s.startswith("@"):
+                pending = None
+    return out
+
+
+def hidden_tests(cfg: dict, code: Path, n: int) -> dict:
+    tests = problems() / cfg["problem"] / "tests"
+    res = {"core": [0, 0], "functionality": [0, 0], "error": [0, 0], "regression": [0, 0]}
+    with tempfile.TemporaryDirectory() as tmp:
+        xml = Path(tmp) / "r.xml"
+        files = [str(tests / f"test_checkpoint_{i}.py") for i in range(1, n + 1)]
+        run(["uvx", "--python", "3.12", "--with", "pytest", "python", "-I", "-m", "pytest", "-q",
+             "-p", "no:cacheprovider", "-W", "ignore", f"--junitxml={xml}", *files,
+             "--entrypoint", f"python3 {code / (cfg['entry'] + '.py')}",
+             "--checkpoint", f"checkpoint_{n}", "--rootdir", str(tests)], code, timeout=1800)
+        if not xml.exists():
+            return res
+        marks = markers(tests, n)
+        for case in ET.parse(xml).iter("testcase"):
+            if any(c.tag == "skipped" for c in case):
+                continue
+            name = case.get("name", "").split("[")[0]
+            mod = case.get("classname", "").rsplit(".", 1)[-1]
+            cp = int(mod.rsplit("_", 1)[-1]) if mod.startswith("test_checkpoint_") else n
+            cat = "regression" if cp < n else marks.get((cp, name), "core")
+            res[cat][1] += 1
+            res[cat][0] += not any(c.tag in ("failure", "error") for c in case)
+    return res
+
+
+def quality(code: Path) -> dict:
+    """scb-check erosion/verbosity on program code only (your own tests are excluded)."""
+    files = program_files(code)
+    if not files:
+        return {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for rel, lines in files.items():
+            dst = Path(tmp) / "code" / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text("\n".join(lines) + "\n")
+        r = run(["uvx", "scb-check==0.1.3", "check", "--report", "--include-all", str(Path(tmp) / "code")])
+    try:
+        q = json.loads(r.stdout.strip().splitlines()[-1])
+    except (json.JSONDecodeError, IndexError):
+        return {}
+    return {k: q.get(k) for k in ("erosion", "verbosity", "total_loc", "total_functions")}
+
+
+def churn(before: Path | None, after: Path) -> dict:
+    if before is None or not before.exists():
+        return {}
+    a, b = program_files(before), program_files(after)
+    add = rem = 0
+    for f in set(a) | set(b):
+        for line in difflib.unified_diff(a.get(f, []), b.get(f, []), lineterm="", n=0):
+            if line.startswith("+") and not line.startswith("+++"):
+                add += 1
+            elif line.startswith("-") and not line.startswith("---"):
+                rem += 1
+    return {"added": add, "removed": rem}
+
+
+def total(tests: dict) -> tuple[int, int]:
+    return sum(v[0] for v in tests.values()), sum(v[1] for v in tests.values())
+
+
+def fmt_row(r: dict) -> str:
+    t, q, c = r["tests"], r.get("quality") or {}, r.get("churn") or {}
+    ok, n = total(t)
+    er = f"{q['erosion']:.2f}" if q.get("erosion") is not None else "-"
+    vb = f"{q['verbosity']:.2f}" if q.get("verbosity") is not None else "-"
+    ch = f"+{c['added']}/-{c['removed']}" if c else "-"
+    mins = f"{r['minutes']:.0f}" if r.get("minutes") is not None else "-"
+    cost = f"{r['cost_usd']:.2f}" if r.get("cost_usd") is not None else "-"
+    return (f"| {r['who']} | {r['track']} | {r['checkpoint']} | {r['run']} | {r['harness']} | {r['model']} | "
+            f"{ok}/{n} | {t['regression'][0]}/{t['regression'][1]} | {er} | {vb} | {q.get('total_loc', '-')} | "
+            f"{ch} | {mins} | {cost} |")
+
+
+HEADER = ("| who | track | cp | run | harness | model | hidden tests | of which earlier cps | erosion | "
+          "verbosity | LOC | churn | minutes | cost $ |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+
+
+def post(row: dict) -> None:
+    with BOARD_JSON.open("a") as f:
+        f.write(json.dumps(row) + "\n")
+    rows = [json.loads(line) for line in BOARD_JSON.read_text().splitlines() if line.strip()]
+    BOARD_MD.write_text("# Board\n\nLower erosion and verbosity is better. Generated by `make score`; "
+                        "paste your lines into the class board.\n\n" + HEADER + "\n"
+                        + "\n".join(fmt_row(r) for r in rows) + "\n")
+
+
+def who() -> str:
+    return run(["git", "config", "user.name"], REPO).stdout.strip() or os.environ.get("USER", "me")
+
+
+# ---------------------------------------------------------------- commands
+
+def cmd_start(track: str) -> None:
+    cfg = track_cfg(track)
+    state = load_state()
+    wd = workdir(track)
+    if track in state and wd.exists():
+        die(f"track '{track}' already started (checkpoint {state[track]['checkpoint']}). "
+            "Use `make next`, or delete exercise/{track} and .course/ to restart.")
+    (wd / "specs").mkdir(parents=True, exist_ok=True)
+    (wd / "tests").mkdir(exist_ok=True)
+    (wd / "tests" / "__init__.py").touch()
+    entry = wd / f"{cfg['entry']}.py"
+    if not entry.exists():
+        entry.write_text(f'"""Entry point: python3 {cfg["entry"]}.py ... (see specs/)."""\n\n\n'
+                         'def main() -> int:\n    raise NotImplementedError\n\n\n'
+                         'if __name__ == "__main__":\n    raise SystemExit(main())\n')
+    (wd / "specs" / "checkpoint_1.md").write_text(spec_text(cfg, 1))
+    state[track] = {"checkpoint": 1, "revealed": {"1": now()}, "scored": {},
+                    "harness": os.environ.get("HARNESS") or "opencode",
+                    "model": os.environ.get("MODEL") or "?"}
+    save_state(state)
+    snapshot(wd, STATE_DIR / "snapshots" / track / "cp0")
+    print(f"Started track '{track}' ({cfg['problem']}). Your code goes in exercise/{track}/.")
+    print(f"Checkpoint 1 spec: exercise/{track}/specs/checkpoint_1.md")
+    print("Tip: start the one-shot baseline now with `make oneshot TRACK=" + track + "`.")
+
+
+def cmd_next(track: str) -> None:
+    cfg = track_cfg(track)
+    state = load_state()
+    if track not in state:
+        die(f"start the track first: make start TRACK={track}")
+    st = state[track]
+    n = st["checkpoint"]
+    if str(n) not in st["scored"]:
+        die(f"score checkpoint {n} first: make score TRACK={track}")
+    if n >= cfg["max"]:
+        die("that was the last checkpoint. Well done.")
+    n += 1
+    (workdir(track) / "specs" / f"checkpoint_{n}.md").write_text(spec_text(cfg, n))
+    st["checkpoint"] = n
+    st["revealed"][str(n)] = now()
+    save_state(state)
+    print(f"Checkpoint {n} spec: exercise/{track}/specs/checkpoint_{n}.md")
+    if n >= 4:
+        print("(Stretch territory: checkpoints 4-5 go beyond the core exercise.)")
+
+
+def score_dir(track: str, code: Path, n: int, before: Path | None) -> dict:
+    cfg = track_cfg(track)
+    return {"tests": hidden_tests(cfg, code, n), "quality": quality(code), "churn": churn(before, code)}
+
+
+def cmd_score(track: str) -> None:
+    state = load_state()
+    if track not in state:
+        die(f"start the track first: make start TRACK={track}")
+    st = state[track]
+    n = st["checkpoint"]
+    wd = workdir(track)
+    harness = os.environ.get("HARNESS") or st["harness"]
+    model = os.environ.get("MODEL") or st["model"]
+    st["harness"], st["model"] = harness, model
+    snaps = STATE_DIR / "snapshots" / track
+    print(f"Scoring checkpoint {n} of track '{track}' (hidden tests for checkpoints 1..{n}) ...")
+    res = score_dir(track, wd, n, snaps / f"cp{n - 1}")
+    minutes = (now() - st["revealed"][str(n)]) / 60
+    row = {"who": who(), "track": track, "checkpoint": n, "run": "you", "harness": harness, "model": model,
+           "minutes": round(minutes, 1), "cost_usd": None, "at": datetime.now(UTC).isoformat(), **res}
+    snapshot(wd, snaps / f"cp{n}")
+    st["scored"][str(n)] = row
+    save_state(state)
+    post(row)
+    print(HEADER)
+    print(fmt_row(row))
+    one = REPO / "oneshot" / track / "results.json"
+    if one.exists():
+        for r in json.loads(one.read_text()):
+            if r["checkpoint"] == n:
+                print(fmt_row(r))
+    else:
+        print("(no one-shot results yet: `make oneshot TRACK=" + track + "`)")
+    t = res["tests"]
+    print(f"\ncore {t['core'][0]}/{t['core'][1]}, functionality {t['functionality'][0]}/{t['functionality'][1]}, "
+          f"error {t['error'][0]}/{t['error'][1]}, earlier checkpoints {t['regression'][0]}/{t['regression'][1]}")
+    print(f"Next: `make next TRACK={track}`. Board: BOARD.md")
+
+
+def agent_cmd(harness: str, model: str, prompt: str) -> list[str]:
+    if harness == "claude":
+        return ["claude", "-p", prompt, "--model", model, "--output-format", "json",
+                "--setting-sources", "project,local", "--strict-mcp-config", "--allowedTools", *CLAUDE_TOOLS]
+    if harness == "opencode":
+        return ["opencode", "run", "-m", model, prompt]
+    die(f"unknown ONESHOT_HARNESS '{harness}' (claude or opencode)")
+    return []
+
+
+def cmd_oneshot(track: str) -> None:
+    """Start the one-shot chain in the background; it writes oneshot/<track>/."""
+    track_cfg(track)
+    harness = os.environ.get("ONESHOT_HARNESS") or ("claude" if shutil.which("claude") else "opencode")
+    model = os.environ.get("ONESHOT_MODEL") or ("sonnet" if harness == "claude" else "")
+    if not model:
+        die("set ONESHOT_MODEL, e.g. ONESHOT_MODEL=anthropic/claude-sonnet-5-5 (see `opencode models`)")
+    if not shutil.which(harness):
+        die(f"'{harness}' is not installed")
+    STATE_DIR.mkdir(exist_ok=True)
+    log = STATE_DIR / f"oneshot-{track}.log"
+    cps = os.environ.get("CHECKPOINTS", "3")
+    with log.open("w") as f:
+        subprocess.Popen([sys.executable, __file__, "oneshot-run", track, harness, model, cps],
+                         stdout=f, stderr=subprocess.STDOUT, cwd=REPO, start_new_session=True)
+    print(f"One-shot baseline started in the background: {harness} / {model}, checkpoints 1..{cps}.")
+    print(f"Progress: tail -f {log.relative_to(REPO)}   Results land in oneshot/{track}/")
+
+
+def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
+    cfg = track_cfg(track)
+    safe = model.replace("/", "_")
+    ws = CACHE / "oneshot" / f"{track}-{harness}-{safe}"  # outside the repo: no AGENTS.md, no skills
+    if ws.exists():
+        shutil.rmtree(ws)
+    ws.mkdir(parents=True)
+    out = REPO / "oneshot" / track
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "logs").mkdir(parents=True)
+    results = []
+    for n in range(1, cps + 1):
+        cont = "" if n == 1 else "Extend the existing code in this directory; it solves the previous version of this specification.\n"
+        prompt = ONESHOT_PROMPT.format(cont=cont, entry=cfg["entry"], spec=spec_text(cfg, n))
+        t0 = now()
+        r = run(agent_cmd(harness, model, prompt), ws, timeout=3600)
+        wall = now() - t0
+        (out / "logs" / f"cp{n}.out").write_text(r.stdout[-200000:] + "\n--- stderr ---\n" + r.stderr[-20000:])
+        cost = None
+        if harness == "claude":
+            with contextlib.suppress(json.JSONDecodeError):
+                cost = json.loads(r.stdout).get("total_cost_usd")
+        snapshot(ws, out / f"checkpoint_{n}")
+        res = score_dir(track, ws, n, out / f"checkpoint_{n - 1}" if n > 1 else None)
+        row = {"who": who(), "track": track, "checkpoint": n, "run": "one-shot", "harness": harness, "model": model,
+               "minutes": round(wall / 60, 1), "cost_usd": cost, "at": datetime.now(UTC).isoformat(), **res}
+        results.append(row)
+        (out / "results.json").write_text(json.dumps(results, indent=2))
+        post(row)
+        print(fmt_row(row), flush=True)
+    print("one-shot done", flush=True)
+
+
+def cmd_reset(track: str) -> None:
+    track_cfg(track)
+    state = load_state()
+    state.pop(track, None)
+    save_state(state)
+    for d in (workdir(track), STATE_DIR / "snapshots" / track):
+        if d.exists():
+            shutil.rmtree(d)
+    print(f"Track '{track}' reset. `make start TRACK={track}` to begin again.")
+
+
+def cmd_board() -> None:
+    print(BOARD_MD.read_text() if BOARD_MD.exists() else "No scores yet.")
+
+
+def cmd_status() -> None:
+    state = load_state()
+    if not state:
+        print("Nothing started. `make start TRACK=db`")
+    for track, st in state.items():
+        print(f"{track}: checkpoint {st['checkpoint']}, scored {sorted(st['scored'], key=int)}, "
+              f"harness {st['harness']}, model {st['model']}")
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if not args:
+        sys.exit(__doc__)
+    c, rest = args[0], args[1:]
+    track = os.environ.get("TRACK", "db")
+    if c == "start":
+        cmd_start(track)
+    elif c == "next":
+        cmd_next(track)
+    elif c == "score":
+        cmd_score(track)
+    elif c == "oneshot":
+        cmd_oneshot(track)
+    elif c == "oneshot-run":
+        cmd_oneshot_run(rest[0], rest[1], rest[2], int(rest[3]))
+    elif c == "reset":
+        cmd_reset(track)
+    elif c == "board":
+        cmd_board()
+    elif c == "status":
+        cmd_status()
+    else:
+        sys.exit(__doc__)

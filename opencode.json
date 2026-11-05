@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "edit": "allow",
+    "external_directory": "ask",
+    "webfetch": "ask",
+    "bash": {
+      "*": "ask",
+      "python3 *": "allow",
+      "uv *": "allow",
+      "uvx *": "allow",
+      "make *": "allow",
+      "ls*": "allow",
+      "cat *": "allow",
+      "sqlite3 *": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git push*": "deny",
+      "rm -rf *": "deny"
+    }
+  }
+}
