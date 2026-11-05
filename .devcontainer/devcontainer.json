@@ -2,13 +2,27 @@
   "name": "Agentic SDLC",
   "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "charliermarsh.ruff"]
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff"
+      ]
     }
   },
-  "hostRequirements": { "cpus": 2, "memory": "8gb" }
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "secrets": {
+    "OPENROUTER_API_KEY": {
+      "description": "Optional. An OpenRouter key from your trainer. Leave empty to log in with your own subscription instead (OpenCode: /connect, Claude Code: /login).",
+      "documentationUrl": "https://openrouter.ai/settings/keys"
+    }
+  }
 }

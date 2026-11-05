@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Course runner for the Agentic SDLC exercises. Use it through the Makefile.
 
+    doctor  [HARNESS=.. MODEL=..]    check model access with a one-line prompt
     start   TRACK=db|etl            set up exercise/<track>/ and hand out checkpoint 1
     next    TRACK=...               hand out the next checkpoint (after `score`)
     score   TRACK=...               hidden tests + quality for your run (and the one-shot run)
@@ -280,7 +281,7 @@ def cmd_start(track: str) -> None:
     hand_out(cfg, track, 1)
     state[track] = {"checkpoint": 1, "revealed": {"1": now()}, "scored": {},
                     "harness": os.environ.get("HARNESS") or "opencode",
-                    "model": os.environ.get("MODEL") or "?"}
+                    "model": os.environ.get("MODEL") or default_model(os.environ.get("HARNESS") or "opencode") or "?"}
     save_state(state)
     snapshot(wd, STATE_DIR / "snapshots" / track / "cp0")
     print("Tip: start the one-shot baseline now with `make oneshot TRACK=" + track + "`.")
@@ -346,8 +347,31 @@ def cmd_score(track: str) -> None:
     print(f"Next: `make next TRACK={track}`. Board: BOARD.md")
 
 
+# Model access: an OpenRouter key (OPENROUTER_API_KEY) or the participant's own login in the harness.
+OPENROUTER_CLAUDE = {"sonnet": "anthropic/claude-sonnet-5.5", "opus": "anthropic/claude-opus-5.5",
+                     "haiku": "anthropic/claude-haiku-5.5"}
+OPENROUTER_DEFAULT = "openrouter/anthropic/claude-sonnet-5.5"
+
+
+def agent_env(harness: str) -> dict:
+    """Environment for a harness run; routes Claude Code through OpenRouter when a key is set."""
+    env = dict(os.environ)
+    key = env.get("OPENROUTER_API_KEY")
+    if harness == "claude" and key:
+        env.update(ANTHROPIC_BASE_URL="https://openrouter.ai/api", ANTHROPIC_AUTH_TOKEN=key, ANTHROPIC_API_KEY="")
+    return env
+
+
+def default_model(harness: str) -> str:
+    if harness == "claude":
+        return "sonnet"
+    return OPENROUTER_DEFAULT if os.environ.get("OPENROUTER_API_KEY") else ""
+
+
 def agent_cmd(harness: str, model: str, prompt: str) -> list[str]:
     if harness == "claude":
+        if os.environ.get("OPENROUTER_API_KEY"):
+            model = OPENROUTER_CLAUDE.get(model, model)
         return ["claude", "-p", prompt, "--model", model, "--output-format", "json",
                 "--setting-sources", "project,local", "--strict-mcp-config", "--allowedTools", *CLAUDE_TOOLS]
     if harness == "opencode":
@@ -359,10 +383,15 @@ def agent_cmd(harness: str, model: str, prompt: str) -> list[str]:
 def cmd_oneshot(track: str) -> None:
     """Start the one-shot chain in the background; it writes oneshot/<track>/."""
     track_cfg(track)
-    harness = os.environ.get("ONESHOT_HARNESS") or ("claude" if shutil.which("claude") else "opencode")
-    model = os.environ.get("ONESHOT_MODEL") or ("sonnet" if harness == "claude" else "")
+    # Default to the harness and model you started with: that's the login that works for you.
+    started = load_state().get(track, {})
+    harness = (os.environ.get("ONESHOT_HARNESS") or started.get("harness")
+               or ("claude" if shutil.which("claude") else "opencode"))
+    same = started.get("harness") == harness and started.get("model") not in (None, "?")
+    model = os.environ.get("ONESHOT_MODEL") or (started["model"] if same else default_model(harness))
     if not model:
-        die("set ONESHOT_MODEL, e.g. ONESHOT_MODEL=anthropic/claude-sonnet-5-5 (see `opencode models`)")
+        die("set ONESHOT_MODEL, e.g. ONESHOT_MODEL=anthropic/claude-sonnet-5-5 (see `opencode models`), "
+            "or set OPENROUTER_API_KEY")
     if not shutil.which(harness):
         die(f"'{harness}' is not installed")
     STATE_DIR.mkdir(exist_ok=True)
@@ -391,7 +420,7 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
         cont = "" if n == 1 else "Extend the existing code in this directory; it solves the previous version of this specification.\n"
         prompt = ONESHOT_PROMPT.format(cont=cont, entry=cfg["entry"], spec=spec_text(cfg, n))
         t0 = now()
-        r = run(agent_cmd(harness, model, prompt), ws, timeout=3600)
+        r = run(agent_cmd(harness, model, prompt), ws, timeout=3600, env=agent_env(harness), stdin=subprocess.DEVNULL)
         wall = now() - t0
         (out / "logs" / f"cp{n}.out").write_text(r.stdout[-200000:] + "\n--- stderr ---\n" + r.stderr[-20000:])
         cost = None
@@ -422,6 +451,28 @@ def cmd_reset(track: str) -> None:
 
 def cmd_board() -> None:
     print(BOARD_MD.read_text() if BOARD_MD.exists() else "No scores yet.")
+
+
+def cmd_doctor() -> None:
+    """Check model access: which route is configured, and whether a one-line prompt gets an answer."""
+    harness = os.environ.get("HARNESS") or ("claude" if shutil.which("claude") else "opencode")
+    model = os.environ.get("MODEL") or default_model(harness)
+    via = "OpenRouter key" if os.environ.get("OPENROUTER_API_KEY") else "your own login in the harness"
+    print(f"Harness: {harness} · model: {model or '(set MODEL)'} · access via: {via}")
+    if not shutil.which(harness):
+        die(f"'{harness}' is not installed")
+    if not model:
+        die("no model: set MODEL=provider/model (see `opencode models`), log in with /connect, or set OPENROUTER_API_KEY")
+    cmd = (["claude", "-p", "Reply with the single word OK.", "--model",
+            OPENROUTER_CLAUDE.get(model, model) if os.environ.get("OPENROUTER_API_KEY") else model, "--setting-sources", "project,local"]
+           if harness == "claude" else ["opencode", "run", "-m", model, "Reply with the single word OK."])
+    r = run(cmd, REPO, timeout=180, env=agent_env(harness), stdin=subprocess.DEVNULL)
+    out = (r.stdout + r.stderr).strip()
+    if r.returncode == 0 and "OK" in out.upper():
+        print("Model access works. You're ready: make start")
+    else:
+        die("No answer from the model.\n" + out[-800:] + "\nLog in (OpenCode: /connect, Claude Code: /login) "
+            "or set OPENROUTER_API_KEY, then run make doctor again.")
 
 
 def cmd_status() -> None:
@@ -455,5 +506,7 @@ if __name__ == "__main__":
         cmd_board()
     elif c == "status":
         cmd_status()
+    elif c == "doctor":
+        cmd_doctor()
     else:
         sys.exit(__doc__)

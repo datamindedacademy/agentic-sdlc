@@ -6,7 +6,20 @@ It starts with a story: read [STORY.md](STORY.md) first (5 minutes). You're the 
 
 ## Setup (15 min)
 
-1. Open the Codespace and log in to a model in your agent.
+1. Open the Codespace and get model access, one of two ways:
+
+   | Route | How | Works with |
+   |---|---|---|
+   | **An OpenRouter key** (from your trainer or your own) | Fill in `OPENROUTER_API_KEY` when the Codespace asks for secrets, or `export OPENROUTER_API_KEY=sk-or-...` in the terminal | OpenCode (`openrouter/anthropic/claude-sonnet-5.5`, or any model in `opencode models openrouter`) and Claude Code (routed through OpenRouter automatically) |
+   | **Your own subscription** | OpenCode: `opencode`, then `/connect` (GitHub Copilot, Anthropic, OpenAI, …). Claude Code: `claude`, then `/login` | Whatever that subscription includes |
+
+   Then check it:
+
+   ```bash
+   make doctor                      # or: make doctor HARNESS=opencode MODEL=<provider/model from `opencode models`>
+   ```
+
+   It sends a one-line prompt and tells you whether an answer came back.
 2. Pick your harness and model and start the track:
 
    ```bash
@@ -18,8 +31,8 @@ It starts with a story: read [STORY.md](STORY.md) first (5 minutes). You're the 
 3. Start the one-shot baseline. It gives the agent each checkpoint as one prompt, with no steering and no AGENTS.md, and runs on its own while you work:
 
    ```bash
-   make oneshot ONESHOT_HARNESS=opencode ONESHOT_MODEL=<provider/model>
-   # or: make oneshot ONESHOT_HARNESS=claude ONESHOT_MODEL=sonnet
+   make oneshot                     # same harness and model as your make start
+   # or pick another: make oneshot ONESHOT_HARNESS=claude ONESHOT_MODEL=sonnet
    ```
 
 ## Each checkpoint (25–30 min)

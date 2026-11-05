@@ -1,10 +1,13 @@
 TRACK ?= db
 export TRACK HARNESS MODEL ONESHOT_HARNESS ONESHOT_MODEL CHECKPOINTS
 
-.PHONY: help start next score oneshot reset board status check
+.PHONY: help doctor start next score oneshot reset board status check
 
 help:
 	@python3 course/course.py
+
+doctor:  ## check model access (OPENROUTER_API_KEY or your own login) with a one-line prompt
+	@python3 course/course.py doctor
 
 start:   ## set up exercise/$(TRACK)/ and hand out checkpoint 1
 	@python3 course/course.py start

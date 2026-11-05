@@ -22,5 +22,14 @@ curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh |
 # Pull the hidden material into ~/.cache now, so scoring works offline later
 git fetch -q origin hidden || true
 
+# Model access. With OPENROUTER_API_KEY set (Codespaces secret or `export`), Claude Code goes through
+# OpenRouter too; OpenCode reads the key from opencode.json. Without it, log in with your own subscription.
+cat >> ~/.bashrc <<'RC'
+if [ -n "${OPENROUTER_API_KEY:-}" ]; then
+  export ANTHROPIC_BASE_URL="https://openrouter.ai/api" ANTHROPIC_AUTH_TOKEN="$OPENROUTER_API_KEY" ANTHROPIC_API_KEY=""
+fi
+RC
+
 echo
-echo "Ready. Log in to a model provider (opencode: /connect), then: make start"
+echo "Ready. Model access: an OPENROUTER_API_KEY, or log in (OpenCode: /connect, Claude Code: /login)."
+echo "Then: make doctor && make start"

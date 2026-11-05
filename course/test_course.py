@@ -42,3 +42,19 @@ def test_hand_out_writes_spec_and_story_act(tmp_path, monkeypatch, capsys):
     assert (specs / "checkpoint_2.md").read_text() == "Build tool.py"
     assert (specs / "act_2.md").read_text().startswith("# Act 2")
     assert "Act 2 — The column is there" in capsys.readouterr().out
+
+
+def test_openrouter_key_routes_claude_code_through_openrouter(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    env = course.agent_env("claude")
+    assert env["ANTHROPIC_BASE_URL"] == "https://openrouter.ai/api"
+    assert env["ANTHROPIC_AUTH_TOKEN"] == "sk-or-test" and env["ANTHROPIC_API_KEY"] == ""
+    assert "anthropic/claude-sonnet-5.5" in course.agent_cmd("claude", "sonnet", "hi")
+    assert course.default_model("opencode") == "openrouter/anthropic/claude-sonnet-5.5"
+
+
+def test_without_a_key_the_harness_login_is_used(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    assert "ANTHROPIC_BASE_URL" not in course.agent_env("claude") or course.agent_env("claude")["ANTHROPIC_BASE_URL"] != "https://openrouter.ai/api"
+    assert "sonnet" in course.agent_cmd("claude", "sonnet", "hi")
+    assert course.default_model("opencode") == ""
