@@ -32,3 +32,14 @@ You can also run it outside the devcontainer with Python 3.12, [uv](https://docs
 | branch `hidden` | Specs, hidden tests and reference solutions. They're unpacked into `~/.cache/agentic-sdlc/`, outside your working tree. |
 
 The problems come from [SlopCodeBench](https://www.scbench.ai/) ([problems](https://github.com/gabeorlanski/scb-problems), Apache-2.0). The benchmark data must never end up in training corpora, so keep this repository private. The dry run that shaped this course is on the branch `dry-run/oneshot-vs-workflow`.
+
+## Slides (trainers)
+
+The theory deck lives in `slides/` and uses [Slidev](https://sli.dev) with the Dataminded academy theme (copied from `agentic-ai-in-production`). `slides/outline.md` is the source of truth: change the outline first, then update the pages in `slides/pages/` to match.
+
+```bash
+cd slides
+npm install
+npm run dev     # hot reload, press "p" for presenter mode
+npm run pdf     # export agentic-sdlc.pdf
+```
