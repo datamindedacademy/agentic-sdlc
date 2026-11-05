@@ -27,3 +27,18 @@ def test_churn_counts_program_code_only(tmp_path):
 
 def test_total_sums_categories():
     assert course.total({"core": [1, 2], "error": [3, 3]}) == (4, 5)
+
+
+def test_hand_out_writes_spec_and_story_act(tmp_path, monkeypatch, capsys):
+    probs = tmp_path / "problems" / "x"
+    (probs / "story").mkdir(parents=True)
+    (probs / "checkpoint_2.md").write_text("Build %%%ENTRYPOINT:entry_file%%%")
+    (probs / "story" / "act_2.md").write_text("# Act 2 — The column is there\nstory")
+    monkeypatch.setenv("COURSE_PROBLEMS", str(tmp_path / "problems"))
+    monkeypatch.setattr(course, "workdir", lambda track: tmp_path / "w")
+    (tmp_path / "w" / "specs").mkdir(parents=True)
+    course.hand_out({"problem": "x", "entry": "tool"}, "db", 2)
+    specs = tmp_path / "w" / "specs"
+    assert (specs / "checkpoint_2.md").read_text() == "Build tool.py"
+    assert (specs / "act_2.md").read_text().startswith("# Act 2")
+    assert "Act 2 — The column is there" in capsys.readouterr().out

@@ -118,6 +118,18 @@ def workdir(track: str) -> Path:
     return REPO / "exercise" / track
 
 
+def hand_out(cfg: dict, track: str, n: int) -> None:
+    """Write checkpoint n's spec, and its story act when the hidden branch has one."""
+    specs = workdir(track) / "specs"
+    (specs / f"checkpoint_{n}.md").write_text(spec_text(cfg, n))
+    act = problems() / cfg["problem"] / "story" / f"act_{n}.md"
+    if act.exists():
+        shutil.copyfile(act, specs / f"act_{n}.md")
+        print(act.read_text().splitlines()[0].lstrip("# "))
+        print(f"Read the story first: exercise/{track}/specs/act_{n}.md")
+    print(f"Checkpoint {n} spec: exercise/{track}/specs/checkpoint_{n}.md")
+
+
 def program_files(root: Path) -> dict[str, list[str]]:
     """Program code only: .py files outside tests/ and not named test_*.py."""
     out = {}
@@ -264,14 +276,13 @@ def cmd_start(track: str) -> None:
         entry.write_text(f'"""Entry point: python3 {cfg["entry"]}.py ... (see specs/)."""\n\n\n'
                          'def main() -> int:\n    raise NotImplementedError\n\n\n'
                          'if __name__ == "__main__":\n    raise SystemExit(main())\n')
-    (wd / "specs" / "checkpoint_1.md").write_text(spec_text(cfg, 1))
+    print(f"Started track '{track}' ({cfg['problem']}). Your code goes in exercise/{track}/.")
+    hand_out(cfg, track, 1)
     state[track] = {"checkpoint": 1, "revealed": {"1": now()}, "scored": {},
                     "harness": os.environ.get("HARNESS") or "opencode",
                     "model": os.environ.get("MODEL") or "?"}
     save_state(state)
     snapshot(wd, STATE_DIR / "snapshots" / track / "cp0")
-    print(f"Started track '{track}' ({cfg['problem']}). Your code goes in exercise/{track}/.")
-    print(f"Checkpoint 1 spec: exercise/{track}/specs/checkpoint_1.md")
     print("Tip: start the one-shot baseline now with `make oneshot TRACK=" + track + "`.")
 
 
@@ -287,11 +298,10 @@ def cmd_next(track: str) -> None:
     if n >= cfg["max"]:
         die("that was the last checkpoint. Well done.")
     n += 1
-    (workdir(track) / "specs" / f"checkpoint_{n}.md").write_text(spec_text(cfg, n))
+    hand_out(cfg, track, n)
     st["checkpoint"] = n
     st["revealed"][str(n)] = now()
     save_state(state)
-    print(f"Checkpoint {n} spec: exercise/{track}/specs/checkpoint_{n}.md")
     if n >= 4:
         print("(Stretch territory: checkpoints 4-5 go beyond the core exercise.)")
 

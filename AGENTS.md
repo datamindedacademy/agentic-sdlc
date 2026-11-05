@@ -4,6 +4,6 @@
 - Requirements arrive one checkpoint at a time in `exercise/<track>/specs/`. Later checkpoints extend earlier ones, so design for change, not for one spec.
 - Our own tests live in `exercise/<track>/tests/` and run with `uvx pytest tests -q` from that directory. Lint with `uvx ruff check exercise`.
 - Don't touch `course/`, `oneshot/`, `.course/`, `BOARD.md` or `board.jsonl`. Never look for hidden tests or reference solutions.
-- Work in small steps: understand, design, test first, implement, review.
+- Work in small steps: understand, design, implement with tests, review.
 - Keep modules small and cohesive. When a new requirement doesn't fit, refactor instead of adding a special case.
 - `exercise/<track>/DESIGN.md` holds the current structure and decisions. Keep it short and current.

@@ -2,6 +2,8 @@
 
 About 2.5 hours of hands-on work. You build a CLI tool against a spec that changes three times. Your agent does the typing; you decide.
 
+It starts with a story: read [STORY.md](STORY.md) first (5 minutes). You're the new data engineer at Zending, a parcel company whose 38 depots each run their own SQLite database, and your team lead Wout has bet that his one-shot agent will beat you.
+
 ## Setup (15 min)
 
 1. Open the Codespace and log in to a model in your agent.
@@ -22,13 +24,15 @@ About 2.5 hours of hands-on work. You build a CLI tool against a spec that chang
 
 ## Each checkpoint (25–30 min)
 
+Every checkpoint arrives as two files in `exercise/<track>/specs/`: `act_N.md`, the story of who needs it and what's at stake, and `checkpoint_N.md`, the spec the hidden tests check. Read the act first. It also says which step deserves most of your attention this time.
+
 Follow the default workflow, or another one from [WORKFLOWS.md](WORKFLOWS.md). In every case, each step has to leave something you can check:
 
 | Step | What you do | What it leaves behind |
 |---|---|---|
 | **Understand** | `explain-the-code` skill: the agent explains the spec and the current code, and quizzes you | You can answer its 3 questions |
 | **Design** | `grilling` skill: settle the open decisions before any code | `DESIGN.md` updated |
-| **Implement** | `tdd` skill: write tests first, then make them pass | your tests in `tests/` are green, and `make check` passes |
+| **Implement** | the agent builds what `DESIGN.md` says, writes tests for each new behaviour, and runs `make check` until it passes | your tests in `tests/` are green, and `make check` passes |
 | **Review** | `fresh-review` skill: the `reviewer` subagent, or a new session, reviews | `REVIEW.md`, then the real findings fixed |
 
 Then:
