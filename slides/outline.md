@@ -14,11 +14,12 @@
 
 **No TDD.** The implement step is "code and tests together, run make check until green", not test-first. The repo's default workflow matches.
 
+**Real output.** The `make score` output, the explain-the-code chat and the grilling round are real runs (2026-11-05) on the dry-run code; the excerpts are trimmed, not rewritten.
+
 **Sources.** Hannes's Agentic SDLC assessment and maturity ladder (with their linked sources), SlopCodeBench (arXiv 2603.24755), and our dry run (`dry-run/oneshot-vs-workflow` branch). Items marked `[verify]` aren't checked against the primary source yet.
 
 **Global TODOs**
 - TODO: `[verify]` the ETH AGENTS.md study (arXiv 2602.11988) and the SCB "~40 h per problem" estimate.
-- TODO: Replace the illustrative `make score` output and chat on slides 'scoring' and 'understand-first' with real ones after the dry run with Jonny.
 - TODO: Decide which slides the skillboost drops to reach about 50 min of theory.
 
 ---
@@ -164,15 +165,15 @@
 
 - **Section**: Why
 - **Title**: The board scores what the next person inherits
-- **Narrative**: After each checkpoint you run make score. [click] It runs the hidden tests for this checkpoint and all earlier ones. [click] It computes erosion and verbosity. [click] It counts churn: how much you added and removed. [click] And it records your minutes, and the one-shot's run time and cost. [click] The output puts your row next to the one-shot's and appends both to BOARD.md, so the whole room can compare. Expect the test columns to look alike. Watch the other columns.
-- **Visual**: Numbered list of the score columns; example `make score` output panel (illustrative numbers).
+- **Narrative**: After each checkpoint you run make score. [click] It runs the hidden tests for this checkpoint and all earlier ones. [click] It computes erosion and verbosity. [click] It counts churn: how much you added and removed. [click] And it records minutes and, for the one-shot, the cost. [click] This is real output from checkpoint 1: our structured code in the 'you' slot and a fresh one-shot Sonnet run next to it. Both pass 39 of 39. Erosion 0.14 against 0.77. Expect the test columns to look alike; watch the others.
+- **Visual**: Numbered list of the score columns; real `make score` output (columns trimmed) from checkpoint 1.
 - **Linked content**: COURSE.md, Reading your score
 
 ## 19. Setup: open the Codespace and start the one-shot
 
 - **Section**: Hands-on
 - **Title**: Setup: open the Codespace and start the one-shot
-- **Narrative**: Fifteen minutes. Open the Codespace, log in to your model, and run these two commands. The first hands you checkpoint 1 in exercise/db. The second starts the one-shot baseline in the background. Then take a short tour: AGENTS.md, the skills, the spec, and the empty board.
+- **Narrative**: Fifteen minutes. Open the Codespace. For model access, either fill in the OpenRouter key when the Codespace asks for secrets, or log in with your own subscription: slash connect in OpenCode, slash login in Claude Code. make doctor checks that a model answers. Then run these two commands. The first hands you checkpoint 1 in exercise/db. The second starts the one-shot baseline in the background. Then take a short tour: AGENTS.md, the skills, the spec, and the empty board.
 - **Visual**: Terminal panel with the two commands; numbered repo tour.
 - **Linked content**: COURSE.md, Setup
 
@@ -213,25 +214,25 @@
 
 - **Section**: Design before code
 - **Title**: Step 1: understand the code before you steer it
-- **Narrative**: Step one of every checkpoint: understand. [click] The explain-the-code skill makes the agent walk you through the new spec and the current code, and then quiz you. Here it spots that a failing backfill would leave a half-applied migration, and asks you three questions about it. [click] If you can't answer them, you can't steer the agent. [click] And there's a longer-term risk: research on teams that vibe-code found that people settle for the first draft and slowly lose the skill to judge it.
-- **Visual**: Chat mock (ChatMsg, illustrative) of explain-the-code; two cards: why, the risk it guards (coral).
-- **Linked content**: [Vibe Coding in Product Teams](https://arxiv.org/abs/2509.10652)
+- **Narrative**: Step one of every checkpoint: understand. [click] This is real output of the explain-the-code skill on the checkpoint 1 code, when checkpoint 2 arrived. It spots that the new operations take SQL expressions, and that the existing validation trick, parsing against an empty scratch database, can't work for expressions that reference real columns. Then it asks three questions, one of which points at a contradiction in the spec. [click] If you can't answer those, you can't steer the agent. [click] And the longer-term risk: people settle for the first draft and slowly lose the skill to judge it.
+- **Visual**: Real explain-the-code output (excerpt) as chat; two cards: why, the risk it guards (coral).
+- **Linked content**: Real run 2026-11-05 on the dry-run checkpoint 1 code; [Vibe Coding in Product Teams](https://arxiv.org/abs/2509.10652)
 
 ## 25. Step 2: let the agent ask its questions before it builds
 
 - **Section**: Design before code
 - **Title**: Step 2: let the agent ask its questions before it builds
-- **Narrative**: Step two: design. Left alone, the agent guesses where the spec is vague, and it guesses quietly. Grilling flips that. Before any code it asks its questions in rounds, each with a recommended answer. [click] What happens on a NOT NULL backfill with existing rows? [click] One transaction per migration or per operation? [click] Where do data operations live? You can say yes fast where you agree, and push back where you don't. [click] The answers land in DESIGN.md. That file is what the next checkpoint builds on, and what the reviewer checks against.
-- **Visual**: Numbered questions with recommended answers (checkpoint 2 of the database problem); DESIGN.md panel with the resulting decisions.
-- **Linked content**: [Matt Pocock: grill-with-docs](https://www.aihero.dev/grill-with-docs); grilling skill (MIT)
+- **Narrative**: Step two: design. Left alone, the agent guesses where the spec is vague, and it guesses quietly. Grilling flips that. This is a real first round on checkpoint 2: seven questions, three shown here. [click] Where do the new operations live? Recommended: their own module, registered in the existing table of handlers, so the runner doesn't change. [click] Are the SQL expressions validated up front? Recommended: trust them, but wrap them, and let the transaction roll back on a bad one. [click] And a contradiction in the spec: should transform_data create a missing column? Recommended: no, document the departure. [click] The answers land in DESIGN.md. Here's what our structured run wrote: the new operations only run updates inside the existing transaction, so nothing else changes. That's a design that held.
+- **Visual**: Real grilling questions with recommended answers (3 of 7); real DESIGN.md excerpt from the structured run.
+- **Linked content**: Real grilling run 2026-11-05; dry-run checkpoint_2/DESIGN.md
 
 ## 26. Step 3: the agent implements, you keep it to the design
 
 - **Section**: Design before code
 - **Title**: Step 3: the agent implements, you keep it to the design
-- **Narrative**: Step three: implement. This is where the agent does most of the typing. [click] Ask for code and tests together, and let it run make check until it's green. [click] Your job is to keep it to the design. If it starts adding a special case to the big run function instead of the module you agreed on, stop it early. [click] And read the tests. Agents are very good at making tests pass, sometimes with tests that check nothing. [click] On the left a test that passes for almost any code. On the right a test that pins down a decision from your design: a failing operation rolls back the schema change.
-- **Visual**: Three cards (ask for / watch for / read) with icons; weak vs useful test panels.
-- **Linked content**: COURSE.md, Implement step
+- **Narrative**: Step three: implement. This is where the agent does most of the typing. [click] Ask for code and tests together, and let it run make check until it's green. [click] Your job is to keep it to the design. If it starts adding a special case to a big run function instead of the module you agreed on, stop it early. [click] And read the tests. [click] On the left, the kind of test that passes for almost any code. On the right, a real test from our structured run: a migration whose second operation fails must leave the data exactly as it was. That test pins the transaction decision from the design.
+- **Visual**: Three cards (ask for / watch for / read); an anti-pattern test vs a real test from the structured run.
+- **Linked content**: dry-run checkpoint_2/tests/test_data_ops.py
 
 ## 27. Judgement to the model, rules to code
 

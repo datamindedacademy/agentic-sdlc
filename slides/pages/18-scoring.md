@@ -15,22 +15,21 @@ After each checkpoint you run make score.
 
 [click] It counts churn: how much you added and removed.
 
-[click] And it records your minutes, and the one-shot's run time and cost.
+[click] And it records minutes and, for the one-shot, the cost.
 
-[click] The output puts your row next to the one-shot's and appends both to BOARD.md, so the whole room can compare. Expect the test columns to look alike. Watch the other columns.
+[click] This is real output from checkpoint 1: our structured code in the 'you' slot and a fresh one-shot Sonnet run next to it. Both pass 39 of 39. Erosion 0.14 against 0.77. Expect the test columns to look alike; watch the others.
 -->
 
-<div class="g2 mt-4" style="grid-template-columns: 1fr 1.15fr"><div class="rows"><div v-click><span class="n">01</span><div><b>Hidden tests</b><p>Passed out of total for checkpoints 1 to N, and how many earlier ones still pass</p></div></div><div v-click><span class="n">02</span><div><b>Erosion and verbosity</b><p>How hard your code will be to change, lower is better</p></div></div><div v-click><span class="n">03</span><div><b>Churn</b><p>Lines added and removed since the last checkpoint. One-shot tends to only add.</p></div></div><div v-click><span class="n">04</span><div><b>Minutes and cost</b><p>Your time on the checkpoint; the agent's run time and cost for the one-shot</p></div></div></div><div v-click><div class="panel big"><div class="panel-h"><span>make score</span><span class="tag">EXAMPLE OUTPUT</span></div>
+<div class="g2 mt-4" style="grid-template-columns: 1fr 1.25fr"><div class="rows"><div v-click><span class="n">01</span><div><b>Hidden tests</b><p>Passed out of total for checkpoints 1 to N, and how many earlier ones still pass</p></div></div><div v-click><span class="n">02</span><div><b>Erosion and verbosity</b><p>How hard your code will be to change, lower is better</p></div></div><div v-click><span class="n">03</span><div><b>Churn</b><p>Lines added and removed since the last checkpoint. One-shot tends to only add.</p></div></div><div v-click><span class="n">04</span><div><b>Minutes and cost</b><p>Your time on the checkpoint; the agent's run time and cost for the one-shot</p></div></div></div><div v-click><div class="panel big"><div class="panel-h"><span>make score</span><span class="tag">REAL OUTPUT · CHECKPOINT 1</span></div>
 
 ```text
-checkpoint 1  db  opencode / sonnet
-                you        one-shot
-hidden tests    39/39      39/39
-erosion         0.18       0.91
-verbosity       0.27       0.61
-churn           +312/-0    +233/-0
-minutes         27         0.8
-→ BOARD.md updated
+$ make score
+Scoring checkpoint 1 of track 'db' (hidden tests 1..1) ...
+| run      | hidden | erosion | verbosity | LOC | churn    | cost $ |
+| you      | 39/39  | 0.14    | 0.31      | 335 | +443/-6  | -      |
+| one-shot | 39/39  | 0.77    | 0.50      | 225 | -        | 0.29   |
+core 4/4, functionality 17/17, error 18/18
+Next: `make next TRACK=db`. Board: BOARD.md
 ```
 
-</div></div></div>
+</div><p class="small mt-2">Columns trimmed to fit. "you" is our structured dry-run code; the one-shot is a live Sonnet run.</p></div></div>

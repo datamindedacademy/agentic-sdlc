@@ -7,28 +7,25 @@ tag: Design before code
 # Step 2: let the agent <span class="dm-accent">ask its questions</span> before it builds
 
 <!--
-Step two: design. Left alone, the agent guesses where the spec is vague, and it guesses quietly. Grilling flips that. Before any code it asks its questions in rounds, each with a recommended answer.
+Step two: design. Left alone, the agent guesses where the spec is vague, and it guesses quietly. Grilling flips that. This is a real first round on checkpoint 2: seven questions, three shown here.
 
-[click] What happens on a NOT NULL backfill with existing rows?
+[click] Where do the new operations live? Recommended: their own module, registered in the existing table of handlers, so the runner doesn't change.
 
-[click] One transaction per migration or per operation?
+[click] Are the SQL expressions validated up front? Recommended: trust them, but wrap them, and let the transaction roll back on a bad one.
 
-[click] Where do data operations live? You can say yes fast where you agree, and push back where you don't.
+[click] And a contradiction in the spec: should transform_data create a missing column? Recommended: no, document the departure.
 
-[click] The answers land in DESIGN.md. That file is what the next checkpoint builds on, and what the reviewer checks against.
+[click] The answers land in DESIGN.md. Here's what our structured run wrote: the new operations only run updates inside the existing transaction, so nothing else changes. That's a design that held.
 -->
 
-<p class="lead">Left alone, an agent guesses where the spec is vague, and it guesses quietly. The grilling skill turns those guesses into questions, each with a recommended answer you can accept or change.</p>
-<div class="g2 mt-2" style="grid-template-columns: 1.5fr 1fr"><div class="rows"><div v-click><span class="n">Q1</span><div><b>Backfill on a NOT NULL column with existing rows?</b><p>→ Recommended: require a default in the migration, fail with a clear error otherwise.</p></div></div><div v-click><span class="n">Q2</span><div><b>One transaction per migration, or per operation?</b><p>→ Recommended: per migration. A failing op rolls back the schema changes too.</p></div></div><div v-click><span class="n">Q3</span><div><b>Where do data operations live?</b><p>→ Recommended: one module per operation family, one registry the runner reads.</p></div></div></div><div v-click><div class="panel "><div class="panel-h"><span>exercise/db/DESIGN.md</span><span class="tag">WHAT IT LEAVES</span></div>
+<p class="lead">Real first round from the grilling skill on checkpoint 2 (7 questions, 3 shown). Each comes with a recommended answer you accept or change.</p><div class="g2 mt-2" style="grid-template-columns: 1.5fr 1fr"><div class="rows"><div v-click><span class="n">Q1</span><div><b>Where do the new ops live?</b><p>→ A new <code>data_ops.py</code>, registered in the existing <code>HANDLERS</code>. <code>operations.py</code> stays DDL only; the runner is untouched.</p></div></div><div v-click><span class="n">Q2</span><div><b>Are the SQL expressions validated up front?</b><p>→ Trusted but guarded: wrap each in the real <code>UPDATE</code>, let SQLite fail at run time, and rely on the rollback.</p></div></div><div v-click><span class="n">Q4</span><div><b><code>transform_data</code> on a column that doesn't exist?</b><p>→ Reject it. Creating it would need a type the spec never gives. Document the departure.</p></div></div></div><div v-click><div class="panel "><div class="panel-h"><span>exercise/db/DESIGN.md</span><span class="tag">REAL · STRUCTURED RUN</span></div>
 
 ```markdown
-## Decisions, checkpoint 2
-- One transaction per migration
-  (Q2); rollback on any error.
-- Backfill needs a default for
-  NOT NULL columns (Q1).
-- data_ops.py per family,
-  registered in operations.py (Q3).
+New ops transform_data, migrate_column_data,
+backfill_data. They only run UPDATEs inside the
+existing transaction, so runner, CLI, tracking
+and rollback are unchanged (a failing op
+already rolls back everything).
 ```
 
 </div></div></div>
