@@ -7,7 +7,7 @@ date: AI Academy
 # Agentic SDLC
 
 <!--
-Welcome. For the next four hours you build one tool with an agent, against a spec that keeps changing. A one-shot agent builds the same tool next to you, on its own. At the end we compare the two, and not only on whether the tests pass.
+Welcome. This morning you build one tool with a coding agent, against a spec that keeps changing. Next to you, a one-shot agent builds the same tool on its own. At the end we compare the two, and not only on whether the tests pass.
 -->
 
-Speed and control in the inner loop
+Speed and control in the inner loop: design, implement, validate

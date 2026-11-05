@@ -1,21 +1,25 @@
 # Agentic SDLC
 
-**Module:** Agentic SDLC, the AI Academy module (Thursday morning, 4h: about 75 min theory in five short blocks, the rest hands-on). The skillboost (9 Dec) uses the same deck with shorter theory, about 50 min. Agenda: see the repo's COURSE.md.
+**Module:** Agentic SDLC, AI Academy (Thursday morning, 4h: about 75 min of theory in short blocks, the rest hands-on). The skillboost (9 Dec) reuses the deck with about 50 min of theory.
 
 **Timing:** Why 20 · Setup 15 (hands-on) · Design before code 15 · Checkpoints 1–2 · Review and gates 10 · Checkpoint 3 and the explain test · Debrief 35 · Beyond the inner loop 15.
 
-**The story.** Agents pass benchmarks, then the spec changes. The deck sets up one claim, *control is not the price of speed, it's how you keep it*, and the exercise tests it: each participant builds a tool against a changing spec with a structured loop, while a one-shot agent builds the same tool in the background. Each theory block comes right before the moment it's used. The debrief uses our own dry run as the reference: pass rates tie, the code doesn't.
+**The story.** Agents pass benchmarks, then the spec changes. The deck sets up one claim, *control is not the price of speed, it's how you keep it*, and the exercise tests it: each participant builds a tool against a changing spec with a structured loop (understand, design, implement, review) while a one-shot agent builds the same tool in the background. Theory blocks come right before the moment they're used. The debrief uses our dry run as the reference: pass rates tie, the code doesn't.
 
-**Voice.** Same as the agents-in-production deck: plain words, an everyday comparison for every new idea, one idea per slide, action titles. Less text on the slide; the speaker carries it.
+**Voice.** Plain words, one idea per slide, action titles. Academy slides carry content: a lead sentence, real examples from the exercise and the dry run, and the source on the slide.
 
-**Build rule.** Things appear when the speaker talks about them. Every `[click]` in the narrative is one `v-click` on the slide.
+**Visual system.** `style.css` holds the shared blocks: `.lead`, top-border cards `.tb` (navy default, `.v` violet for the one that matters, `.c` coral for risk, `.ghost` for out of scope), comparison rows `.cmp`, code panels `.panel`, quotes `.qt`, callouts `.callout`, numbered `.rows`. Diagrams are inline SVG in the theme's `.dg` classes. Chart colours: muted violet #7b74b8 vs violet #543edc (validated for colour-blind separation).
 
-**Sources.** Hannes's Agentic SDLC assessment and maturity ladder (with their linked sources), the SlopCodeBench paper (arXiv 2603.24755), and our dry run (`dry-run/oneshot-vs-workflow` branch). Items marked `[verify]` aren't checked against the primary source yet.
+**Build rule.** Things appear when the speaker talks about them. Every `[click]` in the narrative is one click on the slide.
+
+**No TDD.** The implement step is "code and tests together, run make check until green", not test-first. The repo's default workflow matches.
+
+**Sources.** Hannes's Agentic SDLC assessment and maturity ladder (with their linked sources), SlopCodeBench (arXiv 2603.24755), and our dry run (`dry-run/oneshot-vs-workflow` branch). Items marked `[verify]` aren't checked against the primary source yet.
 
 **Global TODOs**
-- TODO: `[verify]` the ETH AGENTS.md study (arXiv 2602.11988) and the SCB "~40 h per problem" estimate before teaching.
-- TODO: Swap the dry-run numbers for the numbers from the dry run with Jonny if they differ.
-- TODO: Decide which blocks the skillboost drops to get to about 50 min of theory.
+- TODO: `[verify]` the ETH AGENTS.md study (arXiv 2602.11988) and the SCB "~40 h per problem" estimate.
+- TODO: Replace the illustrative `make score` output and chat on slides 'scoring' and 'understand-first' with real ones after the dry run with Jonny.
+- TODO: Decide which slides the skillboost drops to reach about 50 min of theory.
 
 ---
 
@@ -24,237 +28,341 @@
 - **Section**: Why
 - **Type**: Cover
 - **Title**: Agentic SDLC
-- **Narrative**: Welcome. For the next four hours you build one tool with an agent, against a spec that keeps changing. A one-shot agent builds the same tool next to you, on its own. At the end we compare the two, and not only on whether the tests pass.
-- **Visual**: Cover layout. Subtitle "Speed and control in the inner loop". `date: AI Academy`.
+- **Narrative**: Welcome. This morning you build one tool with a coding agent, against a spec that keeps changing. Next to you, a one-shot agent builds the same tool on its own. At the end we compare the two, and not only on whether the tests pass.
+- **Visual**: Cover layout, subtitle, `date: AI Academy`.
 - **Linked content**: none
 
-## 2. Agents ace the benchmark, then the spec changes
+## 2. Four hours, mostly hands-on
+
+- **Section**: Why
+- **Title**: Four hours, mostly hands-on
+- **Narrative**: Here's the morning. Most of it is hands-on: purple is you building. The navy blocks are theory, and they're short, each one just before you need it. You need a Codespace and a model. You build a SQLite migration tool, the kind of thing a data team writes for real. And you take home a loop you can reuse in your own repos.
+- **Visual**: Timeline 0:00–4:00 with theory (navy), hands-on (purple), scoring (lilac), break; three cards below: you need, you build, you take home.
+- **Linked content**: DM-0022 agenda; COURSE.md
+
+## 3. Agents ace the benchmark, then the spec changes
 
 - **Section**: Why
 - **Title**: Agents ace the benchmark, then the spec changes
-- **Narrative**: Coding agents score very well on the benchmarks you read about. Those benchmarks give the agent one issue and check one patch. [click] Real code lives longer than that. SlopCodeBench builds one tool over several checkpoints, and every checkpoint changes the spec, the way requirements change at work. [click] So the agent has to extend its own code, again and again. [click] And then the scores drop hard: the best model in the paper passes every test of every checkpoint in 14.8% of the problems. Core tests pass around 67% of the time. It's not that agents can't code. It's that they write code that's hard to change.
-- **Visual**: Three cards, one per click: SWE-bench style, SlopCodeBench, best strict solve 14.8% (violet).
-- **Linked content**: [SlopCodeBench](https://www.scbench.ai/); paper arXiv 2603.24755, Table 1
+- **Narrative**: Coding agents score very well on the benchmarks you read about. [click] Those benchmarks give the agent one issue, it writes one patch, and the tests decide. Done. [click] Real code lives longer than that. SlopCodeBench builds one tool over several checkpoints. Each checkpoint changes the spec, the way requirements change at work, and the agent has to extend the code it wrote itself. Watch the purple part grow: that's code that's getting hard to change. [click] And then the scores drop. About two thirds of the core tests pass, so the happy path mostly works. But the best model in the paper passes every test of every checkpoint for only 14.8% of the problems. Agents can code. They write code that's hard to change.
+- **Visual**: Left panel: issue → patch → tests pass. Right panel: five checkpoint bars growing, with a growing purple share of hard-to-change code. Then two callouts: ~67% core tests, 14.8% fully solved.
+- **Linked content**: [SlopCodeBench](https://www.scbench.ai/); arXiv 2603.24755, Table 1
 
-## 3. Every checkpoint, the code gets a bit harder to change
+## 4. Tests tell you it works today. Erosion tells you what tomorrow costs.
 
 - **Section**: Why
-- **Title**: Every checkpoint, the code gets a bit harder to change
-- **Narrative**: The benchmark measures two more things besides tests. [click] Erosion: how much of the code's complexity sits in functions that are already too complex. Think of a kitchen drawer where everything ends up. [click] Verbosity: copy-pasted blocks, wrappers that do nothing, the typical AI filler. [click] In the paper both go up checkpoint after checkpoint for every model. Tests tell you it works today. Erosion tells you what tomorrow costs. You'll see both numbers for your own code today.
-- **Visual**: Two cards (Erosion, Verbosity) one per click, then a banner.
-- **Linked content**: [SlopCodeBench](https://www.scbench.ai/); `scb-check` (static, no LLM judge)
+- **Title**: Tests tell you it works today. Erosion tells you what tomorrow costs.
+- **Narrative**: Besides tests, the benchmark measures two things about the code itself. [click] Erosion: how much of the complexity sits in functions that are already too complex. On the right of this card is real code from our one-shot run: one run function of 103 lines, with a branch for every operation type. Every new requirement lands there. [click] Verbosity: lines that add nothing. Wrappers that only call something else, five lines where one would do. Both are computed statically, no AI judging AI. You'll see both numbers for your own code after every checkpoint.
+- **Visual**: Two columns: erosion card + real one-shot `run()` excerpt; verbosity card + slop-pattern example.
+- **Linked content**: [SlopCodeBench](https://www.scbench.ai/); dry run one-shot Sonnet `migration_tool.py`
 
-## 4. Writing code shrinks, design and review grow
+## 5. Writing code shrinks, design and review grow
 
 - **Section**: Why
 - **Title**: Writing code shrinks, design and review grow
-- **Narrative**: Here's the whole lifecycle, the five phases you know. This is roughly where a team's time goes today: most of it in implementation. [click] And this is where we think it goes once agents do the typing. Implementation shrinks from 40 to 15. Design doubles, to 40. Testing and review stay big, but change shape. Writing code is cheap now. Knowing what to write, and checking it, is not. These are our estimates from the assessment we run with clients, not a law of nature.
-- **Visual**: A two-row comparison: today vs agent-native share per phase. The agent-native row appears on the click, with design and implementation highlighted.
+- **Narrative**: Zoom out to the whole lifecycle: the five phases you know. The muted bars are roughly where a team's time goes today. Most of it is implementation. [click] The purple bars are where we think it goes once agents do the typing. Implementation drops from 40 to 15 percent. Design doubles, to 40. Testing stays big. Writing code got cheap. Knowing what to write, and checking it, did not.
+- **Visual**: Grouped bar chart, today (muted violet) vs agent-native (violet, on click) per phase, legend top right, value labels.
 - **Linked content**: Dataminded Agentic SDLC assessment (https://claude.ai/artifact/QrBad4hSD7tHNHC6mLp3bx)
 
-## 5. Two loops: the one you run alone, and the one your team runs
+## 6. Each phase changes shape, not only size
 
 - **Section**: Why
-- **Title**: Two loops: the one you run alone, and the one your team runs
-- **Narrative**: Software engineers talk about two loops. [click] The inner loop is what you do alone: design a bit, write it, run it, test it, fix it. Dozens of times a day. [click] The outer loop is everything after you push: review, CI, merge, deploy, monitor, and back to planning. Slower, and shared with your team and the business. The framing is borrowed from software. For data it works the same, with one twist we'll get to at the end.
-- **Visual**: Two cards, one per click: inner loop (navy), outer loop (violet).
-- **Linked content**: Inner/outer loop framing (Sourcegraph, borrowed from software)
+- **Title**: Each phase changes shape, not only size
+- **Narrative**: It's not only that the bars move. The work inside each phase changes. [click] Design goes from a handover to pair design: the product owner, an engineer and an agent grill the idea together, and cheap spikes answer open questions. [click] Implementation goes from pair programming to agents building from the agreed plan, with people steering. [click] Review goes from a human reading every line to agents doing a first pass and people looking where the risk is. [click] So the human work doesn't disappear. It moves to both sides of the coding: before it, into design, and after it, into checking. Today's exercise practises exactly those two sides.
+- **Visual**: Comparison rows: phase · today → agent-native for design, implementation, review; callout on where human work moves.
+- **Linked content**: Dataminded Agentic SDLC assessment, modes per phase
 
-## 6. Today we work on the inner loop: design, implement, validate
+## 7. Two loops, and today is about the inner one
 
 - **Section**: Why
-- **Title**: Today we work on the inner loop: design, implement, validate
-- **Narrative**: Today is about the inner loop: design, implement, validate. That's where agents changed the most, and where it's easiest to lose control without noticing. Planning stays out. The outer loop gets fifteen minutes at the end.
-- **Visual**: Statement layout with the title only.
-- **Linked content**: none
+- **Title**: Two loops, and today is about the inner one
+- **Narrative**: Software engineers talk about two loops. [click] The inner loop is what you do alone: design a bit, write it, run it, check it, fix it. Minutes per round, dozens of rounds a day. [click] The outer loop is everything after you push: review, CI, deploy, operate, and back to planning. Slower, shared, with more people. The inner loop sits inside the outer one. Today is about the inner loop, because that's where agents changed the most, and where it's easiest to lose control without noticing. The outer loop gets fifteen minutes at the end.
+- **Visual**: Nested loops diagram (inner solid ring Design → Implement → Validate; outer dashed ring Plan → Review → CI → Deploy → Operate) with two explanatory cards on the right.
+- **Linked content**: Inner/outer loop framing, borrowed from software
 
-## 7. When code is cheap, review becomes the bottleneck
+## 8. In the inner loop, the agent types and you decide
+
+- **Section**: Why
+- **Title**: In the inner loop, the agent types and you decide
+- **Narrative**: Here's the inner loop with an agent in it. Same three steps you know from building a dbt model or a Spark job. [click] Design: the agent reads the spec and lists what is unclear. You choose, and it gets written down. [click] Implement: the agent writes the code and the tests and runs them. You steer: keep it to the design, read the tests. [click] Validate: a fresh agent reviews. You judge which findings are real. The agent does the typing in every step. You make the decisions in every step.
+- **Visual**: Three comparison rows: step · the agent · you.
+- **Linked content**: COURSE.md
+
+## 9. When code is cheap, review becomes the bottleneck
 
 - **Section**: Why
 - **Title**: When code is cheap, review becomes the bottleneck
-- **Narrative**: So agents write code faster. Does the team get faster? [click] Faros AI looked at telemetry from 22,000 developers on 4,000 teams. [click] With high AI adoption, more work gets done. But review time goes up, and so do bugs and incidents per change. The bottleneck didn't go away, it moved: from writing to checking. If you only speed up the writing, you pile up work in front of review.
-- **Visual**: Left: Stat "22,000". Right: card "What went up".
+- **Narrative**: So agents write code faster. Does the team get faster? [click] Faros AI looked at telemetry from 22,000 developers on 4,000 teams. [click] With high AI adoption, more work gets done. [click] But review time goes up, and so do bugs and incidents per change. [click] The bottleneck moved from writing to checking. If you only speed up the writing, you pile work up in front of review. That's why today's loop puts as much effort into checking as into building.
+- **Visual**: Stat 22,000 left; two stacked cards right (more work / review time, bugs, incidents in coral); callout.
 - **Linked content**: [Faros AI: The Acceleration Whiplash](https://www.faros.ai/research/ai-acceleration-whiplash)
 
-## 8. Fast and shallow is debt with interest
+## 10. Fast and shallow is debt with interest
 
 - **Section**: Why
 - **Title**: Fast and shallow is debt with interest
-- **Narrative**: Three people who build with agents every day say the same thing in different words. [click] Kent Beck: code has two kinds of value, the features it has today and the futures it keeps open. One-shot from a big spec is waterfall again. [click] Dex Horthy: two to three times faster at human quality beats ten times faster slop, and you get there by aligning up front. [click] Matt Pocock: stop trying to one-shot good code; build a fast loop that gets you there. Fast and shallow is debt, and agents pay it back with interest at the next change.
-- **Visual**: Three quote cards, one per click.
-- **Linked content**: [Kent Beck: Software Engineering in the Age of AI](https://www.youtube.com/watch?v=F8fBgDCf2Y4); [Why Software Factories Fail](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/wsff.md); [Matt Pocock: Fixing the PR Bottleneck](https://www.youtube.com/watch?v=LlgiOCmFG_w)
+- **Narrative**: Three people who build with agents every day, saying the same thing. [click] Kent Beck: code has two kinds of value, the features it has and the futures it keeps open. One-shot from a big spec is waterfall again. [click] Dex Horthy: the coding part goes from four hours to twenty minutes, but the feature still takes two days unless you move the alignment up front. [click] Matt Pocock: stop trying to one-shot it; build a fast loop. [click] Two to three times faster at human quality beats ten times faster slop. That's the bet we test today.
+- **Visual**: Three quote blocks with violet left border; callout below.
+- **Linked content**: [Kent Beck talk](https://www.youtube.com/watch?v=F8fBgDCf2Y4); [Why Software Factories Fail](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/wsff.md); [Dex Horthy: Everything We Got Wrong About RPI](https://www.youtube.com/watch?v=YwZR6tc7qYg); [Matt Pocock: Fixing the PR Bottleneck](https://www.youtube.com/watch?v=LlgiOCmFG_w)
 
-## 9. Control is not the price of speed. It's how you keep it.
+## 11. Control is not the price of speed. It's how you keep it.
 
 - **Section**: Why
 - **Title**: Control is not the price of speed. It's how you keep it.
-- **Narrative**: Many of you are worried about losing control when agents write the code. Fair. Today's claim is that you don't have to choose. The checks that give you control are the same ones that let you go fast next week, when the spec changes again. You'll test that claim yourself.
-- **Visual**: Statement layout with the title only.
+- **Narrative**: Many of you worry about losing control when agents write the code. Fair. Today's claim is that you don't have to choose. The checks that give you control are the same ones that keep you fast next week, when the spec changes again. You'll test that claim yourself.
+- **Visual**: Statement layout.
 - **Linked content**: none
 
-## 10. Agents amplify the loops you already have
+## 12. Agents amplify the loops you already have
 
 - **Section**: Why
 - **Title**: Agents amplify the loops you already have
-- **Narrative**: None of this works on sand. Four foundations from our assessment. [click] Version control and CI for everything: no hand edits in a console or a notebook. [click] Validation loops that actually run, and someone acts on the result. [click] A review habit: if you don't review each other well today, an agent won't fix that. [click] And a written process, because agents follow whatever you have, gaps included. In the exercise these are already in place: CI, lint, a test folder. That's on purpose.
-- **Visual**: 2×2 cards, one per click.
+- **Narrative**: One warning before we start. Agents add speed: more changes, written faster. Whether that's good depends on what's underneath. [click] Version control and CI for everything: no hand edits in a console or a notebook. [click] Validation loops that actually run, where someone acts on the result. [click] A review habit: if you don't review each other well today, an agent won't fix that. [click] And your way of working, written down, because agents follow whatever process you have, gaps included. In the exercise repo all four are in place. That's on purpose: without them, today's results would look very different.
+- **Visual**: Layer diagram: dashed 'what agents add' band on top, four navy foundation blocks underneath appearing one per click.
 - **Linked content**: Dataminded Agentic SDLC assessment, foundations
 
-## 11. You and a one-shot agent build the same tool
+## 13. Meet Zending: 38 depots, 38 databases
+
+- **Section**: Why
+- **Title**: Meet Zending: 38 depots, 38 databases
+- **Narrative**: Let me set the stage. For the next three hours you're the new data engineer at Zending, a parcel company in Ghent. Made up, but you'll recognise it. [click] 38 depots, each with its own SQLite database, 120,000 parcels a day, and schema changes rolled out from a wiki page. [click] Why a local database? Because half the depots lose their internet several times a day, and a scanner that can't scan stops a van. [click] The weak spot: every schema change is someone SSHing into each box. Last month one depot got a script twice, another never got it, and the warehouse load broke for a week.
+- **Visual**: Three stats (38 depots, 120,000 parcels, 1 wiki page), then two cards: why a local database, the weak spot (coral).
+- **Linked content**: STORY.md
+
+## 14. The people waiting for your tool
+
+- **Section**: Why
+- **Title**: The people waiting for your tool
+- **Narrative**: The people around you. [click] Wout, your team lead. Pragmatic, and convinced agents turned this into a one-prompt job. [click] Lien runs depot operations. She sends the requests, and she's the first to hear when a depot can't scan. [click] Fatima in finance, who matches every invoice to a parcel and a route. [click] And Bram, on call, who you'll only meet if you get to the stretch act. [click] And you: three weeks in, with a coding agent and a repo that's set up properly.
+- **Visual**: Four character cards with icons (Wout violet, Bram ghost), callout for 'you'.
+- **Linked content**: STORY.md
+
+## 15. Wout's bet: one prompt against your loop
+
+- **Section**: Why
+- **Title**: Wout's bet: one prompt against your loop
+- **Narrative**: On your first day with the tool, Wout makes you an offer. [click] He'll paste each spec into an agent, one prompt, no fiddling, and on Friday you compare whose version you'd rather maintain. [click] That's make oneshot: Wout's agent, running in the background on the same spec. [click] The hidden tests are the depots' acceptance tests. [click] And 'rather maintain' is the rest of the board: erosion, verbosity, churn, and the explain test. Let's see who wins.
+- **Visual**: #data-team channel with Wout's two messages; numbered mapping of the bet to make oneshot, hidden tests, quality columns.
+- **Linked content**: STORY.md
+
+## 16. You and a one-shot agent build the same tool
 
 - **Section**: Why
 - **Title**: You and a one-shot agent build the same tool
-- **Narrative**: Here's the game. [click] You get a spec, one checkpoint at a time: a SQLite migration tool. You only see the next spec after you score the current one, like requirements at work. [click] You build it with your agent, in a loop. [click] At the same time, a one-shot agent gets each spec as one prompt and runs on its own. No steering, no instructions file. [click] After each checkpoint, make score puts both on the board: hidden tests, erosion, verbosity, and how much code changed. Pick any model and harness you like; the board records which one.
-- **Visual**: Four horizontal steps, one per click.
-- **Linked content**: Repo README and COURSE.md
+- **Narrative**: Here's the game. [click] You get a spec, one checkpoint at a time. [click] You build it with your agent in the loop we just saw, and every step leaves something behind. [click] At the same time a one-shot agent gets each spec as one prompt and runs on its own: no instructions file, no steering. [click] After each checkpoint, make score puts both on the board: hidden tests, erosion, verbosity, churn. Pick any model and harness you like; the board records which one.
+- **Visual**: Flow: Spec → steered lane (Understand → Design → Implement → Review) and one-shot lane → Board.
+- **Linked content**: README.md, COURSE.md
 
-## 12. Open the Codespace and start the one-shot
+## 17. Your problem: a migration tool that grows five times
+
+- **Section**: Why
+- **Title**: Your problem: a migration tool that grows five times
+- **Narrative**: This is what you'll build. Checkpoint 1: create tables, add and drop columns, and remember which migrations ran. [click] Checkpoint 2 adds data: transform, copy and backfill, in the same transaction. [click] Checkpoint 3 adds foreign keys, indexes and check constraints, and SQLite can't alter those in place, so you rebuild tables. That's where design decisions start to bite. [click] Checkpoint 4, rollback, [click] and 5, dependencies, are stretch goals. [click] The hidden tests run your CLI from the outside and rerun every earlier checkpoint, so breaking checkpoint 1 at checkpoint 3 costs you.
+- **Visual**: Five cards: checkpoints 1–3 (navy/purple) and stretch 4–5 (ghost); a small line on how hidden tests work.
+- **Linked content**: SlopCodeBench `database_migration` checkpoint specs
+
+## 18. The board scores what the next person inherits
+
+- **Section**: Why
+- **Title**: The board scores what the next person inherits
+- **Narrative**: After each checkpoint you run make score. [click] It runs the hidden tests for this checkpoint and all earlier ones. [click] It computes erosion and verbosity. [click] It counts churn: how much you added and removed. [click] And it records your minutes, and the one-shot's run time and cost. [click] The output puts your row next to the one-shot's and appends both to BOARD.md, so the whole room can compare. Expect the test columns to look alike. Watch the other columns.
+- **Visual**: Numbered list of the score columns; example `make score` output panel (illustrative numbers).
+- **Linked content**: COURSE.md, Reading your score
+
+## 19. Setup: open the Codespace and start the one-shot
 
 - **Section**: Hands-on
-- **Title**: Open the Codespace and start the one-shot
-- **Narrative**: Fifteen minutes. Open the Codespace, log in to your model, and run these two commands. The first one hands you checkpoint 1 in exercise/db. The second starts the one-shot baseline in the background. Then take a look around: AGENTS.md, the skills folder, and what make score prints.
-- **Visual**: Code block with the two commands, a muted line with the tour.
+- **Title**: Setup: open the Codespace and start the one-shot
+- **Narrative**: Fifteen minutes. Open the Codespace, log in to your model, and run these two commands. The first hands you checkpoint 1 in exercise/db. The second starts the one-shot baseline in the background. Then take a short tour: AGENTS.md, the skills, the spec, and the empty board.
+- **Visual**: Terminal panel with the two commands; numbered repo tour.
 - **Linked content**: COURSE.md, Setup
 
-## 13. Design before code
+## 20. Design before code
 
 - **Section**: Design before code
 - **Type**: Section divider
 - **Title**: Design before code
-- **Narrative**: Before you start checkpoint 1: what you give the agent decides what you get back.
+- **Narrative**: Before checkpoint 1: what you give the agent decides what you get back.
 - **Visual**: Section layout.
 - **Linked content**: none
 
-## 14. The agent builds from what you give it
+## 21. The agent only knows what's in its context
 
 - **Section**: Design before code
-- **Title**: The agent builds from what you give it
-- **Narrative**: An agent can't ask a colleague over coffee. Everything it knows comes from what's in its context. [click] A standing instructions file, AGENTS.md. [click] Skills: packaged know-how that loads only when a task needs it, so it doesn't fill the context the rest of the time. [click] The spec. [click] And your tests, which say what done means in a way the agent can check. That is the agent's whole world. Garbage in, garbage out, and stale in, stale out.
-- **Visual**: Four horizontal steps, one per click.
-- **Linked content**: [Anthropic: effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+- **Title**: The agent only knows what's in its context
+- **Narrative**: An agent has no memory between sessions and can't ask a colleague. All it knows is what's in its context window. The harness puts its own instructions at the top. [click] Then your AGENTS.md, which is loaded every time. [click] Skills: only their name and a one-line description are always there; the full skill loads when the task needs it. [click] The spec for this checkpoint. [click] And everything it reads and runs along the way: code, test output, lint output. That last part grows with every step. And more context is not better context: Chroma tested 18 models and all of them got worse as the input grew.
+- **Visual**: Context window stack (harness, AGENTS.md, skill descriptions, skill bodies dashed, spec, code and output), parts appearing per click; two cards on the right.
+- **Linked content**: [Anthropic: effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents); [Chroma: Context Rot](https://www.trychroma.com/research/context-rot)
 
-## 15. Keep AGENTS.md short and write it yourself
+## 22. Keep AGENTS.md short and write it yourself
 
 - **Section**: Design before code
 - **Title**: Keep AGENTS.md short and write it yourself
-- **Narrative**: Two findings that surprised me. [click] A study from ETH found that context files generated by an agent tend to make agents worse, not better. Hand-written and short works. [click] And Chroma tested 18 models: the longer the input, the worse the answers, even when everything needed is in there. So more context is not better context. The AGENTS.md in your repo is twenty lines, on purpose.
-- **Visual**: Two cards, one per click.
-- **Linked content**: ETH study arXiv 2602.11988 `[verify]`; [Chroma: Context Rot](https://www.trychroma.com/research/context-rot)
+- **Narrative**: This is the AGENTS.md in your repo. Ten lines. [click] What goes in: what the agent can't guess. Where the code lives, how to run the checks, what's off-limits, and one design rule: refactor instead of adding a special case. [click] And write it yourself. A study from ETH found that context files generated by an agent tend to make agents worse. Short and hand-written beats long and generated. Treat it like code: reviewed, owned, kept current.
+- **Visual**: AGENTS.md panel (real content, condensed) left; two cards right.
+- **Linked content**: ETH study arXiv 2602.11988 `[verify]`; [agents.md](https://agents.md)
 
-## 16. Understand the code before you steer it
+## 23. Skills package know-how the agent loads when needed
 
 - **Section**: Design before code
-- **Title**: Understand the code before you steer it
-- **Narrative**: Step one of every checkpoint: understand. Tomorrow you'll work on code you didn't write, and that's normal now. [click] The explain-the-code skill makes the agent walk you through the spec and the code, and then quiz you. If you can't answer, you can't steer. [click] Research on teams that vibe-code found exactly this risk: people settle for the first draft and slowly lose the skill to judge it. Juniors risk becoming prompt writers instead of engineers.
-- **Visual**: Two cards, one per click.
+- **Title**: Skills package know-how the agent loads when needed
+- **Narrative**: Skills are how you package know-how. A skill is a folder with a markdown file. [click] The name and description are always in context: one line, so the agent knows the skill exists and when to use it. [click] The body loads only when the skill is triggered, so it doesn't fill the context the rest of the time. [click] And it's portable: OpenCode and Claude Code read the same folder. That's how a workflow that works for one person becomes the team's workflow. Your repo has three: explain-the-code, grilling and fresh-review.
+- **Visual**: SKILL.md panel (grilling, real) left; three cards right: always in context, only when triggered, portable.
+- **Linked content**: [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); Claude Code and OpenCode skill docs
+
+## 24. Step 1: understand the code before you steer it
+
+- **Section**: Design before code
+- **Title**: Step 1: understand the code before you steer it
+- **Narrative**: Step one of every checkpoint: understand. [click] The explain-the-code skill makes the agent walk you through the new spec and the current code, and then quiz you. Here it spots that a failing backfill would leave a half-applied migration, and asks you three questions about it. [click] If you can't answer them, you can't steer the agent. [click] And there's a longer-term risk: research on teams that vibe-code found that people settle for the first draft and slowly lose the skill to judge it.
+- **Visual**: Chat mock (ChatMsg, illustrative) of explain-the-code; two cards: why, the risk it guards (coral).
 - **Linked content**: [Vibe Coding in Product Teams](https://arxiv.org/abs/2509.10652)
 
-## 17. Let the agent ask its questions before it builds
+## 25. Step 2: let the agent ask its questions before it builds
 
 - **Section**: Design before code
-- **Title**: Let the agent ask its questions before it builds
-- **Narrative**: Step two: design. Left alone, an agent guesses where the spec is vague, and it guesses quietly. [click] The grilling skill flips that: before any code, it lists the open questions. [click] For each one it recommends an answer, so you can go fast where you agree. [click] You decide, and the decisions go in DESIGN.md. That file is what the next checkpoint builds on.
-- **Visual**: Three horizontal steps, one per click, muted attribution.
-- **Linked content**: [Matt Pocock: grill-with-docs](https://www.aihero.dev/grill-with-docs); [mattpocock/skills](https://github.com/mattpocock/skills)
+- **Title**: Step 2: let the agent ask its questions before it builds
+- **Narrative**: Step two: design. Left alone, the agent guesses where the spec is vague, and it guesses quietly. Grilling flips that. Before any code it asks its questions in rounds, each with a recommended answer. [click] What happens on a NOT NULL backfill with existing rows? [click] One transaction per migration or per operation? [click] Where do data operations live? You can say yes fast where you agree, and push back where you don't. [click] The answers land in DESIGN.md. That file is what the next checkpoint builds on, and what the reviewer checks against.
+- **Visual**: Numbered questions with recommended answers (checkpoint 2 of the database problem); DESIGN.md panel with the resulting decisions.
+- **Linked content**: [Matt Pocock: grill-with-docs](https://www.aihero.dev/grill-with-docs); grilling skill (MIT)
 
-## 18. Tests first give the agent a target it can't fake
+## 26. Step 3: the agent implements, you keep it to the design
 
 - **Section**: Design before code
-- **Title**: Tests first give the agent a target it can't fake
-- **Narrative**: Step three: implement, tests first. [click] Red, green, refactor. A failing test is a target the agent can run itself, a hundred times, without you. And the refactor step is where erosion gets paid down. [click] One warning: agents are very good at making tests pass. Sometimes by writing tests that test nothing. Read the tests, not only the code.
-- **Visual**: Two cards, one per click.
-- **Linked content**: tdd skill, after Matt Pocock (MIT)
+- **Title**: Step 3: the agent implements, you keep it to the design
+- **Narrative**: Step three: implement. This is where the agent does most of the typing. [click] Ask for code and tests together, and let it run make check until it's green. [click] Your job is to keep it to the design. If it starts adding a special case to the big run function instead of the module you agreed on, stop it early. [click] And read the tests. Agents are very good at making tests pass, sometimes with tests that check nothing. [click] On the left a test that passes for almost any code. On the right a test that pins down a decision from your design: a failing operation rolls back the schema change.
+- **Visual**: Three cards (ask for / watch for / read) with icons; weak vs useful test panels.
+- **Linked content**: COURSE.md, Implement step
 
-## 19. Judgement to the model, rules to code
+## 27. Judgement to the model, rules to code
 
 - **Section**: Design before code
 - **Title**: Judgement to the model, rules to code
-- **Narrative**: Birgitta Böckeler at Thoughtworks has two useful words. [click] Computational checks: lint, type checks, tests. Milliseconds, free, same answer every time. Run them on every edit, and let the agent fix what they flag. [click] Inferential: asking a model. Use it for what needs judgement: design, naming, review. Anything you can write down as a rule belongs in code, not in a prompt.
-- **Visual**: Two cards, one per click.
+- **Narrative**: Birgitta Böckeler at Thoughtworks has two useful words. Computational checks: deterministic code. Inferential: asking a model. [click] Lint is computational: milliseconds, free, same answer every time. Let the agent run it after every edit. [click] Tests too, and CI runs them again on every push. [click] Design is inferential: it needs judgement, so that's you and the agent in grilling. [click] Review too: a fresh agent first, then you. The rule of thumb: if you can write it down as a rule, it belongs in code, not in the prompt.
+- **Visual**: Comparison rows: check · kind (gear/brain icon) · who runs it, when.
 - **Linked content**: [Böckeler: Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html)
 
-## 20. Every step leaves something you can check
+## 28. Every step leaves something you can check
 
 - **Section**: Design before code
 - **Title**: Every step leaves something you can check
-- **Narrative**: Put together, this is the default loop for every checkpoint. The point is not the skills; it's what each step leaves behind. [click] After understanding, you can answer three questions. [click] After design, there's a DESIGN.md. [click] After implementing, your tests are green and make check passes. [click] After review, there's a REVIEW.md and the real findings are fixed. If a step leaves nothing you can check, you skipped it.
-- **Visual**: Four horizontal steps, one per click.
-- **Linked content**: COURSE.md, WORKFLOWS.md
+- **Narrative**: Put together, this is the default loop for each checkpoint. What matters is what each step leaves behind. [click] After understanding, you can answer three questions. [click] After design, there's a DESIGN.md. [click] After implementing, your tests are green and make check passes. [click] After review, there's a REVIEW.md and the real findings are fixed. [click] If a step leaves nothing you can check, you skipped it. That rule holds whatever framework you pick.
+- **Visual**: Four cards with icons (question, file, check, magnifier), the review card violet; callout.
+- **Linked content**: COURSE.md; WORKFLOWS.md
 
-## 21. Pick any workflow, keep the checkpoints
+## 29. Pick any workflow, keep the checkpoints
 
 - **Section**: Design before code
 - **Title**: Pick any workflow, keep the checkpoints
-- **Narrative**: You don't have to use our workflow. [click] The default is in the repo, nothing to install. [click] Superpowers takes over the whole loop and triggers by itself; watch how much control you keep. [click] Pstack routes your goal to a playbook and runs agents in parallel. [click] Elephant-Goldfish has one agent with deep context write the design, and fresh agents review it. They differ a lot. What matters is that you still end each checkpoint with a design, green tests and a review. The board will show which did best.
-- **Visual**: Four cards, one per click.
+- **Narrative**: You don't have to use our workflow. [click] The default is in the repo: you decide at every step. [click] Superpowers takes over the whole loop and triggers by itself. Built for long autonomous runs; watch how much control you keep. [click] Pstack routes your goal to a playbook and can run agents in parallel. [click] Elephant-Goldfish has one agent with deep context draft the design and fresh agents review it. They differ a lot. Use whichever you like, as long as each checkpoint still ends with a design, green checks and a review.
+- **Visual**: Comparison rows: workflow · what it does · control you keep.
 - **Linked content**: WORKFLOWS.md
 
-## 22. Measure tools, don't believe their README
+## 30. Measure tools, don't believe their README
 
 - **Section**: Design before code
 - **Title**: Measure tools, don't believe their README
-- **Narrative**: A word on the token savers and context tools you'll see on LinkedIn: RTK, Context7, caveman. [click] Caveman claims 65% fewer tokens. [click] An independent test on 86 paired tasks found about 8.5%, and no quality gain. Telling the model to answer concisely gets you most of that. Some tools do help: RTK trims shell output and shows what it saved. Measure on your own work. That's a stretch exercise today.
-- **Visual**: Two cards, one per click.
+- **Narrative**: A word on the token savers and context tools you'll see on LinkedIn. [click] Caveman claims 65 percent fewer tokens. [click] An independent test on 86 paired tasks found about eight and a half percent fewer output tokens, and no quality gain. [click] So measure on your own work. That's one of today's stretch exercises: run a checkpoint with and without RTK and compare. [click] What holds up is plain: lint on every edit, short context, fresh review.
+- **Visual**: Two stats (claimed vs measured); two cards (stretch exercise, what holds up).
 - **Linked content**: WORKFLOWS.md, Context tools; research note context-and-efficiency-tools
 
-## 23. Checkpoint 1: 30 minutes
+## 31. Act 1: thirty-eight databases, one schema
+
+- **Section**: Hands-on
+- **Title**: Act 1: thirty-eight databases, one schema
+- **Narrative**: Act 1. Monday morning. [click] Lien: Hasselt's scanners crash, because Hasselt is missing a column Mechelen has, maybe twice. [click] She wants the same tables everywhere, and to know which change ran where. [click] Wout: numbered JSON migrations and a small CLI that remembers what ran. And notice his last line: data changes and constraints come next. [click] What's at stake: running twice or never is exactly how they lost a week. [click] So your focus this checkpoint is the first design: where does the next operation go?
+- **Visual**: Slack-style #data-team channel with the act's messages (one per click); two cards: what's at stake (coral), focus this checkpoint (violet).
+- **Linked content**: story/database_migration/act_1.md (hidden branch)
+
+## 32. Checkpoint 1: 30 minutes
 
 - **Section**: Hands-on
 - **Title**: Checkpoint 1: 30 minutes
-- **Narrative**: Thirty minutes. Follow the loop, then make score and make next. After that, a break, and checkpoint 2, where the requirements change.
-- **Visual**: Code block with the loop and the two commands.
+- **Narrative**: Thirty minutes. Follow the four steps, then make score and make next. After that, a break, and checkpoint 2, where the requirements change.
+- **Visual**: Four numbered steps with the prompts; terminal panel; callout.
 - **Linked content**: COURSE.md
 
-## 24. Who checks the agent?
+## 33. Act 2: the column is there, the data isn't
+
+- **Section**: Hands-on
+- **Title**: Act 2: the column is there, the data isn't
+- **Narrative**: After the break: Act 2. [click] Your tool worked: every depot has the column. It's also empty everywhere, 41,000 parcels without a window. [click] And Antwerp tried to fix it by hand and stopped halfway. Lien never wants halfway again. [click] Wout: transform, move, backfill, all or nothing. His already does it. [click] What's at stake: a half-done data change is worse than none. [click] Your focus: this is the first time the spec changes under you. Check where the new operations go in your own code before you let the agent loose.
+- **Visual**: Slack-style #data-team channel with the act's messages (one per click); two cards: what's at stake (coral), focus this checkpoint (violet).
+- **Linked content**: story/database_migration/act_2.md (hidden branch)
+
+## 34. Who checks the agent?
 
 - **Section**: Review and gates
 - **Type**: Section divider
 - **Title**: Who checks the agent?
-- **Narrative**: Two checkpoints in. Before the third: who reviews the agent's work, and what can it not talk its way past?
+- **Narrative**: Two checkpoints in. Before the third: who reviews the agent's work, and what can't it talk its way past?
 - **Visual**: Section layout.
 - **Linked content**: none
 
-## 25. A fresh context sees what the author can't
+## 35. A fresh context sees what the author can't
 
 - **Section**: Review and gates
 - **Title**: A fresh context sees what the author can't
-- **Narrative**: You can't proofread your own text well, because you read what you meant to write. Agents have the same problem, and a long context makes it worse. [click] The agent that wrote the code knows what it meant. [click] So the review runs in a fresh context: a subagent that never saw the conversation, and that can't edit, only read and report. [click] It writes a REVIEW.md, and you decide which findings are real. Keep an eye on what it finds that your tests didn't.
-- **Visual**: Three horizontal steps, one per click.
-- **Linked content**: fresh-review skill, reviewer agent; Chroma Context Rot
+- **Narrative**: You can't proofread your own text, because you read what you meant to write. Agents have the same problem, and a long context makes it worse. [click] The author's context is full of the conversation, its intentions and its failed attempts. [click] So the review runs in a fresh context: a subagent that never saw the conversation and can't edit, only read and report. [click] It writes REVIEW.md, and you triage the findings. Keep an eye on what it finds that your tests didn't.
+- **Visual**: Author's context vs reviewer's fresh context, then arrow to REVIEW.md.
+- **Linked content**: fresh-review skill; reviewer agent; Chroma Context Rot
 
-## 26. A rule in the prompt is a suggestion, CI is a law
+## 36. A review is a list of claims: you decide which are real
+
+- **Section**: Review and gates
+- **Title**: A review is a list of claims: you decide which are real
+- **Narrative**: Here's a real excerpt from our dry run's review at checkpoint 3. A high finding: rebuilding a table silently drops its triggers, and the reviewer proved it with a probe. And some low ones: the design file got long, some duplication. [click] Real and important: fix it now, with a test. [click] Real but not urgent: note it. [click] Wrong or out of scope: reviewers overreach too. Write one line on why and move on. The review gives you claims; you're the one who decides.
+- **Visual**: REVIEW.md panel (real excerpt) and three triage cards: real, real later, wrong.
+- **Linked content**: dry-run runs/database_migration/structured-sonnet/logs/cp3-REVIEW.md
+
+## 37. A rule in the prompt is a suggestion, CI is a law
 
 - **Section**: Review and gates
 - **Title**: A rule in the prompt is a suggestion, CI is a law
-- **Narrative**: Same idea as in the agents-in-production module. [click] A rule in AGENTS.md is a suggestion. The agent follows it most of the time. [click] A rule in CI is a law: lint and your own tests run on every push, and red means it doesn't merge. The agent can't argue with a pipeline. Notice that CI runs your tests, not the hidden ones: writing the tests is part of the work.
-- **Visual**: Two cards, one per click.
-- **Linked content**: .github/workflows/ci.yml
+- **Narrative**: Same idea as in the agents-in-production module. [click] A rule in AGENTS.md is a suggestion. The agent follows it most of the time. [click] A rule in CI is a law: lint and your tests run on every push, and red means it doesn't merge. [click] And when it's red, the agent can read the failure and fix it itself, before anyone looks. Notice CI runs your tests, not the hidden ones. Writing tests is part of the work.
+- **Visual**: Two cards (prompt rule vs CI) and a pipeline: push → ruff → pytest → merge, failure loop back in coral.
+- **Linked content**: .github/workflows/ci.yml; Makefile `check`
 
-## 27. Let the risk of a change decide who reviews it
+## 38. Let the risk of a change decide who reviews it
 
 - **Section**: Review and gates
 - **Title**: Let the risk of a change decide who reviews it
-- **Narrative**: You can't read every line agents write. So decide up front who reviews what, based on risk. [click] Docs and config with passing checks: an agent review is enough. [click] A new pipeline or a schema change: a human looks. [click] Anything touching access or personal data: two people. [click] Uber runs agent review on over 90% of about 65,000 diffs a week, and engineers rate three quarters of the comments useful. Agents take the first pass, people go where it matters.
-- **Visual**: Three horizontal steps, one per click, then a muted Uber line.
-- **Linked content**: Dataminded assessment, Review agents & risk tiers; [Uber uReview](https://www.uber.com/blog/ureview/)
+- **Narrative**: You can't read every line agents write. So decide up front who reviews what, based on risk. [click] Docs, config and tests with green checks: an agent review is enough. [click] A new pipeline or a schema change: a person looks too, against the plan. [click] Anything touching access, personal data or money: two people. [click] This isn't theory: Uber runs agent review on over 90 percent of about 65,000 diffs a week, and engineers rate three quarters of the comments useful.
+- **Visual**: Three tier cards with icons and reviewer chips (navy / violet / coral); Uber callout.
+- **Linked content**: Dataminded assessment, review agents & risk tiers; [Uber uReview](https://www.uber.com/blog/ureview/)
 
-## 28. Checkpoint 3: include the fresh review
+## 39. Act 3: the parcels that belong to no route
 
 - **Section**: Hands-on
-- **Title**: Checkpoint 3: include the fresh review
-- **Narrative**: Thirty minutes. This time don't skip the review. Then score, and we do the explain test in pairs.
-- **Visual**: Code block.
+- **Title**: Act 3: the parcels that belong to no route
+- **Narrative**: Act 3. Month-end. [click] Fatima walks over in person: 212 invoiced parcels point at routes that no longer exist. [click] And parcels weighing minus four kilos. [click] Lien adds that end-of-day scanning is slow. [click] Wout: foreign keys, indexes, check constraints, and a warning that SQLite makes you rebuild tables. His is done, all green. [click] What's at stake: this is where green tests and wrong data part ways. [click] So your focus is the review. Ask the reviewer to probe a real database, not just read the code.
+- **Visual**: Slack-style #finance-data channel with the act's messages (one per click); two cards: what's at stake (coral), focus this checkpoint (violet).
+- **Linked content**: story/database_migration/act_3.md (hidden branch)
+
+## 40. Checkpoint 3: don't skip the review
+
+- **Section**: Hands-on
+- **Title**: Checkpoint 3: don't skip the review
+- **Narrative**: Thirty minutes. Checkpoint 3 brings foreign keys and constraints, and table rebuilds. This time don't skip the review: it's where most of the interesting findings show up. Then score, and we do the explain test in pairs.
+- **Visual**: Prompt panel; two cards.
 - **Linked content**: COURSE.md
 
-## 29. Can you explain your code faster than the one-shot's?
+## 41. Can you explain your code faster than the one-shot's?
 
 - **Section**: Hands-on
 - **Title**: Can you explain your code faster than the one-shot's?
-- **Narrative**: Pair up and swap screens. Ask each other three questions about your code. [click] One about structure. [click] One about an edge case. [click] One about the future: where would checkpoint 4 land? Then ask the same three about the one-shot code. Which answers came faster?
-- **Visual**: Three horizontal steps, one per click.
+- **Narrative**: Pair up and swap screens. Three questions. [click] Structure: where does a new operation go, and how many places do you touch? [click] An edge case: what if the second operation fails, what's left in the database? [click] The future: checkpoint 4 adds rollback, where would that land? [click] Then ask the same three about the one-shot code. Time the answers. That difference is what you feel in maintenance.
+- **Visual**: Three question cards with icons; callout.
 - **Linked content**: COURSE.md, explain test
 
-## 30. What the board says
+## 42. Finished early? Bram is on call.
+
+- **Section**: Hands-on
+- **Title**: Finished early? Bram is on call.
+- **Narrative**: If you finish early, Bram is on call. Friday, 18:04: a migration broke two depots and he needs it undone before the evening shift. [click] That's Act 4, rollback. Before you start, count how many places rollback touches in your code, and in Wout's. [click] Act 5: three teams writing migrations, so dependencies and a validate command. [click] Or the ETL track: same company, the nightly scan feed. [click] Or measure a context tool, or try another workflow on a fresh track.
+- **Visual**: #incidents channel with Bram's messages; numbered stretch options.
+- **Linked content**: COURSE.md, Stretch; story act 4 and 5
+
+## 43. What the board says
 
 - **Section**: Debrief
 - **Type**: Section divider
@@ -263,47 +371,63 @@
 - **Visual**: Section layout.
 - **Linked content**: none
 
-## 31. Pass rates tie, the code doesn't
+## 44. Pass rates tie, the code doesn't
 
 - **Section**: Debrief
 - **Title**: Pass rates tie, the code doesn't
-- **Narrative**: We ran this ourselves before the course, agents only, no humans. Database problem, after checkpoint 3. Look at the first column: all three pass 84 of 86 hidden tests. If you only looked at tests, you'd call it a tie. [click] Now the rest. Erosion 0.82 and 0.81 for the one-shot runs, 0.23 for the structured one. The longest function: over a hundred lines against 39. Same tests passing, very different code to live with. Even the bigger model, Opus, doesn't fix it on its own. Compare this with your board.
-- **Visual**: Comparison table, three runs × four metrics; the structured row's quality numbers appear in violet on the click.
+- **Narrative**: We ran this ourselves before the course. Database problem, after checkpoint 3. Look at the hidden tests: all three runs pass 84 of 86. If you only looked at tests, you'd call it a tie. [click] Now the rest. Erosion 0.82 and 0.81 for the one-shot runs, 0.23 for the structured one. Longest function over a hundred lines against 39. Seven test files against none. [click] And the bigger model doesn't save you: Opus erodes as much as Sonnet. The ETL problem shows the same picture. Now compare with your own board.
+- **Visual**: Comparison table, three runs × five metrics; the structured row's quality numbers appear in violet on the click; callout.
 - **Linked content**: agentic-sdlc branch `dry-run/oneshot-vs-workflow`, dry-run/RESULTS.md
 
-## 32. One-shot only adds code
+## 45. One-shot starts eroded and stays that way
+
+- **Section**: Debrief
+- **Title**: One-shot starts eroded and stays that way
+- **Narrative**: Here's erosion per checkpoint for the same two Sonnet runs. The one-shot code starts at 0.91 and stays there: every new requirement lands in the same big functions. [click] The structured run starts low and stays low, with a small bump at checkpoint 3 when the spec got harder. The gap isn't something that slowly builds up. It's there from the first checkpoint, and you pay for it at every change after. For comparison: the benchmark's own reference solution scores 0.54 at checkpoint 1.
+- **Visual**: Line chart, erosion per checkpoint 1–3: one-shot Sonnet (muted violet), structured Sonnet (violet, on click); legend and direct labels.
+- **Linked content**: dry-run/RESULTS.md, results-table.md
+
+## 46. What 0.82 and 0.23 look like in the repo
+
+- **Section**: Debrief
+- **Title**: What 0.82 and 0.23 look like in the repo
+- **Narrative**: Numbers mean little until you see the code. [click] The one-shot: one file. A run function of a hundred lines with a branch for each of twelve operation types, and no tests. [click] The structured run: more lines in total, but split by responsibility. A runner, a registry from operation type to handler, a module per checkpoint, and seven test files. [click] Now imagine checkpoint 4, rollback. In the one-shot you touch run and every do-function. In the structured run you add a module and register it. That's what erosion means for your next sprint.
+- **Visual**: Two file-tree panels (one-shot vs structured, real names and sizes); callout on where checkpoint 4 would land.
+- **Linked content**: dry-run runs, checkpoint_3 trees
+
+## 47. One-shot only adds code
 
 - **Section**: Debrief
 - **Title**: One-shot only adds code
-- **Narrative**: Here's how you get there. Look at the churn: lines added and removed per checkpoint. [click] The one-shot run added a hundred lines and removed one, then added 271 and removed one. It bolts the new requirement on and never touches what's there. [click] The structured run removed 202 lines at checkpoint 3. It reshaped the code for the new spec. That's the refactor step paying down erosion. What does your churn say?
-- **Visual**: Two cards, one per click.
+- **Narrative**: Here's how you get there. This is churn: lines added and removed per checkpoint. [click] The one-shot run added 100 lines and removed one, then added 271 and removed one. It bolts each new requirement on and never touches what's there. [click] The structured run removed 15 lines at checkpoint 2 and 202 at checkpoint 3. It reshapes the code when the spec changes. That's refactoring paying down erosion. What does your churn column say?
+- **Visual**: Diverging bar chart: added above / removed below the axis, per checkpoint, one-shot vs structured (on click).
 - **Linked content**: dry-run/results-table.md
 
-## 33. The review found a bug the hidden tests missed
+## 48. The review found a bug the hidden tests missed
 
 - **Section**: Debrief
 - **Title**: The review found a bug the hidden tests missed
-- **Narrative**: My favourite result. At checkpoint 3, the fresh-context review flagged something. [click] Foreign keys were only checked from one side. [click] We probed it: a migration happily left an orphaned child row and exited with code 0. Success. [click] And the hidden tests, the benchmark's own, were all still green. That's the data engineer's nightmare in one example: green tests, wrong data. The review is where the control comes from.
-- **Visual**: Three horizontal steps, one per click.
+- **Narrative**: My favourite result. [click] At checkpoint 3 the fresh reviewer didn't just read the code, it probed it. It set up a user and a post, ran a backfill that changed the user's id, and got exit code 0, committed. The post was left pointing at a user that no longer exists. [click] The cause: foreign keys were switched off for the whole migration and only checked on one side. [click] And the hidden tests, the benchmark's own, were all still green. [click] The fix is one check before commit. That's the data engineer's nightmare in one example: green tests, wrong data. This is where the control comes from.
+- **Visual**: Probe panel (real, from REVIEW.md) left; three cards: finding (coral), hidden tests, fix (violet).
 - **Linked content**: dry-run runs/database_migration/structured-sonnet/logs/cp3-REVIEW.md
 
-## 34. Structure costs more, and is still far faster than you
+## 49. Structure costs more, and is still far faster than you
 
 - **Section**: Debrief
 - **Title**: Structure costs more, and is still far faster than you
-- **Narrative**: The fair question: isn't one-shot just faster? Yes. [click] One-shot did three checkpoints in three minutes for under a dollar. [click] Structured took 26 minutes and five dollars: six times the cost, eight times the time. [click] And a person writing this by hand? The benchmark sizes a full problem at about 40 hours. Both are far faster than us. The question isn't one-shot versus human, it's what you pay at the next change. One-shot looks faster at the moment you ship, and sends the bill later.
-- **Visual**: Three stats, one per click.
+- **Narrative**: The fair question: isn't one-shot just faster? Yes. [click] One-shot did three checkpoints in three minutes for under a dollar. [click] Structured took 26 minutes and five dollars: six times the cost, eight times the time. [click] And a person writing this by hand? The benchmark sizes a full problem at about 40 hours. On this scale both agent runs are a rounding error. [click] So the question isn't one-shot versus human. It's what you pay at the next change.
+- **Visual**: Horizontal bars of wall-clock time: one-shot 3 min, structured 26 min, a person ~40 h (one per click); callout.
 - **Linked content**: dry-run/RESULTS.md; SCB human estimate `[verify]`
 
-## 35. Match the effort to how long the code lives
+## 50. Match the effort to how long the code lives
 
 - **Section**: Debrief
 - **Title**: Match the effort to how long the code lives
-- **Narrative**: So when do you one-shot? [click] When you'll throw it away: a spike, a quick analysis, a prototype to look at. Fine. [click] When the code lives, changes and others build on it, run the loop. People spend their time on judgement, not on typing, and the code stays changeable. That's speed and control together.
-- **Visual**: Two cards, one per click.
+- **Narrative**: So when do you one-shot? [click] When you'll throw it away: a spike, a one-off analysis, a prototype to look at. Fine, go fast. [click] When the code lives, changes and others build on it, run the loop. Especially when it touches data you can't easily restore. [click] Most of what a data team ships lives for years. In the loop, people spend their time on judgement, not on typing. That's speed and control together.
+- **Visual**: Two cards with lists (one-shot is fine / run the loop) and a callout.
 - **Linked content**: none
 
-## 36. Beyond the inner loop
+## 51. Beyond the inner loop
 
 - **Section**: Beyond the inner loop
 - **Type**: Section divider
@@ -312,31 +436,39 @@
 - **Visual**: Section layout.
 - **Linked content**: none
 
-## 37. The same loop scales from you to the team
+## 52. The same loop scales from you to the team
 
 - **Section**: Beyond the inner loop
 - **Title**: The same loop scales from you to the team
-- **Narrative**: Today you worked at the first level. [click] Personal: you and your agents. [click] Team: the skills and AGENTS.md you used today live in the repo, so anyone can rerun the same workflow, and plans get reviewed before code. That's what we just practised, really. [click] Connected: agents working across teams, through contracts. Spotify had agents open over 1,500 merged PRs across teams' repos for fleet-wide changes. Each level only works on top of the previous one.
-- **Visual**: Three vertical-ish steps, one per click.
+- **Narrative**: Today you worked at the first level. [click] Personal: you and your agents. Your own work gets faster; the team's process stays the same. [click] Team: the skills and AGENTS.md you used today live in the repo, so anyone can rerun the same workflow, and plans get reviewed before code. [click] Connected: agents working across team boundaries, through contracts. Spotify had agents open over 1,500 merged PRs in other teams' repos for fleet-wide changes. Each level only works on top of the previous one.
+- **Visual**: Three panels, one per click: one person with three agents; a team with shared context; two teams joined by a contract.
 - **Linked content**: Dataminded Agentic maturity ladder; [Spotify background coding agent](https://engineering.atspotify.com/2025/11/spotifys-background-coding-agent-part-1)
 
-## 38. In data, validation runs twice
+## 53. In data, validation runs twice
 
 - **Section**: Beyond the inner loop
 - **Title**: In data, validation runs twice
-- **Narrative**: Here's the twist for data. In software, once code is tested and deployed, it behaves the same tomorrow. [click] In data you test code and dev data while you build, like today. [click] But the data changes every day, so validation has to run again at every load in production, even when nobody touched the code. In a Monte Carlo survey, a vendor, so a grain of salt, 74% of data teams said the business finds data issues before they do. Green tests, wrong numbers. Remember the orphaned row.
-- **Visual**: Two cards, one per click.
+- **Narrative**: Here's the twist for data. In software, once code is tested and deployed, it behaves the same tomorrow. [click] In data you test code and dev data while you build, like today. [click] But the data changes every day, so validation has to run again at every load in production, even when nobody touched the code. On Thursday the code didn't change, the data did. In a Monte Carlo survey, a vendor, so take it with salt, 74 percent of data teams said the business finds data issues before they do. Green tests, wrong numbers. Remember the orphaned row.
+- **Visual**: Timeline: inner loop checks on dev data, deploy marker, production loads Mon–Thu with Thursday failing (coral); callout.
 - **Linked content**: [Monte Carlo State of Data Quality 2023](https://tdwi.org/articles/2023/05/04/data-downtime-nearly-doubled-survey.aspx)
 
-## 39. Agents take the first pass in the outer loop too
+## 54. Agents take the first pass in the outer loop too
 
 - **Section**: Beyond the inner loop
 - **Title**: Agents take the first pass in the outer loop too
-- **Narrative**: The same pattern, agent first and person on the risk, shows up in the outer loop. [click] Review agents in CI. [click] Agents started from a Slack thread that open a PR: Stripe merges over a thousand of those a week. [click] And triage: an alert fires, an agent arrives with a diagnosis and a proposed fix, and a person approves it. All of it rests on the same foundations: CI, tests, a review habit.
-- **Visual**: Three cards, one per click.
-- **Linked content**: [Stripe Minions](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents); [Uber uReview](https://www.uber.com/blog/ureview/); [Pragmatic Engineer: AI SRE](https://newsletter.pragmaticengineer.com/p/ai-sre)
+- **Narrative**: The same pattern, agent first and a person on the risk, shows up in the outer loop. [click] Review agents in CI: Uber runs one on over 90 percent of its diffs. [click] Agents started from a chat thread that open a PR in the team template: Stripe merges over a thousand of those a week. [click] And triage: an alert fires, an agent arrives with a diagnosis and a proposed fix, and a person approves. All of it rests on the same foundations: CI, tests, a review habit.
+- **Visual**: Three cards with icons and stats (Uber, Stripe, triage).
+- **Linked content**: [Uber uReview](https://www.uber.com/blog/ureview/); [Stripe Minions](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents); [Pragmatic Engineer: AI SRE](https://newsletter.pragmaticengineer.com/p/ai-sre)
 
-## 40. Speed and control, together
+## 55. What to do on Monday
+
+- **Section**: Beyond the inner loop
+- **Title**: What to do on Monday
+- **Narrative**: Four things you can do on Monday, in your own repos. [click] Write an AGENTS.md by hand for one repo. Ten lines. [click] Copy the grilling skill and ask for questions before code. [click] Make CI the gate, for agents as much as for people. [click] And add a fresh review on every non-trivial change. None of it needs a platform or a budget.
+- **Visual**: Numbered rows, one per click.
+- **Linked content**: Repo skills and agents
+
+## 56. Speed and control, together
 
 - **Section**: Beyond the inner loop
 - **Title**: Speed and control, together
@@ -344,7 +476,7 @@
 - **Visual**: Values layout, five badges, one per click.
 - **Linked content**: none
 
-## 41. Thank you
+## 57. Thank you
 
 - **Section**: Beyond the inner loop
 - **Title**: Thank you
