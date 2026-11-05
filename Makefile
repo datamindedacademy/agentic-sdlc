@@ -28,5 +28,5 @@ status:
 	@python3 course/course.py status
 
 check:   ## what CI runs: lint + your own tests
-	uvx ruff check exercise
-	@for d in exercise/*/; do [ -d "$$d/tests" ] || continue; echo "== $$d"; (cd $$d && uvx pytest tests -q) ; rc=$$?; [ $$rc -eq 0 ] || [ $$rc -eq 5 ] || exit $$rc; done
+	@[ -d exercise ] || { echo "no exercise/ yet: run make start"; exit 0; }; uvx ruff check exercise
+	@[ -d exercise ] || exit 0; for d in exercise/*/; do [ -d "$$d/tests" ] || continue; echo "== $$d"; (cd $$d && uvx pytest tests -q) ; rc=$$?; [ $$rc -eq 0 ] || [ $$rc -eq 5 ] || exit $$rc; done
