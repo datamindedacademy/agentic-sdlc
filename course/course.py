@@ -248,9 +248,11 @@ def leaks(folder: Path, markers: list[str], since: float) -> list[str]:
     projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     prefixes = {re.sub(r"[^A-Za-z0-9]", "-", str(f)) for f in (folder, folder.resolve())}
     found = set()
-    for d in projects.glob("*") if markers and projects.exists() else []:
+    for d in projects.glob("*") if projects.exists() else []:
         if not any(d.name.startswith(pre) for pre in prefixes):
             continue
+        if d.name not in prefixes and any(log.stat().st_mtime >= since for log in d.glob("*.jsonl")):
+            found.add("agent started outside the repo root, without the guard")
         for log in d.glob("*.jsonl"):
             if log.stat().st_mtime < since:
                 continue
@@ -286,7 +288,7 @@ def fmt_row(r: dict) -> str:
     ch = f"+{c['added']}/-{c['removed']}" if c else "-"
     mins = f"{r['minutes']:.0f}" if r.get("minutes") is not None else "-"
     cost = f"{r['cost_usd']:.2f}" if r.get("cost_usd") is not None else "-"
-    run_ = f"{r['run']} ⚠ saw a later checkpoint" if r.get("leak") else r["run"]
+    run_ = f"{r['run']} ⚠ unguarded or saw a later checkpoint" if r.get("leak") else r["run"]
     return (f"| {r['who']} | {r['track']} | {r['checkpoint']} | {run_} | {r['harness']} | {r['model']} | "
             f"{ok}/{n} | {t['regression'][0]}/{t['regression'][1]} | {er} | {vb} | {q.get('total_loc', '-')} | "
             f"{ch} | {mins} | {cost} |")
@@ -380,8 +382,7 @@ def cmd_score(track: str) -> None:
            "minutes": round(minutes, 1), "cost_usd": None, "at": datetime.now(UTC).isoformat(), **res,
            "leak": leaks(REPO, future_markers(track_cfg(track), n), st["revealed"]["1"])}
     if row["leak"]:
-        print(f"WARNING: your agent's session contains text from a later checkpoint ({', '.join(row['leak'])}). "
-              "This row is marked on the board.")
+        print(f"WARNING: {'; '.join(row['leak'])}. This row is marked on the board.")
     snapshot(wd, snaps / f"cp{n}")
     st["scored"][str(n)] = row
     save_state(state)

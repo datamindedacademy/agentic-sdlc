@@ -68,7 +68,7 @@ The guard and the check work with Claude Code. With OpenCode only `AGENTS.md` ap
 
 | Agent | You start it | It runs | You touch it |
 |---|---|---|---|
-| **Yours** | `claude` in a terminal at the root of the repo. **Start a fresh session for every checkpoint** (exit and run `claude` again, or type `/clear`), so it only knows the current act and spec. | While you build the checkpoint, with the tools from the toolbox (section 5) | All the time: you decide, it types |
+| **Yours** | `claude` in terminal 1, at the root of the repo (section 4). **Start a fresh session for every checkpoint** (exit and run `claude` again, or type `/clear`), so it only knows the current act and spec. | While you build the checkpoint, with the tools from the toolbox (section 5) | All the time: you decide, it types |
 | **The reviewer** | Your agent starts it when you ask ("use the reviewer agent") | A few minutes, in its own fresh context, without edit rights | You read its `REVIEW.md` and decide what's real |
 | **Wout's** | `make oneshot`, **once**, right after `make start` | In the background: checkpoint 1, 2 and 3 back to back, about 5 minutes each, in a folder outside the repo with no `AGENTS.md` and no skills | Never. Its results show up next to yours when you run `make score` |
 
@@ -120,11 +120,22 @@ A worked example. One `run()` function of 100 lines with CC 15 has a mass of 15 
 
 ## 4. Set up (15 min)
 
+### Where to run what
+
+Open **two terminals** in the Codespace (the **+** in the terminal panel). Both stay in the folder the Codespace opens in, the root of the repo: `/workspaces/agentic-sdlc`. Never `cd` into `exercise/`.
+
+| Terminal | What runs there | Prompt looks like |
+|---|---|---|
+| **1. Agent** | `claude`, and everything you type to it (`/grilling`, `/implement`, …) | `/workspaces/agentic-sdlc $` |
+| **2. Course** | The `make` commands: `make doctor`, `make start`, `make oneshot`, `make check`, `make score`, `make next` | `/workspaces/agentic-sdlc $` |
+
+Why the root matters: the skills, the reviewer agent and the guard that keeps later checkpoints out of reach all live in `.claude/` at the root. Started from `exercise/db/`, Claude Code finds none of them. If that happens, your agent says so, and `make score` marks the row.
+
 1. Click **Open in GitHub Codespaces** at the top. Everything is installed.
 2. Get model access, one of two ways:
    - **An OpenRouter key** from your trainer: fill it in as `OPENROUTER_API_KEY` when the Codespace asks, or run `export OPENROUTER_API_KEY=sk-or-...` in the terminal.
    - **Your own subscription:** run `claude` and then `/login`.
-3. Run three commands:
+3. In **terminal 2**, run three commands:
 
    ```bash
    make doctor     # checks that your agent answers, and prints which agent and model you use
@@ -139,9 +150,9 @@ The agent is **Claude Code with Sonnet**. If you prefer OpenCode, log in there w
 Do this for checkpoint 1, then 2, then 3:
 
 1. **Read the act** (`exercise/db/specs/act_N.md`) and the spec next to it. Look at your own code from the previous checkpoint before you ask an agent anything.
-2. **Start a fresh agent session.** In a terminal at the root of the repo, run `claude` (or `/clear` in the one you have open).
+2. **Start a fresh agent session** in **terminal 1**: exit the old one and run `claude`, or type `/clear`.
 3. **Build the checkpoint** with the tools below, or with one of the other flows in section 7. The act's "Done when" list is the bar.
-4. **Score and move on:** `make score`, then `make next`, and back to 1 with the new act.
+4. **Score and move on** in **terminal 2**: `make score`, then `make next`, and back to 1 with the new act.
 
 **Checkpoints 1, 2 and 3 are the core.**
 
