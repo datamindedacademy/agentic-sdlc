@@ -98,6 +98,10 @@ Keep it short. The data-specific point is slide 53: validation runs twice in dat
 
 ---
 
+## Fair scoring
+
+The board only means something if no agent saw a later checkpoint or a hidden test. A guard hook blocks that in Claude Code, and `make score` flags any row where it got through anyway ("⚠ unguarded or saw a later checkpoint"). If a row carries that flag, leave it out of the debrief. How it works and its limits: [docs/hidden-material.md](../docs/hidden-material.md).
+
 ## When something breaks
 
 | Problem | Fix |
