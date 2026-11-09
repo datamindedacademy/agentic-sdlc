@@ -567,7 +567,9 @@ def cmd_doctor() -> None:
     """Check model access: which route is configured, and whether a one-line prompt gets an answer."""
     harness = default_harness()
     model = os.environ.get("MODEL") or default_model(harness)
-    via = "OpenRouter key" if os.environ.get("OPENROUTER_API_KEY") else "your own login in the harness"
+    via = ("OpenRouter key" if os.environ.get("OPENROUTER_API_KEY")
+           else "Claude subscription token" if harness == "claude" and os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")
+           else "your own login in the harness")
     print(f"Harness: {harness} · model: {model or '(set MODEL)'} · access via: {via}")
     if not shutil.which(harness):
         die(f"'{harness}' is not installed")

@@ -20,8 +20,12 @@
     "memory": "8gb"
   },
   "secrets": {
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "description": "Optional, for a Claude subscription (Pro, Max, Team). Run `claude setup-token` on your own laptop and paste the token here, so you never have to log in inside the Codespace.",
+      "documentationUrl": "https://code.claude.com/docs/en/authentication#generate-a-long-lived-token"
+    },
     "OPENROUTER_API_KEY": {
-      "description": "Optional. An OpenRouter key from your trainer. Leave empty to log in with your own subscription instead (OpenCode: /connect, Claude Code: /login).",
+      "description": "Optional. An OpenRouter key from your trainer. Leave both empty to log in inside the Codespace instead.",
       "documentationUrl": "https://openrouter.ai/settings/keys"
     }
   }
