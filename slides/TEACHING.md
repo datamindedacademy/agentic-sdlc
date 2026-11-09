@@ -47,7 +47,7 @@ Theory comes in short blocks right before the moment it's used. Times give or ta
 | 3:35 | **Beyond the inner loop** (15′) | 51–56 | Scaling, data validation twice, outer-loop agents, Monday |
 | 3:50 | Wrap-up and buffer (10′) | 57 | |
 
-**Skillboost variant (9 Dec).** Same timeboxes, open workflow choice: people pick a framework from the README (section 6) or compare several. Theory drops to about 50 minutes: skip slides 5–6, 9–10, 23, 27 and 29–30, and keep the story, the four steps and the whole debrief.
+**Skillboost variant (9 Dec).** Same timeboxes, open workflow choice: people pick a framework from the README (section 7) or compare several. Theory drops to about 50 minutes: skip slides 5–6, 9–10, 23, 27 and 29–30, and keep the story, the four steps and the whole debrief.
 
 ---
 
@@ -65,7 +65,7 @@ Theory comes in short blocks right before the moment it's used. Times give or ta
 
 ### Design before code (slides 20–30)
 - Slides 24–26 show real output from the skills on this exact problem. Say that: these aren't mock-ups.
-- The implement step is *code and tests together, then `make check` until green*. Not test-first. If someone asks about TDD, it's in Matt Pocock's full skill set (README, section 6); fine to try, not the default.
+- The implement step is *code and tests together, then `make check` until green*. Not test-first. If someone asks about TDD, it's in Matt Pocock's full skill set (README, section 7); fine to try, not the default.
 - Slide 29: participants may switch workflows, but every checkpoint still ends with DESIGN.md, green checks and REVIEW.md.
 
 ### Checkpoints 1–3 (slides 31–33, 39–40)

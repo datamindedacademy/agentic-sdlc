@@ -129,6 +129,8 @@ def hand_out(cfg: dict, track: str, n: int) -> None:
         print(act.read_text().splitlines()[0].lstrip("# "))
         print(f"Read the story first: exercise/{track}/specs/act_{n}.md")
     print(f"Checkpoint {n} spec: exercise/{track}/specs/checkpoint_{n}.md")
+    print(f"\nNow: read act {n}, start a fresh agent session (`claude`, or /clear), and work through "
+          f"understand, design, implement, review (README, section 5). Then `make score` and `make next`.")
 
 
 def program_files(root: Path) -> dict[str, list[str]]:

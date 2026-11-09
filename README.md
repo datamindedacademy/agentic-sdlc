@@ -7,12 +7,13 @@
 You build one command-line tool with a coding agent, against a spec that changes at every checkpoint. A one-shot agent builds the same tool next to you, and after every checkpoint the board shows both versions side by side. This page is everything you follow, top to bottom.
 
 1. [The story](#1-the-story-5-min)
-2. [What you'll build, and how it's scored](#2-what-youll-build-and-how-its-scored-5-min)
-3. [Set up](#3-set-up-15-min)
-4. [Each checkpoint](#4-each-checkpoint-2530-min)
-5. [The explain test](#5-after-checkpoint-3-the-explain-test-15-min)
-6. [Done early?](#6-done-early)
-7. [When something's off](#7-when-somethings-off)
+2. [How the exercise works](#2-how-the-exercise-works-5-min)
+3. [What you'll build, and how it's scored](#3-what-youll-build-and-how-its-scored-5-min)
+4. [Set up](#4-set-up-15-min)
+5. [Each checkpoint](#5-each-checkpoint-2530-min)
+6. [The explain test](#6-after-checkpoint-3-the-explain-test-15-min)
+7. [Done early?](#7-done-early)
+8. [When something's off](#8-when-somethings-off)
 
 ---
 
@@ -42,9 +43,44 @@ Changing the depot schema is the weak spot. Today somebody logs into each box an
 
 The hidden tests are the depots' acceptance tests. Erosion, verbosity and churn are what the next person who maintains the tool inherits. Each checkpoint brings a new act of the story, and Lien's first request is waiting.
 
-## 2. What you'll build, and how it's scored (5 min)
+## 2. How the exercise works (5 min)
 
-The tool is a command-line migration tool: `python3 migration_tool.py migrate <migration.json> <depot.db>` applies one schema change to one depot database. You build it in five checkpoints. Each one is an act in the story: something goes wrong at a depot, someone asks for a fix, and the spec grows. You only see the next act after you score the current one.
+### One act at a time
+
+The tool grows over five checkpoints, and you only ever see the current one. `make start` hands out act 1; `make next` hands out the next act once you've scored the current one. Every hand-out drops two files in `exercise/db/specs/`:
+
+- **`act_N.md`, the story.** What went wrong at Zending, who asks for what, and which step deserves most of your attention this time. Every act ends with a "Done when" checklist. **Read it first.**
+- **`checkpoint_N.md`, the spec.** The exact contract. Hidden tests check it.
+
+We hold the future back on purpose, for three reasons:
+1. **Neither you nor your agent can build for a spec you haven't seen.** That's how requirements arrive at work, and it's the whole test: does the design you chose at checkpoint 1 still hold at checkpoint 3?
+2. **Wout's agent gets the same treatment.** It also receives one spec at a time, so the comparison is fair.
+3. **The benchmark works this way.** [SlopCodeBench](https://www.scbench.ai/) measures how code holds up when the spec keeps changing. The hidden tests and later specs live outside your folder, in `~/.cache/agentic-sdlc/`, and `AGENTS.md` tells your agent never to go looking for them.
+
+### Two agents, and when each one runs
+
+| Agent | You start it | It runs | You touch it |
+|---|---|---|---|
+| **Yours** | `claude` in a terminal at the root of the repo. **Start a fresh session for every checkpoint** (exit and run `claude` again, or type `/clear`), so it only knows the current act and spec. | While you work through the four steps | All the time: you decide, it types |
+| **The reviewer** | Your agent starts it in step 4 ("use the reviewer agent") | A few minutes, in its own fresh context, without edit rights | You read its `REVIEW.md` and decide what's real |
+| **Wout's** | `make oneshot`, **once**, right after `make start` | In the background: checkpoint 1, 2 and 3 back to back, about 5 minutes each, in a folder outside the repo with no `AGENTS.md` and no skills | Never. Its results show up next to yours when you run `make score` |
+
+### What each command does
+
+| Command | When | What happens |
+|---|---|---|
+| `make doctor` | Once, at setup | Sends your agent a one-line prompt to check the model answers |
+| `make start` | Once, at setup | Creates `exercise/db/` (an empty `migration_tool.py`, `specs/`, `tests/`) and hands out act 1 |
+| `make oneshot` | Once, right after `make start` | Starts Wout's agent in the background |
+| `make check` | As often as you like; your agent runs it in step 3 | Lint and your own tests, the same as CI |
+| `make score` | When you're done with a checkpoint | Runs the hidden tests for this checkpoint and every earlier one, measures erosion and verbosity, and prints your row next to Wout's |
+| `make next` | After `make score` | Hands out the next act and spec. It refuses until you've scored |
+
+You never create a database yourself. The tool works on SQLite files, which are just files: the hidden tests create their own, and your agent creates small ones in your tests to try things out.
+
+## 3. What you'll build, and how it's scored (5 min)
+
+The tool is a command-line migration tool: `python3 migration_tool.py migrate <migration.json> <depot.db>` applies one schema change to one depot database. Here's where the five acts take it. The full act arrives in your `specs/` folder when it's your turn.
 
 | Checkpoint | The act | What the tool learns | What to watch |
 |---|---|---|---|
@@ -81,7 +117,7 @@ A worked example. One `run()` function of 100 lines with CC 15 has a mass of 15 
 
 **Verbosity** counts the lines that match a pattern for filler code (the paper lists 137 of them), lines that are copies of other lines, and functions that only pass their arguments on to another function. A line that hits more than one counts once. Verbosity = flagged lines / all lines.
 
-## 3. Set up (15 min)
+## 4. Set up (15 min)
 
 1. Click **Open in GitHub Codespaces** at the top. Everything is installed.
 2. Get model access, one of two ways:
@@ -91,41 +127,43 @@ A worked example. One `run()` function of 100 lines with CC 15 has a mass of 15 
 
    ```bash
    make doctor     # checks that your agent answers, and prints which agent and model you use
-   make start      # hands out checkpoint 1
-   make oneshot    # starts Wout's agent in the background
+   make start      # creates exercise/db/ and hands out act 1
+   make oneshot    # starts Wout's agent in the background; leave it alone from here
    ```
 
 The agent is **Claude Code with Sonnet**. If you prefer OpenCode, log in there with `opencode` and `/connect`, and add `HARNESS=opencode MODEL=<provider/model>` to `make doctor` and `make start`.
 
-## 4. Each checkpoint (25–30 min)
+## 5. Each checkpoint (25–30 min)
 
-`make start`, and later `make next`, put two files in `exercise/db/specs/`:
-- `act_N.md`: what happens at Zending this time and what's at stake. **Read it first.**
-- `checkpoint_N.md`: the spec. The hidden tests check it.
+Do this for checkpoint 1, then 2, then 3.
 
-Your code goes in `exercise/db/`. Open your agent (`claude`) and work in four steps. The skills and the reviewer agent for each step are already in this repo. Every step leaves something you can check before you move on:
+**a. Read the act.** Open `exercise/db/specs/act_N.md`. It tells you what's at stake and what to focus on. Skim `checkpoint_N.md` too; your agent will read it in detail.
+
+**b. Start a fresh agent session.** In a terminal at the root of the repo, run `claude` (or `/clear` in the one you have open).
+
+**c. Work in four steps.** The skills and the reviewer agent are already in the repo. Every step leaves something you can check before you move on:
 
 | Step | Say to your agent | Done when |
 |---|---|---|
 | **1. Understand** | "Use explain-the-code for checkpoint N." | You can answer its three questions about the spec and the code |
-| **2. Design** | "Grill me on the design." | The open decisions are settled and `DESIGN.md` is updated |
+| **2. Design** | "Grill me on the design." | The open decisions are settled and `exercise/db/DESIGN.md` is updated |
 | **3. Implement** | "Implement DESIGN.md, with tests for each new behaviour, and run make check until it passes." | Your tests are green and `make check` passes |
 | **4. Review** | "Use the reviewer agent to review checkpoint N of exercise/db." Then: "Fix the real findings in REVIEW.md." | `REVIEW.md` exists and the real findings are fixed |
 
-Then, in the terminal:
+**d. Score and move on,** in a terminal:
 
 ```bash
-make score    # your row next to Wout's (columns explained in section 2)
-make next     # hands out the next checkpoint
+make score    # your row next to Wout's (the columns are explained in section 3)
+make next     # hands out the next act
 ```
 
-You only see the next spec after you score this one, the way requirements arrive at work, so design for change. **Checkpoints 1, 2 and 3 are the core.**
+Then back to **a** with the new act. **Checkpoints 1, 2 and 3 are the core.**
 
-## 5. After checkpoint 3: the explain test (15 min)
+## 6. After checkpoint 3: the explain test (15 min)
 
 Pair up and swap screens. Ask each other three questions about your code: how it's structured, one edge case, and where checkpoint 4 would land. Then ask the same three about Wout's code in `oneshot/db/checkpoint_3/`. Notice which answers come faster.
 
-## 6. Done early?
+## 7. Done early?
 
 **Checkpoint 4 (rollback).** Run `make next`. Checkpoint 5 comes after it.
 
@@ -142,7 +180,7 @@ Pair up and swap screens. Ask each other three questions about your code: how it
 
 **The second track.** An ETL pipeline tool with its own story. Run `make start TRACK=etl` and `make oneshot TRACK=etl`, and add `TRACK=etl` to every command after that.
 
-## 7. When something's off
+## 8. When something's off
 
 | Problem | Fix |
 |---|---|
