@@ -58,3 +58,13 @@ def test_without_a_key_the_harness_login_is_used(monkeypatch):
     assert "ANTHROPIC_BASE_URL" not in course.agent_env("claude") or course.agent_env("claude")["ANTHROPIC_BASE_URL"] != "https://openrouter.ai/api"
     assert "sonnet" in course.agent_cmd("claude", "sonnet", "hi")
     assert course.default_model("opencode") == ""
+
+
+def test_claude_code_is_the_default_harness_when_installed(monkeypatch):
+    monkeypatch.delenv("HARNESS", raising=False)
+    monkeypatch.setattr(course.shutil, "which", lambda name: "/usr/bin/claude" if name == "claude" else None)
+    assert course.default_harness() == "claude"
+    monkeypatch.setattr(course.shutil, "which", lambda name: None)
+    assert course.default_harness() == "opencode"
+    monkeypatch.setenv("HARNESS", "opencode")
+    assert course.default_harness() == "opencode"

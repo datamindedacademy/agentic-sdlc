@@ -16,14 +16,15 @@ It starts with a story: read [STORY.md](STORY.md) first (5 minutes). You're the 
    Then check it:
 
    ```bash
-   make doctor                      # or: make doctor HARNESS=opencode MODEL=<provider/model from `opencode models`>
+   make doctor                      # Claude Code with Sonnet, the default
+   make doctor HARNESS=opencode MODEL=<provider/model from `opencode models`>   # or OpenCode
    ```
 
-   It sends a one-line prompt and tells you whether an answer came back.
-2. Pick your harness and model and start the track:
+   It prints which agent and model it uses, sends a one-line prompt and tells you whether an answer came back. The agent is **Claude Code** when it's installed (it is in the Codespace), otherwise OpenCode. Every `make` command uses the same choice; pass the same `HARNESS=`/`MODEL=` to `make start` if you changed it.
+2. Start the track:
 
    ```bash
-   make start HARNESS=opencode MODEL=<the model you'll use>
+   make start                       # or: make start HARNESS=opencode MODEL=<the model you'll use>
    ```
 
    Your workspace is `exercise/db/`. The **database track** is a SQLite migration tool (`python3 migration_tool.py migrate migration.json app.db`).
@@ -31,8 +32,8 @@ It starts with a story: read [STORY.md](STORY.md) first (5 minutes). You're the 
 3. Start the one-shot baseline. It gives the agent each checkpoint as one prompt, with no steering and no AGENTS.md, and runs on its own while you work:
 
    ```bash
-   make oneshot                     # same harness and model as your make start
-   # or pick another: make oneshot ONESHOT_HARNESS=claude ONESHOT_MODEL=sonnet
+   make oneshot                     # same agent and model as your make start
+   # or pick another: make oneshot ONESHOT_HARNESS=opencode ONESHOT_MODEL=<provider/model>
    ```
 
 ## Each checkpoint (25–30 min)

@@ -22,7 +22,7 @@ You solve a benchmark problem with a coding agent, one checkpoint at a time, whi
 
 ```bash
 make start                     # database track; TRACK=etl for the ETL track
-make oneshot ONESHOT_MODEL=... # one-shot baseline, runs in the background
+make oneshot                   # Wout's one-shot, same agent, runs in the background
 ```
 
 You can also run it outside the devcontainer with Python 3.12, [uv](https://docs.astral.sh/uv/) and an agent (`opencode` or `claude`).

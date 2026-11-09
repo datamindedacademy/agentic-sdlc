@@ -280,10 +280,11 @@ def cmd_start(track: str) -> None:
     print(f"Started track '{track}' ({cfg['problem']}). Your code goes in exercise/{track}/.")
     hand_out(cfg, track, 1)
     state[track] = {"checkpoint": 1, "revealed": {"1": now()}, "scored": {},
-                    "harness": os.environ.get("HARNESS") or "opencode",
-                    "model": os.environ.get("MODEL") or default_model(os.environ.get("HARNESS") or "opencode") or "?"}
+                    "harness": default_harness(),
+                    "model": os.environ.get("MODEL") or default_model(default_harness()) or "?"}
     save_state(state)
     snapshot(wd, STATE_DIR / "snapshots" / track / "cp0")
+    print(f"Agent: {state[track]['harness']} · model: {state[track]['model']} (Wout's one-shot uses the same)")
     print("Tip: start the one-shot baseline now with `make oneshot TRACK=" + track + "`.")
 
 
@@ -362,6 +363,11 @@ def agent_env(harness: str) -> dict:
     return env
 
 
+def default_harness() -> str:
+    """HARNESS if set, else Claude Code when installed, else OpenCode. Every command uses this."""
+    return os.environ.get("HARNESS") or ("claude" if shutil.which("claude") else "opencode")
+
+
 def default_model(harness: str) -> str:
     if harness == "claude":
         return "sonnet"
@@ -385,13 +391,13 @@ def cmd_oneshot(track: str) -> None:
     track_cfg(track)
     # Default to the harness and model you started with: that's the login that works for you.
     started = load_state().get(track, {})
-    harness = (os.environ.get("ONESHOT_HARNESS") or started.get("harness")
-               or ("claude" if shutil.which("claude") else "opencode"))
-    same = started.get("harness") == harness and started.get("model") not in (None, "?")
+    known = started.get("model") not in (None, "?")
+    harness = os.environ.get("ONESHOT_HARNESS") or (started["harness"] if known else default_harness())
+    same = known and started.get("harness") == harness
     model = os.environ.get("ONESHOT_MODEL") or (started["model"] if same else default_model(harness))
     if not model:
-        die("set ONESHOT_MODEL, e.g. ONESHOT_MODEL=anthropic/claude-sonnet-5-5 (see `opencode models`), "
-            "or set OPENROUTER_API_KEY")
+        die(f"no model for {harness}: set ONESHOT_MODEL (OpenCode: a provider/model from `opencode models`), "
+            "set OPENROUTER_API_KEY, or use Claude Code: ONESHOT_HARNESS=claude")
     if not shutil.which(harness):
         die(f"'{harness}' is not installed")
     STATE_DIR.mkdir(exist_ok=True)
@@ -455,7 +461,7 @@ def cmd_board() -> None:
 
 def cmd_doctor() -> None:
     """Check model access: which route is configured, and whether a one-line prompt gets an answer."""
-    harness = os.environ.get("HARNESS") or ("claude" if shutil.which("claude") else "opencode")
+    harness = default_harness()
     model = os.environ.get("MODEL") or default_model(harness)
     via = "OpenRouter key" if os.environ.get("OPENROUTER_API_KEY") else "your own login in the harness"
     print(f"Harness: {harness} · model: {model or '(set MODEL)'} · access via: {via}")
