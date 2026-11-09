@@ -120,6 +120,18 @@ def workdir(track: str) -> Path:
     return REPO / "exercise" / track
 
 
+def mark_start(track: str, n: int) -> None:
+    """Commit exercise/<track> and move the `checkpoint-start` tag there, so reviews can diff against it."""
+    wd = workdir(track)
+    if REPO not in wd.parents:  # tests hand out into a temp folder
+        return
+    path = str(wd.relative_to(REPO))
+    run(["git", "add", "-A", path], REPO)
+    run(["git", "commit", "-q", "--no-verify", "-m", f"Hand out {track} checkpoint {n}", "--", path], REPO)
+    if run(["git", "tag", "-f", "checkpoint-start"], REPO).returncode == 0:
+        print("Tagged `checkpoint-start`: review this checkpoint's changes with `/code-review checkpoint-start`.")
+
+
 def hand_out(cfg: dict, track: str, n: int) -> None:
     """Write checkpoint n's spec, and its story act when the hidden branch has one."""
     specs = workdir(track) / "specs"
@@ -130,6 +142,7 @@ def hand_out(cfg: dict, track: str, n: int) -> None:
         print(act.read_text().splitlines()[0].lstrip("# "))
         print(f"Read the story first: exercise/{track}/specs/act_{n}.md")
     print(f"Checkpoint {n} spec: exercise/{track}/specs/checkpoint_{n}.md")
+    mark_start(track, n)
     print(f"\nNow: read act {n}, start a fresh agent session (`claude`, or /clear), and build it with the tools in "
           f"the toolbox (README, section 5). Then `make score` and `make next`.")
 

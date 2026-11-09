@@ -140,24 +140,53 @@ Do this for checkpoint 1, then 2, then 3:
 
 1. **Read the act** (`exercise/db/specs/act_N.md`) and the spec next to it. Look at your own code from the previous checkpoint before you ask an agent anything.
 2. **Start a fresh agent session.** In a terminal at the root of the repo, run `claude` (or `/clear` in the one you have open).
-3. **Build the checkpoint** with whatever tools from the toolbox below help you. The act's "Done when" list is the bar.
+3. **Build the checkpoint** with the tools below, or with one of the other flows in section 7. The act's "Done when" list is the bar.
 4. **Score and move on:** `make score`, then `make next`, and back to 1 with the new act.
 
 **Checkpoints 1, 2 and 3 are the core.**
 
-### Your toolbox
+### Your toolbox: the default flow
 
-There's no fixed script. These tools are already in the repo and your agent can use all of them; which ones you reach for, and when, is your call. Part of the exercise is finding out which ones pay off.
+The repo comes with [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT) for the whole cycle, plus three of our own. Each one is a slash command in Claude Code. Which ones you use, and when, is up to you: there's no fixed script, and part of the exercise is finding out which ones pay off.
 
-| Tool | What it does | When it tends to help | How to use it |
-|---|---|---|---|
-| **`AGENTS.md`** | Standing instructions your agent reads at the start of every session: where the code lives, standard library only, never look for hidden tests, keep `DESIGN.md` current | Always on. Read it once, so you know what your agent already knows | Nothing to do. Edit it if you want your agent to work differently |
-| **`/teach`** ([Matt Pocock](https://github.com/mattpocock/skills), MIT) | Teaches you a concept with short HTML lessons, quizzes and a reference sheet, saved in `learn/` | When the act needs something you don't know yet, about SQLite or about the tool's design | `/teach how SQLite handles ALTER TABLE` |
-| **`explain-the-code`** | Walks you through the new spec and your current code, points out where the change will hurt, then asks you three questions | After you've read the code yourself, to check what you missed | "Use explain-the-code for checkpoint N" |
-| **`grilling`** ([Matt Pocock](https://github.com/mattpocock/skills), MIT) | Asks you about the design one round at a time, each question with a recommended answer, until nothing is left open | Before any code, when a change has several ways to go: where a new operation lives, what one transaction covers | "Grill me on the design for checkpoint N" |
-| **`DESIGN.md`** | A short file in `exercise/db/` with the current structure and the decisions behind it | Written after a design discussion; read by your agent, the reviewer and the next checkpoint | Ask your agent to keep it current |
-| **`make check`** | Lint and your own tests, the same as CI runs | Every time code changes. Let your agent run it until it passes | `make check` |
-| **The `reviewer` agent** | Reviews a checkpoint in a fresh context with no edit rights, probes the tool, and writes `REVIEW.md` | When the code is done and before you score. It catches what the session that wrote the code can't see | "Use the reviewer agent to review checkpoint N of exercise/db", then decide which findings are real |
+The shortest full cycle for one checkpoint is six commands:
+
+```text
+/grilling                        settle the design with your agent
+/to-tickets                      cut the work into small tickets
+/implement                       build them, with tests
+/code-review checkpoint-start    review everything since the checkpoint started
+make score && make next          (in a terminal)
+/retro                           after checkpoint 3, or whenever a session went badly
+```
+
+Everything in the repo, by phase:
+
+| Phase | Command | What it does |
+|---|---|---|
+| **Understand** | `/explain-the-code` | Walks you through the new spec and your current code, and asks you three questions |
+| | `/teach <topic>` | Short HTML lessons and a reference sheet on a concept you need, saved in `learn/`. For example `/teach how SQLite handles ALTER TABLE` |
+| | `/research <question>` | Looks something up in primary sources and saves the findings as a file |
+| **Design** | `/grilling` | Asks you about the design one round at a time, each question with a recommended answer, until nothing is left open |
+| | `/grill-with-docs` | The same, and it writes down the terms (`GLOSSARY.md`) and the decisions (`docs/adr/`) as you go, in `exercise/db/` |
+| | `/codebase-design` | Vocabulary and checks for small modules with a clear interface. Useful when you ask "where does this new operation go?" |
+| | `/prototype` | A quick throwaway version to answer one design question before you commit to it |
+| | `/wayfinder` | For work too big for one session: a map of open decisions, settled one by one. Probably more than one checkpoint needs; try it on checkpoint 4 or 5 |
+| **Plan** | `/to-spec` | Turns the conversation so far into a spec in `.scratch/` |
+| | `/to-tickets` | Cuts a spec or the conversation into small tickets in `.scratch/`, each a thin working slice, in the order they block each other |
+| **Build** | `/implement` | Builds a spec or tickets with tests, runs `make check`, then calls `/code-review` |
+| | `/diagnosing-bugs` | A loop for a bug you can't explain: reproduce, narrow down, fix the cause |
+| **Check** | `make check` | Lint and your own tests, the same as CI |
+| | `/code-review checkpoint-start` | Two reviewers in parallel, both in a fresh context: one checks the code against good practice, one against the spec |
+| | `/fresh-review` | Our reviewer agent: probes the tool against a real database and writes `REVIEW.md`, changing no code |
+| **Learn** | `/retro` | Reads your session back and suggests what to change in `AGENTS.md`, the checks or the review, so the next checkpoint goes better |
+| | `/handoff` | Writes a summary for a fresh session when the current one gets long |
+
+Two things are set up so these work without extra steps:
+- **The tickets and specs live in `.scratch/`.** Matt's skills normally ask you which issue tracker to use; here it's local Markdown files, configured in `docs/agents/`.
+- **`checkpoint-start` is a git tag** that `make start` and `make next` set on a commit of your `exercise/` folder. That's the starting point `/code-review` compares against.
+
+We left out Matt's `tdd` skill: in this repo the code and its tests get written together.
 
 ## 6. After checkpoint 3: the explain test (15 min)
 

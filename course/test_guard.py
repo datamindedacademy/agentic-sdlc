@@ -35,6 +35,8 @@ def allowed(root, tool, **inp):
     ("Bash", {"command": "grep -rn run exercise/db"}),
     ("Bash", {"command": "sqlite3 /tmp/t.db '.schema'"}),
     ("Bash", {"command": "git status && git diff && git log --oneline -5"}),
+    ("Bash", {"command": "git diff db-cp2...HEAD && git log db-cp2..HEAD --oneline && git show HEAD~1"}),
+    ("Bash", {"command": "git add exercise && git commit -m 'Add data operations'"}),
 ])
 def test_normal_work_is_allowed(root, tool, inp):
     if tool == "Read" and inp["file_path"].startswith("exercise/db/migration"):
@@ -60,6 +62,9 @@ def test_normal_work_is_allowed(root, tool, inp):
     ("Bash", {"command": "git show origin/hidden:problems/database_migration/checkpoint_2.md"}),
     ("Bash", {"command": "git log --all --oneline"}),
     ("Bash", {"command": "git checkout hidden"}),
+    ("Bash", {"command": "git diff HEAD hidden -- problems"}),
+    ("Bash", {"command": "git branch -a"}),
+    ("Bash", {"command": "git fetch origin"}),
     ("Bash", {"command": "make next"}),
     ("Bash", {"command": "make score"}),
     ("Bash", {"command": "python3 course/course.py next"}),
@@ -68,3 +73,12 @@ def test_normal_work_is_allowed(root, tool, inp):
 ])
 def test_reaching_for_later_checkpoints_is_blocked(root, tool, inp):
     assert not allowed(root, tool, **inp)
+
+
+def test_retro_may_read_this_projects_session_logs_but_not_wouts(root, tmp_path_factory, monkeypatch):
+    claude = tmp_path_factory.mktemp("claude")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude))
+    enc = "".join(c if c.isalnum() else "-" for c in str(root))
+    assert allowed(root, "Read", file_path=str(claude / "projects" / enc / "s.jsonl"))
+    assert allowed(root, "Read", file_path=str(claude / "projects" / (enc + "-exercise-db") / "s.jsonl"))
+    assert not allowed(root, "Read", file_path=str(claude / "projects" / "-tmp-oneshot-db-claude-sonnet" / "s.jsonl"))

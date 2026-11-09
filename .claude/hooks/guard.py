@@ -22,11 +22,11 @@ OFF_LIMITS = ("slides", "oneshot", ".course", ".git")
 PATH_TOOLS = {"Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Grep", "Glob"}
 # Shell: anything outside the project, the off-limits folders, and git commands that read other refs.
 BASH_BLOCK = [
-    r"(^|[\s'\"=(:])~", r"\$\{?HOME",
     r"\bmake\s+(next|score|start|oneshot|reset)\b", r"\bcourse/course\.py\b",
     r"(^|[\s/'\"])(slides|oneshot|\.course)(/|\b)",
-    r"\bgit\s+(show|checkout|switch|fetch|pull|ls-tree|cat-file|archive|worktree|reflog|rev-list|grep|branch|remote)\b",
-    r"\bgit\s+log\b.*(--all|-g\b|--reflog|origin)", r"\bgit\s+(restore|diff)\b.*(--source|origin|\.\.)",
+    r"\bgit\b.*\bhidden\b",
+    r"\bgit\s+(fetch|pull|ls-tree|cat-file|archive|worktree|reflog|rev-list|for-each-ref|show-ref|ls-remote|grep|remote)\b",
+    r"\bgit\s+log\b.*(--all|-g\b|--reflog|--branches|--remotes|--glob)", r"\bgit\s+branch\b.*\s-[a-zA-Z]*[ar]\b",
     r"(^|[;&|]\s*)cd\s*($|[;&|])",
 ]
 # Absolute or parent paths in a shell command may only point into the project or at system folders.
@@ -41,9 +41,21 @@ def deny(reason: str) -> None:
     sys.exit(2)
 
 
+def own_session_logs(root: Path, p: Path) -> bool:
+    """The Claude Code session logs of this project (for /retro). Not those of Wout's agent, which runs ahead."""
+    projects = (Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects").resolve()
+    if projects not in p.parents:
+        return False
+    folder = p.relative_to(projects).parts[0]
+    return any(folder.startswith(re.sub(r"[^A-Za-z0-9]", "-", str(r))) for r in (root, Path(str(root))))
+
+
 def check_path(root: Path, raw: str) -> None:
+    raw = raw.replace("${HOME}", "~").replace("$HOME", "~")
     p = Path(raw).expanduser()
     p = (p if p.is_absolute() else root / p).resolve()
+    if own_session_logs(root, p):
+        return
     if p != root and root not in p.parents:
         deny(f"{raw} is outside the project.")
     rel = p.relative_to(root).parts
@@ -75,9 +87,10 @@ def check(event: dict) -> None:
         for tok in re.findall(r"[^\s'\"=;&|()<>]+", cmd):
             if tok.startswith("/") and tok.startswith(SYSTEM):
                 continue
-            if tok.startswith("/") or ".." in tok.split("/"):
-                p = Path(tok) if tok.startswith("/") else cwd / tok
-                check_path(root, str(p))
+            if tok.startswith(("~", "$HOME", "${HOME}")):
+                check_path(root, tok)
+            elif tok.startswith("/") or ".." in tok.split("/"):
+                check_path(root, tok if tok.startswith("/") else str(cwd / tok))
         if re.search(RECURSIVE, cmd) and "exercise" not in cmd:
             deny("recursive searches have to name a folder under exercise/.")
 

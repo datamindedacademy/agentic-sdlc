@@ -8,3 +8,17 @@
 - Work in small steps: understand, design, implement with tests, review.
 - Keep modules small and cohesive. When a new requirement doesn't fit, refactor instead of adding a special case.
 - `exercise/<track>/DESIGN.md` holds the current structure and decisions. Keep it short and current.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown: specs, tickets and wayfinder maps live in `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, as a `Status:` line in each ticket. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context per track: `GLOSSARY.md` and `docs/adr/` in `exercise/<track>/`. See `docs/agents/domain.md`.
