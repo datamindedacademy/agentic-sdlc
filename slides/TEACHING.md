@@ -65,7 +65,7 @@ Theory comes in short blocks right before the moment it's used. Times give or ta
 
 ### Design before code (slides 20–30)
 - Slides 24–26 show real output from the skills on this exact problem. Say that: these aren't mock-ups.
-- The implement step is *code and tests together, then `make check` until green*. Not test-first. If someone asks about TDD, it's in Matt Pocock's full skill set (README, section 7); fine to try, not the default.
+- The implement step is *code and tests together, then `make check` until green*. Not test-first. If someone asks about TDD, superpowers (README, section 7) works test-first; fine to try, not the default.
 - Slide 29: participants may switch workflows, but every checkpoint still ends with DESIGN.md, green checks and REVIEW.md.
 
 ### Checkpoints 1–3 (slides 31–33, 39–40)

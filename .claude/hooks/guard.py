@@ -24,7 +24,7 @@ PATH_TOOLS = {"Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Grep", "Glo
 BASH_BLOCK = [
     r"\bmake\s+(next|score|start|oneshot|reset)\b", r"\bcourse/course\.py\b",
     r"(^|[\s/'\"])(slides|oneshot|\.course)(/|\b)",
-    r"\bgit\b.*\bhidden\b",
+    r"\bgit\b.*\bhidden\b", r"\bgit\s+push\b", r"\bgh\s+(pr|repo|release|api)\b",
     r"\bgit\s+(fetch|pull|ls-tree|cat-file|archive|worktree|reflog|rev-list|for-each-ref|show-ref|ls-remote|grep|remote)\b",
     r"\bgit\s+log\b.*(--all|-g\b|--reflog|--branches|--remotes|--glob)", r"\bgit\s+branch\b.*\s-[a-zA-Z]*[ar]\b",
     r"(^|[;&|]\s*)cd\s*($|[;&|])",
@@ -50,11 +50,17 @@ def own_session_logs(root: Path, p: Path) -> bool:
     return any(folder.startswith(re.sub(r"[^A-Za-z0-9]", "-", str(r))) for r in (root, Path(str(root))))
 
 
+def plugin_files(p: Path) -> bool:
+    """Installed plugins read their own files (Elephant-Goldfish's reviewer personas, for one)."""
+    plugins = (Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "plugins").resolve()
+    return plugins in p.parents
+
+
 def check_path(root: Path, raw: str) -> None:
     raw = raw.replace("${HOME}", "~").replace("$HOME", "~")
     p = Path(raw).expanduser()
     p = (p if p.is_absolute() else root / p).resolve()
-    if own_session_logs(root, p):
+    if own_session_logs(root, p) or plugin_files(p):
         return
     if p != root and root not in p.parents:
         deny(f"{raw} is outside the project.")
@@ -80,6 +86,10 @@ def check(event: dict) -> None:
                 deny("search exercise/<track>/ instead of the whole repo.")
     if tool == "Bash":
         cmd = inp.get("command", "")
+        if re.search(r"\bgit\s+worktree\b", cmd):
+            deny("work on the current branch, in exercise/. A worktree moves your code where `make score` can't see it.")
+        if re.search(r"\bgit\s+push\b|\bgh\s+(pr|repo|release|api)\b", cmd):
+            deny("nothing gets pushed or opened as a PR in this course; commit locally instead.")
         for pat in BASH_BLOCK:
             if re.search(pat, cmd):
                 deny("this command reaches outside exercise/ or into another git ref.")

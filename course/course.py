@@ -7,6 +7,7 @@
     score   TRACK=...               hidden tests + quality for your run (and the one-shot run)
     oneshot TRACK=... [CHECKPOINTS=3] start the one-shot baseline in the background
     reset   TRACK=...               throw away exercise/<track>/ and its progress
+    flow    superpowers|egm|pstack|speckit   install another flow for this project
     board                           print the scoreboard
     status                          where you are per track
 
@@ -378,7 +379,7 @@ def cmd_score(track: str) -> None:
     print(f"Scoring checkpoint {n} of track '{track}' (hidden tests for checkpoints 1..{n}) ...")
     res = score_dir(track, wd, n, snaps / f"cp{n - 1}")
     minutes = (now() - st["revealed"][str(n)]) / 60
-    row = {"who": who(), "track": track, "checkpoint": n, "run": "you", "harness": harness, "model": model,
+    row = {"who": who(), "track": track, "checkpoint": n, "run": f"you ({flow()})", "harness": harness, "model": model,
            "minutes": round(minutes, 1), "cost_usd": None, "at": datetime.now(UTC).isoformat(), **res,
            "leak": leaks(REPO, future_markers(track_cfg(track), n), st["revealed"]["1"])}
     if row["leak"]:
@@ -504,6 +505,49 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
     print("one-shot done", flush=True)
 
 
+# Other flows. `make <name>` installs one for this project; the default flow (Matt Pocock's skills) is in the repo.
+OFFICIAL = ["claude", "plugin", "marketplace", "add", "anthropics/claude-plugins-official", "--scope", "project"]
+FLOWS = {
+    "superpowers": [OFFICIAL, ["claude", "plugin", "install", "superpowers@claude-plugins-official", "--scope", "project"]],
+    "egm": [["claude", "plugin", "marketplace", "add", "google/elephant-goldfish-model", "--scope", "project"],
+            ["claude", "plugin", "install", "egm@egm", "--scope", "project"]],
+    "pstack": [["claude", "plugin", "marketplace", "add", "cursor/plugins", "--scope", "project"],
+               ["claude", "plugin", "install", "pstack@cursor-plugins", "--scope", "project"]],
+    # --events false: Spec Kit would otherwise write its own hooks into .claude/settings.json, next to the guard.
+    "speckit": [["uvx", "--from", "git+https://github.com/github/spec-kit.git@v1.3.2", "specify", "init", "--here",
+                 "--force", "--non-interactive", "--integration", "claude", "--integration-options=--events false"]],
+}
+
+
+PLUGINS = {"superpowers": "superpowers@claude-plugins-official", "egm": "egm@egm", "pstack": "pstack@cursor-plugins"}
+
+
+def flow() -> str:
+    f = STATE_DIR / "flow"
+    return f.read_text().strip() if f.exists() else "matt"
+
+
+def cmd_flow(name: str) -> None:
+    """Install another flow for this project and record it, so the board shows which flow a row used."""
+    if name not in FLOWS:
+        die(f"unknown flow '{name}', pick one of: {', '.join(FLOWS)}")
+    for other, plugin in PLUGINS.items():  # one flow at a time
+        if other != name:
+            run(["claude", "plugin", "disable", plugin, "--scope", "project"], REPO)
+    for cmd in FLOWS[name]:
+        print("$ " + " ".join(cmd))
+        r = run(cmd, REPO)
+        out = (r.stdout + r.stderr).strip()
+        if out:
+            print(out[-1500:])
+        if r.returncode != 0 and "already" not in out.lower():
+            die(f"installing {name} failed (see above)")
+    STATE_DIR.mkdir(exist_ok=True)
+    (STATE_DIR / "flow").write_text(name)
+    print(f"\n{name} is installed. In terminal 1, exit claude and start it again, then follow section 7 of the README. "
+          "Your next `make score` rows show the flow.")
+
+
 def cmd_reset(track: str) -> None:
     track_cfg(track)
     state = load_state()
@@ -574,5 +618,7 @@ if __name__ == "__main__":
         cmd_status()
     elif c == "doctor":
         cmd_doctor()
+    elif c == "flow":
+        cmd_flow(rest[0] if rest else "")
     else:
         sys.exit(__doc__)

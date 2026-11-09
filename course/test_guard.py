@@ -65,6 +65,9 @@ def test_normal_work_is_allowed(root, tool, inp):
     ("Bash", {"command": "git diff HEAD hidden -- problems"}),
     ("Bash", {"command": "git branch -a"}),
     ("Bash", {"command": "git fetch origin"}),
+    ("Bash", {"command": "git worktree add .worktrees/feature"}),
+    ("Bash", {"command": "git push origin main"}),
+    ("Bash", {"command": "gh pr create --fill"}),
     ("Bash", {"command": "make next"}),
     ("Bash", {"command": "make score"}),
     ("Bash", {"command": "python3 course/course.py next"}),
@@ -82,3 +85,9 @@ def test_retro_may_read_this_projects_session_logs_but_not_wouts(root, tmp_path_
     assert allowed(root, "Read", file_path=str(claude / "projects" / enc / "s.jsonl"))
     assert allowed(root, "Read", file_path=str(claude / "projects" / (enc + "-exercise-db") / "s.jsonl"))
     assert not allowed(root, "Read", file_path=str(claude / "projects" / "-tmp-oneshot-db-claude-sonnet" / "s.jsonl"))
+
+
+def test_plugins_may_read_their_own_files(root, tmp_path_factory, monkeypatch):
+    claude = tmp_path_factory.mktemp("claude")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude))
+    assert allowed(root, "Read", file_path=str(claude / "plugins" / "cache" / "egm" / "agents" / "goldfish.md"))

@@ -12,8 +12,9 @@ You build one command-line tool with a coding agent, against a spec that changes
 4. [Set up](#4-set-up-15-min)
 5. [Each checkpoint](#5-each-checkpoint-2530-min)
 6. [The explain test](#6-after-checkpoint-3-the-explain-test-15-min)
-7. [Done early?](#7-done-early)
-8. [When something's off](#8-when-somethings-off)
+7. [Other flows](#7-other-flows)
+8. [Done early?](#8-done-early)
+9. [When something's off](#9-when-somethings-off)
 
 ---
 
@@ -82,12 +83,15 @@ The guard and the check work with Claude Code. With OpenCode only `AGENTS.md` ap
 | `make check` | As often as you like; your agent can run it too | Lint and your own tests, the same as CI |
 | `make score` | When you're done with a checkpoint | Runs the hidden tests for this checkpoint and every earlier one, measures erosion and verbosity, and prints your row next to Wout's |
 | `make next` | After `make score` | Hands out the next act and spec. It refuses until you've scored |
+| `make superpowers`, `make egm`, `make pstack`, `make speckit` | Only to try another flow (section 7) | Installs that flow for this repo and records it on the board |
 
 You never create a database yourself. The tool works on SQLite files, which are just files: the hidden tests create their own, and your agent creates small ones in your tests to try things out.
 
 ## 3. What you'll build, and how it's scored (5 min)
 
 The tool is a command-line migration tool: `python3 migration_tool.py migrate <migration.json> <depot.db>` applies one schema change to one depot database. It grows over five checkpoints. Checkpoints 1 to 3 are the core and take most of the afternoon; 4 and 5 are there if you finish early.
+
+The problem is SlopCodeBench's `database_migration` problem ([scb-problems](https://github.com/gabeorlanski/scb-problems), Apache-2.0): its five specs and its hidden tests, unchanged. As in the benchmark, you start from an empty file. The Zending story around it is ours.
 
 What each checkpoint asks for, you find out when its act arrives, and not before. That goes for this page too: nothing here describes a later checkpoint, so your agent can read it safely.
 
@@ -203,24 +207,80 @@ We left out Matt's `tdd` skill: in this repo the code and its tests get written 
 
 Pair up and swap screens. Ask each other three questions about your code: how it's structured, one edge case, and where checkpoint 4 would land. Then ask the same three about Wout's code in `oneshot/db/checkpoint_3/`. Notice which answers come faster.
 
-## 7. Done early?
+## 7. Other flows
+
+The default flow is Matt Pocock's skills (section 5). These four are other people's answers to the same question, each with its own idea of how much the agent does alone. Pick one for a run, compare its row on the board with your default run, and talk about the difference in the debrief.
+
+Every flow works the same way:
+1. In **terminal 2**, run its `make` command. It installs the flow for this repo only, switches off the previous one, and records the flow so the board shows it.
+2. In **terminal 1**, exit `claude` and start it again, so it loads the flow.
+3. Type the commands below, per checkpoint. `make score` and `make next` stay the same.
+
+### superpowers ([Jesse Vincent](https://github.com/obra/superpowers), MIT)
+
+Takes over the whole loop and runs a lot of it by itself. Watch how much control you keep.
+
+```text
+make superpowers                          (terminal 2, once)
+/superpowers:brainstorming                questions, then a design you approve
+/superpowers:writing-plans                the design cut into tasks of a few minutes
+/superpowers:subagent-driven-development  one fresh agent per task, a review after each
+/superpowers:requesting-code-review       review against the plan
+```
+- It writes tests first and deletes code written before its test.
+- When it offers a git worktree, say: "work on the current branch". The guard blocks worktrees, because your code has to stay in `exercise/db/` for `make score`.
+
+### Elephant-Goldfish ([Google](https://github.com/google/elephant-goldfish-model), Apache-2.0)
+
+One agent with the full context (the elephant) writes the design. Fresh agents with no context (the goldfish) review it before you approve.
+
+```text
+make egm                                  (terminal 2, once)
+/egm:egm-brainstorm <what checkpoint N asks>   discussion, then goldfish stress-test it
+/egm:egm-draft                            the design, section by section
+/egm:egm-review design_draft.md           fresh agents review the design
+"Implement the approved design, with tests, and run make check until it passes."
+```
+It has no build command: you ask for the implementation in plain words.
+
+### pstack ([Lauren Tan, Cursor](https://github.com/cursor/plugins/tree/main/pstack), MIT)
+
+One entry point that picks a playbook for the task. No separate planning step: "the best spec is code".
+
+```text
+make pstack                               (terminal 2, once)
+/pstack:poteto-mode <what checkpoint N asks>   reads the code, settles the design, builds, verifies
+/pstack:interrogate                       other models try to break the change
+```
+- Skip `/pstack:setup-pstack`: it writes outside the repo and the defaults work.
+- The playbook ends with opening a pull request. Say "commit locally, no PR": the guard blocks pushes.
+
+### Spec Kit ([GitHub](https://github.com/github/spec-kit), MIT)
+
+Spec-driven: the spec, the plan and the task list are files, and the code is checked against them.
+
+```text
+make speckit                              (terminal 2, once)
+/speckit-constitution <your rules>        once: the project's principles
+/speckit-specify <what checkpoint N asks> the feature spec
+/speckit-plan <python standard library only>   the technical plan
+/speckit-tasks                            an ordered task list
+/speckit-implement                        builds the tasks
+/speckit-converge                         checks the code against the spec; repeat implement + converge until it says Converged
+```
+Its files go to `.specify/` and `specs/` at the root.
+
+## 8. Done early?
 
 **Checkpoint 4 (rollback).** Run `make next`. Checkpoint 5 comes after it.
 
-**Another way of working.** The toolbox above is one way to work. These plugins bring their own workflow; install one, start fresh (`make reset`, then `make start`) and compare its row on the board.
-
-| Plugin | What it does | Install in Claude Code |
-|---|---|---|
-| [superpowers](https://github.com/obra/superpowers) (Jesse Vincent) | Runs the whole loop by itself: brainstorm, spec, plan, test-first subagents, review. Watch how much control you keep. | `/plugin install superpowers@claude-plugins-official` |
-| [Elephant-Goldfish](https://github.com/google/elephant-goldfish-model) (Google) | One agent with the full context writes the design; fresh-context subagents review it before you approve | `claude plugin marketplace add google/elephant-goldfish-model`, then `claude plugin install egm@egm` |
-| [pstack](https://github.com/cursor/plugins/tree/main/pstack) (Cursor) | Routes a goal to a playbook, with parallel agents and review commands | `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins` |
-| [Matt Pocock's skills](https://github.com/mattpocock/skills) | The full set our `grilling` skill comes from: `tdd`, `prototype`, `code-review`, `wayfinder` | `claude plugin install mattpocock-skills@claude-plugins-official` |
+**Another flow.** Try one from section 7 on a fresh start (`make reset`, then `make start`) and compare its row on the board.
 
 **Measure a token saver.** Tools like [RTK](https://github.com/rtk-ai/rtk) claim large token savings. Run one checkpoint with it (`rtk init`, then `rtk gain`) and one without, and compare token use in your agent's session stats.
 
 **The second track.** An ETL pipeline tool with its own story. Run `make start TRACK=etl` and `make oneshot TRACK=etl`, and add `TRACK=etl` to every command after that.
 
-## 8. When something's off
+## 9. When something's off
 
 | Problem | Fix |
 |---|---|
