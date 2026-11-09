@@ -170,10 +170,11 @@ Do this for checkpoint 1, then 2, then 3:
 
 The repo comes with [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT) for the whole cycle, plus three of our own. Each one is a slash command in Claude Code. Which ones you use, and when, is up to you: there's no fixed script, and part of the exercise is finding out which ones pay off.
 
-Matt Pocock's own recommended flow for a change that fits in one session, which a checkpoint does, is three commands in **terminal 1**, all in the same session:
+Per checkpoint, four commands in **terminal 1**, all in the same session. The last three are Matt Pocock's own recommended flow for a change that fits in one session, which a checkpoint does; the first is ours:
 
 ```text
-/grill-with-docs     start here: settle the design by interview; terms go to GLOSSARY.md, decisions to docs/adr/
+/explain-the-code    first: the new spec and your current code, and three questions to check you've got it
+/grill-with-docs     settle the design by interview; terms go to GLOSSARY.md, decisions to docs/adr/
 /implement           build what you agreed, with tests; it ends with /code-review (when it asks for a starting point: checkpoint-start)
 /retro               before you leave the session: what to change in AGENTS.md, the checks or the review, so the next checkpoint goes better
 ```

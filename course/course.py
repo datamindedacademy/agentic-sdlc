@@ -144,8 +144,8 @@ def hand_out(cfg: dict, track: str, n: int) -> None:
         print(f"Read the story first: exercise/{track}/specs/act_{n}.md")
     print(f"Checkpoint {n} spec: exercise/{track}/specs/checkpoint_{n}.md")
     mark_start(track, n)
-    print(f"\nNow: read act {n}, start a fresh agent session (`claude`, or /clear), and build it with the tools in "
-          f"the toolbox (README, section 5). Then `make score` and `make next`.")
+    print(f"\nNow: read act {n}. In terminal 1 start a fresh session (`claude`, or /clear) and run /explain-the-code, "
+          f"/grill-with-docs, /implement, /retro (README, section 5). Then here: `make score` and `make next`.")
 
 
 def program_files(root: Path) -> dict[str, list[str]]:
