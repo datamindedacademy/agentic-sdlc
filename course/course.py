@@ -402,7 +402,7 @@ def cmd_oneshot(track: str) -> None:
         die(f"'{harness}' is not installed")
     STATE_DIR.mkdir(exist_ok=True)
     log = STATE_DIR / f"oneshot-{track}.log"
-    cps = os.environ.get("CHECKPOINTS", "3")
+    cps = os.environ.get("CHECKPOINTS") or "3"
     with log.open("w") as f:
         subprocess.Popen([sys.executable, __file__, "oneshot-run", track, harness, model, cps],
                          stdout=f, stderr=subprocess.STDOUT, cwd=REPO, start_new_session=True)
