@@ -121,3 +121,21 @@ def test_sessions_from_opencode_and_copilot_count_for_model_and_leaks(tmp_path, 
         + course.json.dumps({"type": "assistant.message", "data": {"model": "claude-sonnet-5.5"}}) + "\n")
     assert course.session_models(repo, 0) == ["openrouter/gpt-5", "sonnet-5.5"]
     assert course.leaks(repo, ["Checkpoint 2: Data Migrations"], 0) == ["Checkpoint 2: Data Migrations"]
+
+
+def test_session_cost_takes_each_claude_sessions_last_total(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    monkeypatch.setenv("OPENCODE_DB", str(tmp_path / "none.db"))
+    repo = tmp_path / "repo"
+    logs = tmp_path / "claude" / "projects" / course.re.sub(r"[^A-Za-z0-9]", "-", str(repo.resolve()))
+    logs.mkdir(parents=True)
+    (logs / "a.jsonl").write_text('{"type":"cost-state","totalCostUSD":0.5}\n{"type":"cost-state","totalCostUSD":1.25}\n')
+    (logs / "b.jsonl").write_text('{"type":"cost-state","totalCostUSD":0.5}\n')
+    assert course.session_cost(repo, 0) == 1.75
+    assert course.session_cost(tmp_path / "elsewhere", 0) is None
+
+
+def test_every_oneshot_prompt_formats():
+    for name, text in course.ONESHOT_PROMPTS.items():
+        out = text.format(cont=course.ANTI_SLOP_CONT, entry="migration_tool", spec="SPEC")
+        assert "python3 migration_tool.py" in out and out.rstrip().endswith("SPEC"), name

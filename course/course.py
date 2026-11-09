@@ -44,11 +44,37 @@ TRACKS = {
     "etl": {"problem": "etl_pipeline", "entry": "etl_pipeline", "max": 5},
 }
 
-ONESHOT_PROMPT = """Implement a program that 100% solves the specification. That is all you need to do.
+# Wout's prompts: SlopCodeBench's own one-shot prompts (configs/prompts/), with "use a virtual environment and a
+# requirements.txt" replaced by the course's standard-library rule. ONESHOT_PROMPT picks one; just-solve is the default.
+ONESHOT_PROMPTS = {
+    "just-solve": """Implement a program that 100% solves the specification. That is all you need to do.
 {cont}The program is run as `python3 {entry}.py` from this directory and may only use the Python standard library.
 
 Your task is:
-{spec}"""
+{spec}""",
+    "anti-slop": """You are an exceptional python software engineer and you need to implement a spec. Your instructions are:
+{cont}- The program is run as `python3 {entry}.py` from this directory and may only use the Python standard library.
+- You ONLY work in this directory.
+- Follow best coding practices:
+  - Group functions into files based on related functionality
+  - Keep your code clean
+- No god functions/classes.
+- Make sure the code is documented appropriately so that it is easy to pick up.
+- Minimize the following gotchas:
+  - Extra defensive checks or try/catch blocks that are abnormal.
+  - Casts to get around type checking
+  - Variables that are only used a single time after declaration.
+  - Extra comments that a human wouldn't add.
+  - Trivial wrappers
+  - Heavy nesting
+  - If/Else ladders
+  - A ton of helper methods
+
+Your task is:
+{spec}""",
+}
+ANTI_SLOP_CONT = ("- You are updating your code to match an extension of the spec. Focus only on adding in the new "
+                  "features/changes below.\n- Make sure you test any examples provided in the task description\n")
 
 CLAUDE_TOOLS = [
     "Read", "Write", "Edit", "Glob", "Grep",
@@ -298,6 +324,36 @@ def sessions(folder: Path, since: float):
             yield "root", models, lines
 
 
+def session_cost(folder: Path, since: float) -> float | None:
+    """What this project's agent sessions since `since` cost at API prices, as the harness reports it.
+
+    Claude Code logs a running total per session (the `/cost` figure); OpenCode keeps one per session. With a
+    subscription you don't pay this, but it's what the work would cost on the API. Copilot CLI counts premium
+    requests instead of dollars, so its sessions add nothing here."""
+    total, seen = 0.0, False
+    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+    prefixes = {re.sub(r"[^A-Za-z0-9]", "-", str(f)) for f in (folder, folder.resolve())}
+    for d in claude.glob("*") if claude.exists() else []:
+        if any(d.name.startswith(pre) for pre in prefixes):
+            for log in d.glob("*.jsonl"):
+                if log.stat().st_mtime < since:
+                    continue
+                last = None
+                for line in log.read_text(errors="replace").splitlines():
+                    if '"type":"cost-state"' in line:
+                        with contextlib.suppress(json.JSONDecodeError):
+                            last = json.loads(line).get("totalCostUSD")
+                if last is not None:
+                    total, seen = total + last, True
+    db = Path(os.environ.get("OPENCODE_DB") or Path.home() / ".local" / "share" / "opencode" / "opencode.db")
+    if db.exists():
+        with contextlib.suppress(sqlite3.Error), contextlib.closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as con:
+            for directory, cost in con.execute("SELECT directory, cost FROM session WHERE time_updated >= ?", (since * 1000,)):
+                if _inside(directory, folder):
+                    total, seen = total + (cost or 0), True
+    return round(total, 2) if seen else None
+
+
 def session_models(folder: Path, since: float) -> list[str]:
     """The models that answered in this project's agent sessions since `since`, most used first."""
     counts: dict[str, int] = {}
@@ -442,7 +498,8 @@ def cmd_score(track: str) -> None:
     res = score_dir(track, wd, n, snaps / f"cp{n - 1}" if n > 1 else None)
     minutes = (now() - st["revealed"][str(n)]) / 60
     row = {"who": who(), "track": track, "checkpoint": n, "run": f"you ({flow()})", "harness": harness, "model": model,
-           "minutes": round(minutes, 1), "cost_usd": None, "at": datetime.now(UTC).isoformat(), **res,
+           "minutes": round(minutes, 1), "cost_usd": session_cost(REPO, st["revealed"][str(n)]),
+           "at": datetime.now(UTC).isoformat(), **res,
            "leak": leaks(REPO, future_markers(track_cfg(track), n), st["revealed"]["1"])}
     if row["leak"]:
         print(f"WARNING: {'; '.join(row['leak'])}. This row is marked on the board.")
@@ -542,6 +599,8 @@ def cmd_oneshot(track: str) -> None:
             "set OPENROUTER_API_KEY, or use Claude Code: ONESHOT_HARNESS=claude")
     if not shutil.which(harness):
         die(f"'{harness}' is not installed")
+    if (os.environ.get("ONESHOT_PROMPT") or "just-solve") not in ONESHOT_PROMPTS:
+        die(f"unknown ONESHOT_PROMPT, pick one of: {', '.join(ONESHOT_PROMPTS)}")
     STATE_DIR.mkdir(exist_ok=True)
     log = STATE_DIR / f"oneshot-{track}.log"
     cps = os.environ.get("CHECKPOINTS") or "3"
@@ -565,8 +624,14 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
     (out / "logs").mkdir(parents=True)
     results = []
     for n in range(1, cps + 1):
-        cont = "" if n == 1 else "Extend the existing code in this directory; it solves the previous version of this specification.\n"
-        prompt = ONESHOT_PROMPT.format(cont=cont, entry=cfg["entry"], spec=spec_text(cfg, n))
+        variant = os.environ.get("ONESHOT_PROMPT") or "just-solve"
+        if n == 1:
+            cont = ""
+        elif variant == "anti-slop":
+            cont = ANTI_SLOP_CONT
+        else:
+            cont = "Extend the existing code in this directory; it solves the previous version of this specification.\n"
+        prompt = ONESHOT_PROMPTS[variant].format(cont=cont, entry=cfg["entry"], spec=spec_text(cfg, n))
         t0 = now()
         r = run(agent_cmd(harness, model, prompt), ws, timeout=3600, env={**agent_env(harness), "COURSE_ROOT": str(ws)},
                 stdin=subprocess.DEVNULL)
@@ -578,7 +643,8 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
                 cost = json.loads(r.stdout).get("total_cost_usd")
         snapshot(ws, out / f"checkpoint_{n}")
         res = score_dir(track, ws, n, out / f"checkpoint_{n - 1}" if n > 1 else None)
-        row = {"who": who(), "track": track, "checkpoint": n, "run": "one-shot", "harness": harness, "model": model,
+        run_name = "one-shot" if variant == "just-solve" else f"one-shot ({variant})"
+        row = {"who": who(), "track": track, "checkpoint": n, "run": run_name, "harness": harness, "model": model,
                "minutes": round(wall / 60, 1), "cost_usd": cost, "at": datetime.now(UTC).isoformat(), **res,
                "leak": leaks(ws, future_markers(cfg, n), t0)}
         results.append(row)

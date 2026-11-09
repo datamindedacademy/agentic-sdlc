@@ -6,6 +6,8 @@
 
 You build one command-line tool with a coding agent, against a spec that changes at every checkpoint. A one-shot agent builds the same tool next to you, and after every checkpoint the board shows both versions side by side. This page is everything you follow, top to bottom.
 
+**Why.** Agents made writing code cheap; what's left is deciding what to build and checking what was built. This exercise is a safe place to try how you'd run that inner loop (design, build, check) with an agent: with the default flow, with another framework, or your own way. The board isn't there to crown a winner. It shows what each way of working costs and what it leaves behind for the next change, so you leave with an opinion about which flow fits which kind of work.
+
 1. [The story](#1-the-story-5-min)
 2. [How the exercise works](#2-how-the-exercise-works-5-min)
 3. [What you'll build, and how it's scored](#3-what-youll-build-and-how-its-scored-5-min)
@@ -38,7 +40,7 @@ Changing the depot schema is the weak spot. Today somebody logs into each box an
 
 | Who | How they work with the agent | Where you see it |
 |---|---|---|
-| **Wout** | "Paste the spec in, go get a coffee." One prompt per checkpoint, no checks. | `make oneshot` runs it next to you; its row is on your board |
+| **Wout** | "Paste the spec in, go get a coffee." One prompt per checkpoint, no checks. His prompt is SlopCodeBench's own baseline prompt. | `make oneshot` runs it next to you; its row is on your board |
 | **Bram** | "Agents are fine. Agents without a pipeline aren't." Fixed steps and automatic checks, and nobody steers. | Our own run before the course; the trainer shows it in the debrief |
 | **You** | "I'll sit next to mine." You decide, the agent types, and you check every step. | Your row on the board |
 
@@ -105,7 +107,7 @@ After each checkpoint, `make score` puts your row on the board next to Wout's:
 | **verbosity** | Share of the lines that are copy-pasted, trivial wrappers or known filler patterns. 0 to 1, lower is better. |
 | **churn** | Lines added and removed since the previous checkpoint. Code that only grows usually means new features got bolted on. |
 | **minutes** | Your time since the spec arrived. For Wout, his agent's run time. |
-| **cost $** | What Wout's run cost, with Claude Code |
+| **cost $** | What the agent sessions for this checkpoint cost at API prices, yours and Wout's. With a subscription you don't pay it, but it shows what the work would cost on the API. Claude Code and OpenCode report it; Copilot CLI counts premium requests instead, so its rows show `-`. Start a fresh session per checkpoint, or the cost of the previous one counts too |
 
 Expect the pass rates to be close. The difference shows in erosion and verbosity, and in whether you can explain your code.
 
@@ -305,6 +307,8 @@ make arete                                (terminal 2, once)
 **Checkpoint 4 (rollback).** Run `make next`. Checkpoint 5 comes after it.
 
 **Another flow.** Try one from section 7 on a fresh start (`make reset`, then `make start`) and compare its row on the board.
+
+**Give Wout a better prompt.** His default is SlopCodeBench's baseline prompt (`just-solve`): solve the spec, nothing more. The benchmark also has an `anti-slop` prompt with explicit quality rules: no god functions, no if/else ladders, group code by what it does. Run `make oneshot ONESHOT_PROMPT=anti-slop`; its rows show up as "one-shot (anti-slop)". How much of the gap does a better prompt close, without any steering?
 
 **Measure a token saver.** Tools like [RTK](https://github.com/rtk-ai/rtk) claim large token savings. Run one checkpoint with it (`rtk init`, then `rtk gain`) and one without, and compare token use in your agent's session stats.
 

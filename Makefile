@@ -1,5 +1,5 @@
 TRACK ?= db
-export TRACK HARNESS MODEL ONESHOT_HARNESS ONESHOT_MODEL CHECKPOINTS
+export TRACK HARNESS MODEL ONESHOT_HARNESS ONESHOT_MODEL ONESHOT_PROMPT CHECKPOINTS
 
 .PHONY: help doctor start next score oneshot reset board status check superpowers egm pstack speckit arete
 
