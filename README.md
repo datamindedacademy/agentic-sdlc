@@ -63,7 +63,7 @@ The later specs and hidden tests do sit on your machine, in `~/.cache/agentic-sd
 - **A check afterwards.** `make score` reads your agent's session log. If text from a later checkpoint ever ended up in it, your row is marked "saw a later checkpoint" on the board.
 - **`AGENTS.md`** tells the agent the same thing in words.
 
-The guard and the check work with Claude Code. With OpenCode only `AGENTS.md` applies, so use Claude Code for runs you want to compare. The full explanation, with what exactly is blocked and the limits, is in [docs/hidden-material.md](docs/hidden-material.md).
+The guard and the check work in Claude Code, OpenCode and GitHub Copilot CLI. The full explanation, with what exactly is blocked and the limits, is in [docs/hidden-material.md](docs/hidden-material.md).
 
 ### Two agents, and when each one runs
 
@@ -153,7 +153,15 @@ Why the root matters: the skills, the reviewer agent and the guard that keeps la
    make oneshot    # starts Wout's agent in the background; leave it alone from here
    ```
 
-The agent is **Claude Code with Sonnet**. If you prefer OpenCode, log in there with `opencode` and `/connect`, and add `HARNESS=opencode MODEL=<provider/model>` to `make doctor` and `make start`.
+The agent is **Claude Code with Sonnet**. Two other harnesses work the same way, with the same skills, the same `AGENTS.md` and the same guard:
+
+| Harness | Log in | Add to `make doctor` and `make start` | Start it in terminal 1 |
+|---|---|---|---|
+| Claude Code (default) | `claude`, then the login described above | nothing | `claude` |
+| OpenCode | `opencode`, then `/connect` | `HARNESS=opencode MODEL=<provider/model>` (see `opencode models`) | `opencode` |
+| GitHub Copilot CLI | `copilot`, then `/login` (needs a Copilot subscription) | `HARNESS=copilot` | `copilot` |
+
+`make score` reads which model actually answered from your sessions, in all three.
 
 ## 5. Each checkpoint (25–30 min)
 

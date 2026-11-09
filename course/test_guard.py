@@ -91,3 +91,24 @@ def test_plugins_may_read_their_own_files(root, tmp_path_factory, monkeypatch):
     claude = tmp_path_factory.mktemp("claude")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude))
     assert allowed(root, "Read", file_path=str(claude / "plugins" / "cache" / "egm" / "agents" / "goldfish.md"))
+
+
+@pytest.mark.parametrize("event,ok", [
+    # OpenCode: lowercase tools, camelCase arguments, apply_patch for GPT models
+    ({"tool_name": "read", "tool_input": {"filePath": "exercise/db/specs/checkpoint_1.md"}}, True),
+    ({"tool_name": "read", "tool_input": {"filePath": "slides/outline.md"}}, False),
+    ({"tool_name": "bash", "tool_input": {"command": "cat ~/.cache/agentic-sdlc/problems/x.md"}}, False),
+    ({"tool_name": "apply_patch", "tool_input": {"patchText": "*** Begin Patch\n*** Update File: exercise/db/a.py\n@@\n-x\n+y\n*** End Patch"}}, True),
+    ({"tool_name": "apply_patch", "tool_input": {"patchText": "*** Begin Patch\n*** Add File: oneshot/db/x.py\n+y\n*** End Patch"}}, False),
+    # Copilot CLI, VS Code compatible PreToolUse: Claude tool names, Copilot argument names
+    ({"tool_name": "Read", "tool_input": {"path": "slides/TEACHING.md", "view_range": [1, 5]}}, False),
+    ({"tool_name": "Write", "tool_input": {"path": "exercise/db/x.py", "file_text": "x = 1"}}, True),
+    # Copilot CLI, native preToolUse: toolName plus toolArgs as a JSON string
+    ({"toolName": "view", "toolArgs": json.dumps({"path": "oneshot/db/checkpoint_3/x.py"})}, False),
+    ({"toolName": "bash", "toolArgs": json.dumps({"command": "make next"})}, False),
+    ({"toolName": "bash", "toolArgs": json.dumps({"command": "make check"})}, True),
+])
+def test_opencode_and_copilot_payloads_get_the_same_guard(root, event, ok):
+    r = subprocess.run([sys.executable, str(GUARD)], input=json.dumps({**event, "cwd": str(root)}), text=True,
+                       capture_output=True, env={**os.environ, "CLAUDE_PROJECT_DIR": str(root)})
+    assert (r.returncode == 0) is ok, r.stderr

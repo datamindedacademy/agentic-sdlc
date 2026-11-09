@@ -22,7 +22,7 @@ Four layers, from soft to hard.
 1. **The order of hand-out.** `make next` refuses to hand out checkpoint N+1 before checkpoint N is scored.
 2. **`AGENTS.md`.** Tells the agent never to look for hidden tests, reference solutions or later checkpoints, and never to read `slides/`. It only works if the agent listens.
 3. **Permission rules** in `.claude/settings.json` deny Claude Code's file tools on `slides/`, `oneshot/` and the cache.
-4. **The guard**, `.claude/hooks/guard.py`. Claude Code runs it before every tool call (a `PreToolUse` hook), whatever permission mode the session is in. It blocks:
+4. **The guard**, `.claude/hooks/guard.py`. Claude Code, OpenCode and Copilot CLI run it before every tool call (see the harness table below), whatever permission mode the session is in. It blocks:
    - any tool input that mentions the cache, the hidden branch (`origin/hidden`, `hidden:`, `FETCH_HEAD`), the benchmark's problem paths, or the benchmark online (`scb-problems`, `slop-code-bench`, `scbench`, its authors' GitHub);
    - reading, writing or searching `slides/`, `oneshot/`, `.course/` or `.git/`, and any path outside the project;
    - shell commands that leave the project (`~`, `$HOME`, absolute paths outside it, `../` out of it, a bare `cd`), recursive searches that don't name a folder under `exercise/`, and git commands that read other refs (`fetch`, `pull`, `log --all`, `branch -a`, `cat-file`, `ls-tree`, `worktree` and more);
@@ -31,11 +31,11 @@ Four layers, from soft to hard.
 
    It allows what the work needs: everything under `exercise/`, `AGENTS.md`, the skills, normal git history (`git diff checkpoint-start...HEAD` for `/code-review`), this project's own session logs (for `/retro`), and installed plugins' own files.
 
-**Wout's agent** (`make oneshot`) runs in a fresh temporary folder outside the repo and outside the cache, with the same guard passed in through `--settings`. It gets each spec in its prompt, one checkpoint at a time.
+**Wout's agent** (`make oneshot`) runs in a fresh temporary folder outside the repo and outside the cache, with the same guard: through `--settings` for Claude Code, and a copy of the plugin and the hook file in that folder for OpenCode and Copilot. It gets each spec in its prompt, one checkpoint at a time.
 
 ## The check afterwards
 
-`make score` reads the Claude Code session logs of this project since the track started (`leaks()` in `course/course.py`). It marks the row on the board with "⚠ unguarded or saw a later checkpoint" when:
+`make score` reads this project's sessions since the track started, from Claude Code, OpenCode and Copilot CLI alike (`leaks()` in `course/course.py`). It marks the row on the board with "⚠ unguarded or saw a later checkpoint" when:
 - the heading of a later checkpoint's spec, or the title of a later act, appears anywhere in a session. Lines where the guard blocked something don't count;
 - any session ran from a subfolder such as `exercise/db/`. Started there, Claude Code loads neither the skills nor the guard (we tested this), so that work was unguarded.
 
@@ -43,13 +43,23 @@ The one-shot runs get the same check after each checkpoint.
 
 ## Which harness is covered
 
+All three harnesses run the same `guard.py`. Each has its own small adapter, because each names its tools and arguments differently; `normalise()` in the guard maps them onto Claude Code's names.
+
 | | Claude Code | OpenCode | GitHub Copilot CLI |
 |---|---|---|---|
-| `AGENTS.md` | yes | yes | to verify |
-| Guard before every tool call | yes | not yet | not yet |
-| Check in `make score` | yes | no | no |
+| How the guard runs | `PreToolUse` hook in `.claude/settings.json` | plugin `.opencode/plugins/guard.js` (`tool.execute.before`, throws to block) | hook file `.github/hooks/guard.json` (`PreToolUse`, exit 2 blocks) |
+| Tested live: blocks a read of `slides/` and the cache | yes | yes | yes |
+| Tested live: normal work goes through | yes | yes | yes (`AGENTS.md` read, `make check` ran) |
+| Wout's one-shot guarded | yes, `--settings` | yes, plugin copied into its folder | yes, hook file copied into its folder |
+| Reads `AGENTS.md` | yes (through `CLAUDE.md`) | yes | yes |
+| Course skills from `.claude/skills/` | yes | yes | yes (all 22) |
+| Reviewer agent | `.claude/agents/` | `.opencode/agents/` | `.claude/agents/` |
+| Model and leak check in `make score` | session logs in `~/.claude/projects/` | `~/.local/share/opencode/opencode.db` | `~/.copilot/session-state/*/events.jsonl` |
 
-Until the other two are covered, use Claude Code for every run you want to put on the board.
+Tested with Claude Code 2.1.319, OpenCode 1.19.5 and Copilot CLI 1.0.107. Notes:
+- OpenCode edits through `apply_patch` on GPT models; the guard checks the file paths inside the patch.
+- Copilot CLI only loads repo hooks in a trusted folder. Interactive sessions ask once; the one-shot passes `--trust-folder`.
+- Only Claude Code needs to start from the repo root to load the guard. The flag for a session that didn't is Claude Code only.
 
 ## Limits
 

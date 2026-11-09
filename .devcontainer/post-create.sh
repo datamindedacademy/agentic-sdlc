@@ -11,7 +11,7 @@ uvx ruff --version >/dev/null
 uvx scb-check==0.1.3 --version >/dev/null || true
 
 # Agents: OpenCode is the default, Claude Code is optional
-npm install -g opencode-ai @anthropic-ai/claude-code
+npm install -g opencode-ai @anthropic-ai/claude-code @github/copilot
 
 # Code intelligence and structural search
 npm install -g pyright @ast-grep/cli

@@ -69,8 +69,34 @@ def check_path(root: Path, raw: str) -> None:
         deny(f"{raw} is off limits.")
 
 
+# OpenCode and GitHub Copilot CLI name their tools differently; map them onto Claude Code's names.
+TOOL_NAMES = {"bash": "Bash", "read": "Read", "view": "Read", "write": "Write", "create": "Write", "edit": "Edit",
+              "apply_patch": "Edit", "glob": "Glob", "grep": "Grep", "webfetch": "WebFetch", "web_fetch": "WebFetch",
+              "websearch": "WebSearch", "web_search": "WebSearch"}
+
+
+def normalise(event: dict) -> tuple[str, dict]:
+    """The tool name and input in Claude Code's terms, from a Claude Code, OpenCode or Copilot CLI payload."""
+    tool = event.get("tool_name") or event.get("toolName") or ""
+    inp = event.get("tool_input") if "tool_input" in event else event.get("toolArgs")
+    if isinstance(inp, str):  # Copilot's preToolUse sends the arguments as a JSON string
+        try:
+            inp = json.loads(inp)
+        except json.JSONDecodeError:
+            inp = {"command": inp}
+    inp = dict(inp or {})
+    tool = TOOL_NAMES.get(tool, tool)
+    if "filePath" in inp:  # OpenCode
+        inp["file_path"] = inp["filePath"]
+    if "patchText" in inp:  # apply_patch: the paths sit in the patch's file headers
+        paths = re.findall(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$", inp["patchText"], flags=re.M)
+        paths += re.findall(r"^\*\*\* Move to: (.+)$", inp["patchText"], flags=re.M)
+        inp["_paths"] = paths
+    return tool, inp
+
+
 def check(event: dict) -> None:
-    tool, inp = event.get("tool_name", ""), event.get("tool_input") or {}
+    tool, inp = normalise(event)
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or ".").resolve()
     text = json.dumps(inp).lower()
     for m in MARKERS:
@@ -80,6 +106,8 @@ def check(event: dict) -> None:
         raw = inp.get("file_path") or inp.get("notebook_path") or inp.get("path")
         if raw:
             check_path(root, raw)
+        for extra in inp.get("_paths", []):
+            check_path(root, extra.strip())
         if tool in ("Grep", "Glob"):
             target = (root / raw).resolve() if raw else Path(event.get("cwd") or root).resolve()
             if any((root / d) == target or (root / d).is_relative_to(target) for d in OFF_LIMITS if (root / d).exists()):

@@ -23,6 +23,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -242,45 +243,83 @@ def future_markers(cfg: dict, n: int) -> list[str]:
     return out
 
 
-def session_models(folder: Path, since: float) -> list[str]:
-    """The models that answered in this project's Claude Code sessions since `since`, most used first."""
-    projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+def _inside(path: str, folder: Path) -> bool:
+    return any(path == str(f) or path.startswith(str(f) + "/") for f in {folder, folder.resolve()})
+
+
+def sessions(folder: Path, since: float):
+    """Agent sessions run in `folder` (or below it) since `since`, from Claude Code, OpenCode and Copilot CLI.
+
+    Yields (where, models, lines): `where` is "root" or "subfolder" (Claude Code only loads the course's skills
+    and guard from the repo root), `models` the model of every answer, `lines` the raw log text to search."""
+    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     prefixes = {re.sub(r"[^A-Za-z0-9]", "-", str(f)) for f in (folder, folder.resolve())}
-    counts: dict[str, int] = {}
-    for d in projects.glob("*") if projects.exists() else []:
+    for d in claude.glob("*") if claude.exists() else []:
         if not any(d.name.startswith(pre) for pre in prefixes):
             continue
         for log in d.glob("*.jsonl"):
             if log.stat().st_mtime < since:
                 continue
-            for line in log.read_text(errors="replace").splitlines():
-                if '"type":"assistant"' not in line:
+            lines, models = log.read_text(errors="replace").splitlines(), []
+            for line in lines:
+                if '"type":"assistant"' in line:
+                    with contextlib.suppress(json.JSONDecodeError, AttributeError):
+                        models.append(json.loads(line).get("message", {}).get("model", ""))
+            yield ("root" if d.name in prefixes else "subfolder"), models, lines
+    db = Path(os.environ.get("OPENCODE_DB") or Path.home() / ".local" / "share" / "opencode" / "opencode.db")
+    if db.exists():
+        with contextlib.suppress(sqlite3.Error), contextlib.closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as con:
+            for sid, directory in con.execute("SELECT id, directory FROM session WHERE time_updated >= ?", (since * 1000,)):
+                if not _inside(directory, folder):
                     continue
-                with contextlib.suppress(json.JSONDecodeError, AttributeError):
-                    m = json.loads(line).get("message", {}).get("model", "")
-                    if m.startswith("claude-"):
-                        counts[m.removeprefix("claude-")] = counts.get(m.removeprefix("claude-"), 0) + 1
+                msgs = [m for (m,) in con.execute("SELECT data FROM message WHERE session_id = ?", (sid,))]
+                parts = [p for (p,) in con.execute("SELECT data FROM part WHERE session_id = ?", (sid,))]
+                models = []
+                for m in msgs:
+                    with contextlib.suppress(json.JSONDecodeError):
+                        d = json.loads(m)
+                        if d.get("role") == "assistant" and d.get("modelID"):
+                            models.append(f"{d.get('providerID')}/{d['modelID']}")
+                yield "root", models, msgs + parts
+    copilot = Path(os.environ.get("COPILOT_HOME") or Path.home() / ".copilot") / "session-state"
+    for events in copilot.glob("*/events.jsonl") if copilot.exists() else []:
+        if events.stat().st_mtime < since:
+            continue
+        lines, models, cwd = events.read_text(errors="replace").splitlines(), [], ""
+        for line in lines:
+            with contextlib.suppress(json.JSONDecodeError, AttributeError):
+                e = json.loads(line)
+                data = e.get("data") or e
+                if e.get("type") == "session.start":
+                    cwd = (data.get("context") or {}).get("cwd", "")
+                elif e.get("type") == "assistant.message" and data.get("model"):
+                    models.append(data["model"])
+        if _inside(cwd, folder):
+            yield "root", models, lines
+
+
+def session_models(folder: Path, since: float) -> list[str]:
+    """The models that answered in this project's agent sessions since `since`, most used first."""
+    counts: dict[str, int] = {}
+    for _, models, _ in sessions(folder, since):
+        for m in models:
+            if m:
+                m = m.removeprefix("claude-")
+                counts[m] = counts.get(m, 0) + 1
     return sorted(counts, key=counts.get, reverse=True)
 
 
 def leaks(folder: Path, markers: list[str], since: float) -> list[str]:
-    """Later-checkpoint text found in the Claude Code sessions run in `folder` (or below it) since `since`.
+    """Later-checkpoint text found in the agent sessions run in `folder` since `since`, and unguarded sessions.
 
-    The guard hook blocks the agent from reaching it; this is the check that nothing got through."""
-    projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
-    prefixes = {re.sub(r"[^A-Za-z0-9]", "-", str(f)) for f in (folder, folder.resolve())}
+    The guard blocks the agent from reaching it; this is the check that nothing got through."""
     found = set()
-    for d in projects.glob("*") if projects.exists() else []:
-        if not any(d.name.startswith(pre) for pre in prefixes):
-            continue
-        if d.name not in prefixes and any(log.stat().st_mtime >= since for log in d.glob("*.jsonl")):
+    for where, _, lines in sessions(folder, since):
+        if where == "subfolder":
             found.add("agent started outside the repo root, without the guard")
-        for log in d.glob("*.jsonl"):
-            if log.stat().st_mtime < since:
-                continue
-            for line in log.read_text(errors="replace").splitlines():
-                if "Blocked by the course guard" not in line:
-                    found.update(m for m in markers if m in line)
+        for line in lines:
+            if "Blocked by the course guard" not in line and "Denied by preToolUse hook" not in line:
+                found.update(m for m in markers if m in line)
     return sorted(found)
 
 
@@ -394,7 +433,7 @@ def cmd_score(track: str) -> None:
     n = st["checkpoint"]
     wd = workdir(track)
     harness = os.environ.get("HARNESS") or st["harness"]
-    used = session_models(REPO, st["revealed"][str(n)]) if harness == "claude" else []
+    used = session_models(REPO, st["revealed"][str(n)])
     model = os.environ.get("MODEL") or "+".join(used) or st["model"]
     st["harness"], st["model"] = harness, model
     snaps = STATE_DIR / "snapshots" / track
@@ -434,7 +473,7 @@ OPENROUTER_DEFAULT = "openrouter/anthropic/claude-sonnet-5.5"
 
 def agent_env(harness: str) -> dict:
     """Environment for a harness run; routes Claude Code through OpenRouter when a key is set."""
-    env = dict(os.environ)
+    env = dict(os.environ, COURSE_GUARD=str(REPO / ".claude" / "hooks" / "guard.py"))
     key = env.get("OPENROUTER_API_KEY")
     if harness == "claude" and key:
         env.update(ANTHROPIC_BASE_URL="https://openrouter.ai/api", ANTHROPIC_AUTH_TOKEN=key, ANTHROPIC_API_KEY="")
@@ -449,12 +488,29 @@ def default_harness() -> str:
 def default_model(harness: str) -> str:
     if harness == "claude":
         return "sonnet"
+    if harness == "copilot":
+        return "auto"
     return OPENROUTER_DEFAULT if os.environ.get("OPENROUTER_API_KEY") else ""
 
 
 # The agent guard (.claude/hooks/guard.py) for runs outside the repo, such as Wout's one-shot.
 GUARD_SETTINGS = json.dumps({"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [
     {"type": "command", "command": f'python3 "{REPO / ".claude" / "hooks" / "guard.py"}"'}]}]}})
+
+
+def guard_workspace(ws: Path) -> None:
+    """Give a folder outside the repo the course guard for OpenCode and Copilot CLI (Claude Code gets GUARD_SETTINGS).
+
+    Only the guard: no AGENTS.md and no skills, so the one-shot stays a one-shot."""
+    guard = REPO / ".claude" / "hooks" / "guard.py"
+    run(["git", "init", "-q"], ws)  # both harnesses find their project config through the git root
+    plugin = ws / ".opencode" / "plugins" / "guard.js"
+    plugin.parent.mkdir(parents=True, exist_ok=True)
+    plugin.write_text((REPO / ".opencode" / "plugins" / "guard.js").read_text())
+    hook = ws / ".github" / "hooks" / "guard.json"
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    hook.write_text(json.dumps({"version": 1, "hooks": {"PreToolUse": [{"type": "command", "timeoutSec": 20,
+        "bash": f'CLAUDE_PROJECT_DIR="{ws}" python3 "{guard}"'}]}}, indent=2))
 
 
 def agent_cmd(harness: str, model: str, prompt: str) -> list[str]:
@@ -465,8 +521,10 @@ def agent_cmd(harness: str, model: str, prompt: str) -> list[str]:
                 "--setting-sources", "project,local", "--strict-mcp-config", "--settings", GUARD_SETTINGS,
                 "--allowedTools", *CLAUDE_TOOLS]
     if harness == "opencode":
-        return ["opencode", "run", "-m", model, prompt]
-    die(f"unknown ONESHOT_HARNESS '{harness}' (claude or opencode)")
+        return ["opencode", "run", "-m", model, "--auto", prompt]
+    if harness == "copilot":
+        return ["copilot", "-p", prompt, "--model", model, "--allow-all-tools", "--trust-folder", "-s"]
+    die(f"unknown ONESHOT_HARNESS '{harness}' (claude, opencode or copilot)")
     return []
 
 
@@ -500,6 +558,7 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
     # A fresh temp folder: outside the repo (no AGENTS.md, no skills) and away from the cache with the hidden
     # material. GUARD_SETTINGS keeps it there.
     ws = Path(tempfile.mkdtemp(prefix=f"oneshot-{track}-{harness}-{safe}-"))
+    guard_workspace(ws)
     out = REPO / "oneshot" / track
     if out.exists():
         shutil.rmtree(out)
@@ -509,7 +568,8 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
         cont = "" if n == 1 else "Extend the existing code in this directory; it solves the previous version of this specification.\n"
         prompt = ONESHOT_PROMPT.format(cont=cont, entry=cfg["entry"], spec=spec_text(cfg, n))
         t0 = now()
-        r = run(agent_cmd(harness, model, prompt), ws, timeout=3600, env=agent_env(harness), stdin=subprocess.DEVNULL)
+        r = run(agent_cmd(harness, model, prompt), ws, timeout=3600, env={**agent_env(harness), "COURSE_ROOT": str(ws)},
+                stdin=subprocess.DEVNULL)
         wall = now() - t0
         (out / "logs" / f"cp{n}.out").write_text(r.stdout[-200000:] + "\n--- stderr ---\n" + r.stderr[-20000:])
         cost = None
@@ -520,7 +580,7 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
         res = score_dir(track, ws, n, out / f"checkpoint_{n - 1}" if n > 1 else None)
         row = {"who": who(), "track": track, "checkpoint": n, "run": "one-shot", "harness": harness, "model": model,
                "minutes": round(wall / 60, 1), "cost_usd": cost, "at": datetime.now(UTC).isoformat(), **res,
-               "leak": leaks(ws, future_markers(cfg, n), t0) if harness == "claude" else []}
+               "leak": leaks(ws, future_markers(cfg, n), t0)}
         results.append(row)
         (out / "results.json").write_text(json.dumps(results, indent=2))
         post(row)
@@ -601,16 +661,18 @@ def cmd_doctor() -> None:
         die(f"'{harness}' is not installed")
     if not model:
         die("no model: set MODEL=provider/model (see `opencode models`), log in with /connect, or set OPENROUTER_API_KEY")
-    cmd = (["claude", "-p", "Reply with the single word OK.", "--model",
-            OPENROUTER_CLAUDE.get(model, model) if os.environ.get("OPENROUTER_API_KEY") else model, "--setting-sources", "project,local"]
-           if harness == "claude" else ["opencode", "run", "-m", model, "Reply with the single word OK."])
+    ok = "Reply with the single word OK."
+    cmd = {"claude": ["claude", "-p", ok, "--model", OPENROUTER_CLAUDE.get(model, model)
+                      if os.environ.get("OPENROUTER_API_KEY") else model, "--setting-sources", "project,local"],
+           "opencode": ["opencode", "run", "-m", model, ok],
+           "copilot": ["copilot", "-p", ok, "--model", model, "-s"]}.get(harness) or die(f"unknown HARNESS '{harness}'")
     r = run(cmd, REPO, timeout=180, env=agent_env(harness), stdin=subprocess.DEVNULL)
     out = (r.stdout + r.stderr).strip()
     if r.returncode == 0 and "OK" in out.upper():
         print("Model access works. You're ready: make start")
     else:
-        die("No answer from the model.\n" + out[-800:] + "\nLog in (OpenCode: /connect, Claude Code: /login) "
-            "or set OPENROUTER_API_KEY, then run make doctor again.")
+        die("No answer from the model.\n" + out[-800:] + "\nLog in (Claude Code: /login, OpenCode: /connect, "
+            "Copilot: /login) or set OPENROUTER_API_KEY, then run make doctor again.")
 
 
 def cmd_status() -> None:

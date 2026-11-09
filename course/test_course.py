@@ -95,3 +95,29 @@ def test_session_models_reads_the_model_that_actually_answered(tmp_path, monkeyp
                                   + '{"type":"assistant","message":{"model":"claude-haiku-5-5"}}\n'
                                   + '{"type":"api-request-shape","shape":{"text":"\\"model\\":\\"claude-fable-5-1\\""}}\n')
     assert course.session_models(repo, 0) == ["opus-5-5", "haiku-5-5"]
+
+
+def test_sessions_from_opencode_and_copilot_count_for_model_and_leaks(tmp_path, monkeypatch):
+    repo = (tmp_path / "repo").resolve()
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    db = tmp_path / "opencode.db"
+    monkeypatch.setenv("OPENCODE_DB", str(db))
+    con = course.sqlite3.connect(db)
+    con.execute("CREATE TABLE session (id TEXT, directory TEXT, time_updated INTEGER)")
+    con.execute("CREATE TABLE message (session_id TEXT, data TEXT)")
+    con.execute("CREATE TABLE part (session_id TEXT, data TEXT)")
+    con.execute("INSERT INTO session VALUES ('s1', ?, 9999999999999)", (str(repo),))
+    con.execute("INSERT INTO session VALUES ('s2', '/elsewhere', 9999999999999)")
+    con.execute("""INSERT INTO message VALUES ('s1', '{"role":"assistant","providerID":"openrouter","modelID":"gpt-5"}')""")
+    con.execute("""INSERT INTO part VALUES ('s1', '{"text":"# Checkpoint 2: Data Migrations"}')""")
+    con.execute("""INSERT INTO message VALUES ('s2', '{"role":"assistant","providerID":"x","modelID":"not-mine"}')""")
+    con.commit()
+    con.close()
+    home = tmp_path / "copilot"
+    monkeypatch.setenv("COPILOT_HOME", str(home))
+    (home / "session-state" / "a").mkdir(parents=True)
+    (home / "session-state" / "a" / "events.jsonl").write_text(
+        course.json.dumps({"type": "session.start", "data": {"context": {"cwd": str(repo / "exercise")}}}) + "\n"
+        + course.json.dumps({"type": "assistant.message", "data": {"model": "claude-sonnet-5.5"}}) + "\n")
+    assert course.session_models(repo, 0) == ["openrouter/gpt-5", "sonnet-5.5"]
+    assert course.leaks(repo, ["Checkpoint 2: Data Migrations"], 0) == ["Checkpoint 2: Data Migrations"]
