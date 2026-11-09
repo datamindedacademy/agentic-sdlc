@@ -10,7 +10,7 @@ clicks: 1
 <!--
 Two or three of you, read your row out loud next to Wout's. [pause] Here's what it looked like when we ran it, the ticket against the workshop. [click] Hidden tests: 39 of 39, both. A tie. Your score has a second column, erosion. Hold on to it: we come back to it after checkpoint 3.
 
-Sources: COURSE.md, Reading your score; Hannes's page 18-scoring.md; our dry run (checkpoint 1, structured run and a fresh one-shot Sonnet run).
+Sources: README.md, Reading your score; Hannes's page 18-scoring.md; our dry run (checkpoint 1, structured run and a fresh one-shot Sonnet run).
 -->
 
 <div class="panel big mt-6"><div class="panel-h"><span>make score</span><span class="tag">REAL OUTPUT · CHECKPOINT 1</span></div>

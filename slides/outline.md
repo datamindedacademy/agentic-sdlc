@@ -171,7 +171,7 @@
 - **Title**: The board scores what the next person inherits
 - **Narrative**: After each checkpoint you run make score, and the board fills in. [click] Hidden tests: does it do what the spec says, and does everything from before still work? [click] Erosion: how much of the code is too tangled to change safely. [click] Churn: lines added and deleted. Not the churn you know: here deleting is the good sign. Only adding means bolting on; deleting too means reshaping. [click] And minutes and cost. [click] Three rows: you and Wout live, and Bram's row from our dry run. Note the marker on Bram's row: in the dry run an agent reviewed the work, and no person did.
 - **Visual**: A board mock in the real `make score` column order (hidden tests, erosion, churn, minutes, cost), headers appearing one per click with a one-line definition under each. Click 5: three empty rows with lane icons (you, Wout, Bram), Bram's row tagged "agent review only, no human review".
-- **Linked content**: `COURSE.md`, Reading your score; Hannes's page `18-scoring.md`
+- **Linked content**: `README.md`, Reading your score; Hannes's page `18-scoring.md`
 
 ## 18. Place your bet
 
@@ -187,7 +187,7 @@
 - **Title**: Setup: open the Codespace and start Wout's agent
 - **Narrative**: Open the Codespace. For the model, fill in the OpenRouter key when the Codespace asks, or log in with your own subscription. Then three commands. make doctor checks that a model answers. make start gives you checkpoint 1. make oneshot starts Wout's agent in the background.
 - **Visual**: A first line "Codespace: add your OpenRouter key, or log in with your subscription"; a terminal panel with `make doctor`, `make start`, `make oneshot`, each with a short comment (check the model, checkpoint 1, Wout's agent).
-- **Linked content**: `COURSE.md`, Setup; Hannes's page `19-setup.md`
+- **Linked content**: `README.md`, Setup; Hannes's page `19-setup.md`
 - **TODO**: Final commands and timing once the exercise is reworked.
 
 ## 20. What goes on the colleague's desk
@@ -229,7 +229,7 @@
 - **Title**: Your loop: every step leaves something you can check
 - **Narrative**: This is your loop today, pairing. [click] Understand: the agent explains the code, and you can answer three questions about it. [click] Design: grilling, and a DESIGN.md. [click] Implement: code and tests together, until make check is green. [click] Review: a second agent that hasn't seen your conversation, what we call a fresh context, writes its findings in a REVIEW.md, and you fix the real ones. If a step leaves nothing you can check, you skipped it. Bram's pipeline runs these same four steps with nobody watching: tests and lint after implement, and the reviewer's findings go back to the agent for a fix step.
 - **Visual**: Four steps in a row, one per click, each with an icon and what it leaves behind ("3 questions answered", DESIGN.md, green checks, REVIEW.md), with arrows between the steps. Pairing colour.
-- **Linked content**: `COURSE.md`; Hannes's page `28-every-step-leaves.md`
+- **Linked content**: `README.md`; Hannes's page `28-every-step-leaves.md`
 
 ## 25. Question 1: is the task clear enough to write down?
 
@@ -253,7 +253,7 @@
 - **Title**: Checkpoint 1
 - **Narrative**: Follow the four steps, then make score. One thing before you start: after reading Act 1, what would you add to AGENTS.md?
 - **Visual**: The four loop steps with their prompts; terminal panel with `make score`; a callout with the check question.
-- **Linked content**: `COURSE.md`
+- **Linked content**: `README.md`
 - **TODO**: Timing and prompts once the exercise is reworked.
 
 ## 28. You've got a score. So has Wout.
@@ -262,7 +262,7 @@
 - **Title**: You've got a score. So has Wout.
 - **Narrative**: Two or three of you, read your row out loud next to Wout's. [pause] Here's what it looked like when we ran it, the ticket against the workshop. [click] Hidden tests: 39 of 39, both. A tie. Your score has a second column, erosion. Hold on to it: we come back to it after checkpoint 3.
 - **Visual**: Real `make score` output from checkpoint 1, trimmed to the hidden-test column, the structured run as the workshop row and a fresh one-shot Sonnet run as the ticket row. Click 1: highlight the test column (`clicks: 1`). Erosion is not shown: it is the debrief's reveal.
-- **Linked content**: `COURSE.md`, Reading your score; Hannes's page `18-scoring.md`
+- **Linked content**: `README.md`, Reading your score; Hannes's page `18-scoring.md`
 
 ## 29. Who made the decisions in Act 1?
 
@@ -294,7 +294,7 @@
 - **Title**: Checkpoint 2
 - **Narrative**: Same loop. The spec changed, so start with understand: ask the agent to explain your own code first.
 - **Visual**: The loop steps; terminal panel with `make next` and `make score`.
-- **Linked content**: `COURSE.md`
+- **Linked content**: `README.md`
 - **TODO**: Timing once the exercise is reworked.
 
 ## 33. Who checks the checker?
@@ -393,7 +393,7 @@
 - **Title**: Checkpoint 3: don't skip the review
 - **Narrative**: Checkpoint 3 brings foreign keys, constraints and table rebuilds. Don't skip the review this time: it's where the interesting findings show up. Then score.
 - **Visual**: The loop with the review step highlighted; terminal panel with `make score`.
-- **Linked content**: `COURSE.md`
+- **Linked content**: `README.md`
 - **TODO**: Timing once the exercise is reworked.
 
 ## 45. The explain test: three questions, three codebases
@@ -402,7 +402,7 @@
 - **Title**: The explain test: three questions, three codebases
 - **Narrative**: The explain test: can you explain code you didn't type? Pair up and swap screens. Three questions. [click] Where does a new operation go, and how many places do you touch? [click] If the second operation fails, what's left in the database? [click] Checkpoint 4 adds rollback: where would it land? [click] Ask them about your own code, about Wout's, and about one module from Bram's workshop run. Time the answers.
 - **Visual**: Three question cards with icons, one per click; click 4: the question cards dim, and three small lane badges (yours, Wout's, Bram's) appear with a stopwatch icon labelled "time each answer".
-- **Linked content**: `COURSE.md`, explain test; Hannes's page `41-explain-test.md`
+- **Linked content**: `README.md`, explain test; Hannes's page `41-explain-test.md`
 - **TODO**: How participants get the workshop module (a file in the repo or on the slide).
 
 ## 46. Three lanes on one board

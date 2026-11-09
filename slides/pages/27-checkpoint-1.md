@@ -11,7 +11,7 @@ Follow the four steps, then make score. One thing before you start: after readin
 
 TODO: Timing and prompts once the exercise is reworked.
 
-Sources: COURSE.md.
+Sources: README.md.
 -->
 
 <div class="g2 mt-4" style="grid-template-columns: 1fr 1.1fr">

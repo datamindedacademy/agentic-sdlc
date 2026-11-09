@@ -11,7 +11,7 @@ Checkpoint 3 brings foreign keys, constraints and table rebuilds. Don't skip the
 
 TODO: Timing once the exercise is reworked.
 
-Sources: COURSE.md.
+Sources: README.md.
 -->
 
 <div class="g2 mt-4" style="grid-template-columns: 1fr 1.1fr">

@@ -10,7 +10,7 @@ clicks: 4
 <!--
 This is your loop today, pairing. [click] Understand: the agent explains the code, and you can answer three questions about it. [click] Design: grilling, and a DESIGN.md. [click] Implement: code and tests together, until make check is green. [click] Review: a second agent that hasn't seen your conversation, what we call a fresh context, writes its findings in a REVIEW.md, and you fix the real ones. If a step leaves nothing you can check, you skipped it. Bram's pipeline runs these same four steps with nobody watching: tests and lint after implement, and the reviewer's findings go back to the agent for a fix step.
 
-Sources: COURSE.md; Hannes's page 28-every-step-leaves.md.
+Sources: README.md; Hannes's page 28-every-step-leaves.md.
 -->
 
 <div class="mt-2"><Lane lane="pairing" who /></div>

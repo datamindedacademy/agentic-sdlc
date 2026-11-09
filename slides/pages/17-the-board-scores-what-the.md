@@ -47,5 +47,5 @@ After each checkpoint you run make score, and the board fills in.
 
 TODO: the real make score output also has an "of which earlier cps", a verbosity and a LOC column; the outline lists five columns, so those are left out here.
 
-Sources: COURSE.md, Reading your score; Hannes's page 18-scoring.
+Sources: README.md, Reading your score; Hannes's page 18-scoring.
 -->

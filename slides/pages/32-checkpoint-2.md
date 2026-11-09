@@ -11,7 +11,7 @@ Same loop. The spec changed, so start with understand: ask the agent to explain 
 
 TODO: Timing once the exercise is reworked.
 
-Sources: COURSE.md.
+Sources: README.md.
 -->
 
 <div class="g2 mt-4" style="grid-template-columns: 1fr 1.1fr">

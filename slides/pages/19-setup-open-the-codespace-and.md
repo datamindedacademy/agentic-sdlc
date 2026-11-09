@@ -23,5 +23,5 @@ Open the Codespace. For the model, fill in the OpenRouter key when the Codespace
 
 TODO: Final commands and timing once the exercise is reworked.
 
-Sources: COURSE.md, Setup; Hannes's page 19-setup.
+Sources: README.md, Setup; Hannes's page 19-setup.
 -->

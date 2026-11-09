@@ -9,7 +9,7 @@ tag: Hands-on
 <!--
 The explain test: can you explain code you didn't type? Pair up and swap screens. Three questions. [click] Where does a new operation go, and how many places do you touch? [click] If the second operation fails, what's left in the database? [click] Checkpoint 4 adds rollback: where would it land? [click] Ask them about your own code, about Wout's, and about one module from Bram's workshop run. Time the answers.
 
-Sources: COURSE.md, explain test; Hannes's page 41-explain-test.md.
+Sources: README.md, explain test; Hannes's page 41-explain-test.md.
 
 TODO: How participants get the workshop module (a file in the repo or on the slide).
 -->
