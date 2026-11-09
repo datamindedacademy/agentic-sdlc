@@ -130,7 +130,7 @@ def mark_start(track: str, n: int) -> None:
     run(["git", "add", "-A", path], REPO)
     run(["git", "commit", "-q", "--no-verify", "-m", f"Hand out {track} checkpoint {n}", "--", path], REPO)
     if run(["git", "tag", "-f", "checkpoint-start"], REPO).returncode == 0:
-        print("Tagged `checkpoint-start`: review this checkpoint's changes with `/code-review checkpoint-start`.")
+        print("Tagged `checkpoint-start`: the starting point /code-review asks for.")
 
 
 def hand_out(cfg: dict, track: str, n: int) -> None:

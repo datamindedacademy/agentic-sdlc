@@ -170,37 +170,39 @@ Do this for checkpoint 1, then 2, then 3:
 
 The repo comes with [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT) for the whole cycle, plus three of our own. Each one is a slash command in Claude Code. Which ones you use, and when, is up to you: there's no fixed script, and part of the exercise is finding out which ones pay off.
 
-The shortest full cycle for one checkpoint is six commands:
+Matt Pocock's own recommended flow for a change that fits in one session, which a checkpoint does, is three commands in **terminal 1**, all in the same session:
 
 ```text
-/grilling                        settle the design with your agent
-/to-tickets                      cut the work into small tickets
-/implement                       build them, with tests
-/code-review checkpoint-start    review everything since the checkpoint started
-make score && make next          (in a terminal)
-/retro                           after checkpoint 3, or whenever a session went badly
+/grill-with-docs     start here: settle the design by interview; terms go to GLOSSARY.md, decisions to docs/adr/
+/implement           build what you agreed, with tests; it ends with /code-review (when it asks for a starting point: checkpoint-start)
+/retro               before you leave the session: what to change in AGENTS.md, the checks or the review, so the next checkpoint goes better
 ```
+
+Then `make score` and `make next` in **terminal 2**, and a fresh session for the next act.
+
+When a checkpoint feels too big for one session, split it after the grilling, still in the same session: `/to-spec`, then `/to-tickets`. Then work the tickets one by one in `.scratch/`: `/clear`, `/implement <ticket>`, and again for the next ticket. Not sure which skill fits your situation? Ask `/ask-matt`.
 
 Everything in the repo, by phase:
 
 | Phase | Command | What it does |
 |---|---|---|
+| **Route** | `/ask-matt <your situation>` | Matt Pocock's router: tells you which skill or flow fits |
 | **Understand** | `/explain-the-code` | Walks you through the new spec and your current code, and asks you three questions |
 | | `/teach <topic>` | Short HTML lessons and a reference sheet on a concept you need, saved in `learn/`. For example `/teach how SQLite handles ALTER TABLE` |
 | | `/research <question>` | Looks something up in primary sources and saves the findings as a file |
 | **Design** | `/grilling` | Asks you about the design one round at a time, each question with a recommended answer, until nothing is left open |
-| | `/grill-with-docs` | The same, and it writes down the terms (`GLOSSARY.md`) and the decisions (`docs/adr/`) as you go, in `exercise/db/` |
+| | `/grill-with-docs` | The same, and it writes down the terms (`GLOSSARY.md`) and the decisions (`docs/adr/`) as you go, in `exercise/db/`. Matt's recommended start in a repo |
 | | `/codebase-design` | Vocabulary and checks for small modules with a clear interface. Useful when you ask "where does this new operation go?" |
 | | `/prototype` | A quick throwaway version to answer one design question before you commit to it |
 | | `/wayfinder` | For work too big for one session: a map of open decisions, settled one by one. Probably more than one checkpoint needs; try it on checkpoint 4 or 5 |
 | **Plan** | `/to-spec` | Turns the conversation so far into a spec in `.scratch/` |
 | | `/to-tickets` | Cuts a spec or the conversation into small tickets in `.scratch/`, each a thin working slice, in the order they block each other |
-| **Build** | `/implement` | Builds a spec or tickets with tests, runs `make check`, then calls `/code-review` |
+| **Build** | `/implement` | Builds what you agreed, a spec or one ticket, with tests, runs `make check`, then calls `/code-review` |
 | | `/diagnosing-bugs` | A loop for a bug you can't explain: reproduce, narrow down, fix the cause |
 | **Check** | `make check` | Lint and your own tests, the same as CI |
 | | `/code-review checkpoint-start` | Two reviewers in parallel, both in a fresh context: one checks the code against good practice, one against the spec |
 | | `/fresh-review` | Our reviewer agent: probes the tool against a real database and writes `REVIEW.md`, changing no code |
-| **Learn** | `/retro` | Reads your session back and suggests what to change in `AGENTS.md`, the checks or the review, so the next checkpoint goes better |
+| **Learn** | `/retro` | Reads your session back and suggests what to change in `AGENTS.md`, the checks or the review, so the next checkpoint goes better. Run it before you clear the session |
 | | `/handoff` | Writes a summary for a fresh session when the current one gets long |
 
 Two things are set up so these work without extra steps:
