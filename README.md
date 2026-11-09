@@ -135,14 +135,16 @@ Open **two terminals** in the Codespace (the **+** in the terminal panel). Both 
 
 Why the root matters: the skills, the reviewer agent and the guard that keeps later checkpoints out of reach all live in `.claude/` at the root. Started from `exercise/db/`, Claude Code finds none of them. If that happens, your agent says so, and `make score` marks the row.
 
-1. Get model access, one of three ways. Do it **before** you open the Codespace, so it's there when it starts:
-   - **A Claude subscription (Pro, Max, Team), recommended.** On your own laptop, run `claude setup-token`, approve in the browser, and copy the token it prints. Add it on GitHub under [Settings → Codespaces → Secrets](https://github.com/settings/codespaces) as `CLAUDE_CODE_OAUTH_TOKEN`, with access to this repository. Claude Code in the Codespace then never asks you to log in.
-   - **An OpenRouter key** from your trainer: add it the same way, as `OPENROUTER_API_KEY`.
-   - **Logging in inside the Codespace** (`claude`, then `/login`) also works, but the browser often can't hand the login back to the Codespace. Use one of the two above if that happens.
+1. Click **Open in GitHub Codespaces** at the top. Everything is installed.
+2. Get model access, one of three ways:
+   - **Log in with your Claude subscription (Pro, Max, Team).** In a terminal, run `claude` and choose the subscription login. Ignore the browser tab that opens by itself: it tries to return to `localhost`, which a Codespace can't receive. Instead:
+     1. In the terminal, press **`c`** to copy the login URL shown above `Paste code here`.
+     2. Open that URL in your browser and sign in. The page then shows a **code**.
+     3. Paste the code at `Paste code here` and press Enter. If pasting does nothing, exit and run `claude auth login`, which takes the same code.
+   - **An OpenRouter key** from your trainer: add it on GitHub under [Settings → Codespaces → Secrets](https://github.com/settings/codespaces) as `OPENROUTER_API_KEY`, with access to this repository.
+   - **A subscription token**, so you never log in inside a Codespace again: run `claude setup-token` on your own laptop and add the token it prints as the `CLAUDE_CODE_OAUTH_TOKEN` secret, the same way.
 
-2. Click **Open in GitHub Codespaces** at the top. Everything is installed.
-
-   Added a secret while the Codespace was already running? Stop it on [github.com/codespaces](https://github.com/codespaces) (the ⋯ menu, "Stop codespace") and open it again, or paste it into each terminal for now: `export CLAUDE_CODE_OAUTH_TOKEN=...`.
+   A secret added while the Codespace runs only arrives after you stop it on [github.com/codespaces](https://github.com/codespaces) (⋯ → "Stop codespace") and open it again.
 3. In **terminal 2**, run three commands:
 
    ```bash
@@ -288,7 +290,8 @@ Its files go to `.specify/` and `specs/` at the root.
 
 | Problem | Fix |
 |---|---|
-| `make doctor` gets no answer, or `/login` hangs on the browser step | Use a token instead of logging in: `claude setup-token` on your laptop, then the `CLAUDE_CODE_OAUTH_TOKEN` secret (section 4). Check it arrived with `echo $CLAUDE_CODE_OAUTH_TOKEN`; a secret added later needs the Codespace stopped and opened again |
+| The login hangs, or the browser shows a `localhost` error | Use the URL in the terminal (press `c`), not the tab that opened by itself, and paste the code the page shows. Or run `claude auth login`. Steps in section 4 |
+| `make doctor` gets no answer | Log in again (section 4), or check your secret arrived: `echo $OPENROUTER_API_KEY` or `echo $CLAUDE_CODE_OAUTH_TOKEN`. A secret added later needs the Codespace stopped and opened again |
 | Is Wout's agent running? | `tail -f .course/oneshot-db.log`. A row appears per checkpoint, about 5 minutes each |
 | Start over | `make reset`, then `make start`. The board keeps its rows |
 

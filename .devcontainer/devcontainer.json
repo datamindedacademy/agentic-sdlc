@@ -21,11 +21,11 @@
   },
   "secrets": {
     "CLAUDE_CODE_OAUTH_TOKEN": {
-      "description": "Optional, for a Claude subscription (Pro, Max, Team). Run `claude setup-token` on your own laptop and paste the token here, so you never have to log in inside the Codespace.",
+      "description": "Optional. Leave empty to log in inside the Codespace (README, section 4). Or run `claude setup-token` on your own laptop and paste the token here to skip that login.",
       "documentationUrl": "https://code.claude.com/docs/en/authentication#generate-a-long-lived-token"
     },
     "OPENROUTER_API_KEY": {
-      "description": "Optional. An OpenRouter key from your trainer. Leave both empty to log in inside the Codespace instead.",
+      "description": "Optional. An OpenRouter key from your trainer. Leave empty to log in with your Claude subscription inside the Codespace (README, section 4).",
       "documentationUrl": "https://openrouter.ai/settings/keys"
     }
   }
