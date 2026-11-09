@@ -8,6 +8,10 @@ You build one command-line tool with a coding agent, against a spec that changes
 
 **Why.** Agents made writing code cheap; what's left is deciding what to build and checking what was built. This exercise is a safe place to try how you'd run that inner loop (design, build, check) with an agent: with the default flow, with another framework, or your own way. The board isn't there to crown a winner. It shows what each way of working costs and what it leaves behind for the next change, so you leave with an opinion about which flow fits which kind of work.
 
+> **A word on the numbers.** This is an exercise, not a benchmark result. It gives you a feel for a few frameworks, shows where agents are strong and where they slip, and gives you one way to measure that. The metrics are signals, not verdicts: hidden tests say whether the tool works, erosion and verbosity say something about its shape, and neither says everything. Code can score low on erosion and still miss half the spec; a single run of a few hundred lines can swing either way. So read the numbers together, look at the trend over checkpoints, and trust the explain test as much as the board.
+>
+> Don't stop at the flows we ship. Change the prompts, write your own skills, give Wout a better prompt, mix frameworks. What this exercise mostly shows is that experience pays: knowing the frameworks, knowing when to steer and when to let the agent run, makes a visible difference.
+
 1. [The story](#1-the-story-5-min)
 2. [How the exercise works](#2-how-the-exercise-works-5-min)
 3. [What you'll build, and how it's scored](#3-what-youll-build-and-how-its-scored-5-min)
