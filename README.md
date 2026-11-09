@@ -7,9 +7,9 @@
 You build one command-line tool with a coding agent, against a spec that changes at every checkpoint. A one-shot agent builds the same tool next to you, and after every checkpoint the board shows both versions side by side. This page is everything you follow, top to bottom.
 
 1. [The story](#1-the-story-5-min)
-2. [Set up](#2-set-up-15-min)
-3. [Each checkpoint](#3-each-checkpoint-2530-min)
-4. [Read your score](#4-read-your-score)
+2. [What you'll build, and how it's scored](#2-what-youll-build-and-how-its-scored-5-min)
+3. [Set up](#3-set-up-15-min)
+4. [Each checkpoint](#4-each-checkpoint-2530-min)
 5. [The explain test](#5-after-checkpoint-3-the-explain-test-15-min)
 6. [Done early?](#6-done-early)
 7. [When something's off](#7-when-somethings-off)
@@ -42,7 +42,46 @@ Changing the depot schema is the weak spot. Today somebody logs into each box an
 
 The hidden tests are the depots' acceptance tests. Erosion, verbosity and churn are what the next person who maintains the tool inherits. Each checkpoint brings a new act of the story, and Lien's first request is waiting.
 
-## 2. Set up (15 min)
+## 2. What you'll build, and how it's scored (5 min)
+
+The tool is a command-line migration tool: `python3 migration_tool.py migrate <migration.json> <depot.db>` applies one schema change to one depot database. You build it in five checkpoints. Each one is an act in the story: something goes wrong at a depot, someone asks for a fix, and the spec grows. You only see the next act after you score the current one.
+
+| Checkpoint | The act | What the tool learns | What to watch |
+|---|---|---|---|
+| **1** | *Thirty-eight databases, one schema.* Hasselt's scanners crash on a missing column. Lien wants the same tables everywhere and a record of what ran where. | Create tables, add and drop columns, remember which migrations ran | Wout already says data changes and constraints are coming. Decide where the next operation type goes. |
+| **2** | *The column is there, the data isn't.* The new column is empty in every depot, and a manual fix in Antwerp stopped halfway. | Transform, move and backfill data, all in one transaction | The spec changes under you for the first time. Does your checkpoint 1 design hold, or does it grow another branch? |
+| **3** | *The parcels that belong to no route.* Fatima finds 212 invoiced parcels pointing at deleted routes, and a parcel of minus four kilos. | Foreign keys, indexes and check constraints, which in SQLite means rebuilding tables | The tests can pass while the data is wrong. This is the checkpoint where the review finds things. |
+| 4 *(stretch)* | *Friday, 18:04.* A migration broke two depots and Bram, on call, needs it undone before the evening shift. | Roll back a migration | Count the places you have to touch. That count is erosion in practice. |
+| 5 *(stretch)* | *Three teams, one schema.* Two teams' migrations ran in the wrong order in Kortrijk. | Dependencies between migrations, and a `validate` command for CI | |
+
+Checkpoints 1 to 3 are the core. After each one, `make score` puts your row on the board next to Wout's:
+
+| Column | What it measures |
+|---|---|
+| **hidden tests** | Tests you never see, for this checkpoint and every earlier one, passed out of total. They are the depots' acceptance tests. |
+| **of which earlier cps** | How many tests from earlier checkpoints still pass, so you see whether a new feature broke an old one |
+| **erosion** | How much of the code sits in functions too complex to change safely. 0 to 1, lower is better. See below. |
+| **verbosity** | Share of the lines that are copy-pasted, trivial wrappers or known filler patterns. 0 to 1, lower is better. |
+| **churn** | Lines added and removed since the previous checkpoint. Code that only grows usually means new features got bolted on. |
+| **minutes** | Your time since the spec arrived. For Wout, his agent's run time. |
+| **cost $** | What Wout's run cost, with Claude Code |
+
+Expect the pass rates to be close. The difference shows in erosion and verbosity, and in whether you can explain your code.
+
+### Where erosion and verbosity come from
+
+We didn't invent them. Both come from [SlopCodeBench](https://www.scbench.ai/) (Gabriel Orlanski and colleagues, [arXiv 2603.24755](https://arxiv.org/abs/2603.24755), section 2.3), the benchmark this exercise is built on. `make score` runs [`scb-check`](https://github.com/gabeorlanski/scb-check), the authors' own tool, on your program code. Your own tests are left out.
+
+**Erosion** looks at every function and asks how complex it is:
+1. **Cyclomatic complexity (CC)** counts the paths through a function: roughly 1, plus one for every `if`, `elif`, `for`, `while`, `except`, `and` or `or`. A function above 10 is what the paper calls high-complexity.
+2. Each function gets a **mass**: CC × √(lines of code). The square root keeps a long but simple function from counting as much as a tangled one.
+3. **Erosion** = the mass of the functions with CC above 10, divided by the mass of all functions.
+
+A worked example. One `run()` function of 100 lines with CC 15 has a mass of 15 × √100 = 150. Three small handlers of 16 lines with CC 3 have a mass of 3 × √16 = 12 each, so 36 together. Erosion is 150 / (150 + 36) = **0.81**. Split `run()` into handlers like those and erosion drops toward 0. The number only says where the complexity sits. It doesn't use an AI to judge the code.
+
+**Verbosity** counts the lines that match a pattern for filler code (the paper lists 137 of them), lines that are copies of other lines, and functions that only pass their arguments on to another function. A line that hits more than one counts once. Verbosity = flagged lines / all lines.
+
+## 3. Set up (15 min)
 
 1. Click **Open in GitHub Codespaces** at the top. Everything is installed.
 2. Get model access, one of two ways:
@@ -58,7 +97,7 @@ The hidden tests are the depots' acceptance tests. Erosion, verbosity and churn 
 
 The agent is **Claude Code with Sonnet**. If you prefer OpenCode, log in there with `opencode` and `/connect`, and add `HARNESS=opencode MODEL=<provider/model>` to `make doctor` and `make start`.
 
-## 3. Each checkpoint (25–30 min)
+## 4. Each checkpoint (25–30 min)
 
 `make start`, and later `make next`, put two files in `exercise/db/specs/`:
 - `act_N.md`: what happens at Zending this time and what's at stake. **Read it first.**
@@ -76,25 +115,11 @@ Your code goes in `exercise/db/`. Open your agent (`claude`) and work in four st
 Then, in the terminal:
 
 ```bash
-make score    # your row next to Wout's
+make score    # your row next to Wout's (columns explained in section 2)
 make next     # hands out the next checkpoint
 ```
 
 You only see the next spec after you score this one, the way requirements arrive at work, so design for change. **Checkpoints 1, 2 and 3 are the core.**
-
-## 4. Read your score
-
-| Column | Meaning |
-|---|---|
-| hidden tests | Passed out of total, for checkpoints 1 to N |
-| of which earlier cps | Tests from earlier checkpoints that still pass |
-| erosion | Share of the code in functions too complex to change safely. Lower is better |
-| verbosity | Share of lines that are copies, trivial wrappers or filler. Lower is better |
-| churn | Lines added and removed since the previous checkpoint |
-| minutes | Your time since the spec arrived; for Wout, the agent's run time |
-| cost $ | Wout's run, with Claude Code |
-
-Expect the pass rates to be close. The difference shows in erosion and verbosity, and in whether you can explain your code. `BOARD.md` keeps every row.
 
 ## 5. After checkpoint 3: the explain test (15 min)
 
