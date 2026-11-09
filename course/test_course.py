@@ -68,3 +68,14 @@ def test_claude_code_is_the_default_harness_when_installed(monkeypatch):
     assert course.default_harness() == "opencode"
     monkeypatch.setenv("HARNESS", "opencode")
     assert course.default_harness() == "opencode"
+
+
+def test_leaks_finds_later_checkpoint_text_in_the_session_logs(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    repo = tmp_path / "repo"
+    logs = tmp_path / "claude" / "projects" / course.re.sub(r"[^A-Za-z0-9]", "-", str(repo.resolve()) + "/exercise")
+    logs.mkdir(parents=True)
+    (logs / "s.jsonl").write_text('{"tool_result": "# Checkpoint 2: Data Migrations"}\n'
+                                  '{"tool_result": "Blocked by the course guard: Friday, 18:04"}\n')
+    assert course.leaks(repo, ["Checkpoint 2: Data Migrations", "Friday, 18:04"], 0) == ["Checkpoint 2: Data Migrations"]
+    assert course.leaks(repo, ["Checkpoint 3: Constraints"], 0) == []

@@ -55,7 +55,14 @@ The tool grows over five checkpoints, and you only ever see the current one. `ma
 We hold the future back on purpose, for three reasons:
 1. **Neither you nor your agent can build for a spec you haven't seen.** That's how requirements arrive at work, and it's the whole test: does the design you chose at checkpoint 1 still hold at checkpoint 3?
 2. **Wout's agent gets the same treatment.** It also receives one spec at a time, so the comparison is fair.
-3. **The benchmark works this way.** [SlopCodeBench](https://www.scbench.ai/) measures how code holds up when the spec keeps changing. The hidden tests and later specs live outside your folder, in `~/.cache/agentic-sdlc/`, and `AGENTS.md` tells your agent never to go looking for them.
+3. **The benchmark works this way.** [SlopCodeBench](https://www.scbench.ai/) measures how code holds up when the spec keeps changing, so a score only means something if no agent saw a later checkpoint.
+
+The later specs and hidden tests do sit on your machine, in `~/.cache/agentic-sdlc/`, because `make score` needs them. Three things keep them away from the agents:
+- **A guard on every tool call.** `.claude/hooks/guard.py` blocks any read, search, shell command or web request that reaches for the cache, the hidden branch, `slides/`, Wout's code or the benchmark online, and it blocks the agent from running `make next` or `make score` itself. Wout's agent runs with the same guard.
+- **A check afterwards.** `make score` reads your agent's session log. If text from a later checkpoint ever ended up in it, your row is marked "saw a later checkpoint" on the board.
+- **`AGENTS.md`** tells the agent the same thing in words.
+
+The guard and the check work with Claude Code. With OpenCode only `AGENTS.md` applies, so use Claude Code for runs you want to compare.
 
 ### Two agents, and when each one runs
 

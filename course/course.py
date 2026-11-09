@@ -20,6 +20,7 @@ import contextlib
 import difflib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -214,6 +215,38 @@ def quality(code: Path) -> dict:
     return {k: q.get(k) for k in ("erosion", "verbosity", "total_loc", "total_functions")}
 
 
+def future_markers(cfg: dict, n: int) -> list[str]:
+    """Text that only exists in checkpoints after n: each later spec's heading and act title."""
+    base, out = problems() / cfg["problem"], []
+    for k in range(n + 1, cfg["max"] + 1):
+        spec = base / f"checkpoint_{k}.md"
+        if spec.exists():
+            out += [line.lstrip("# ").strip() for line in spec.read_text().splitlines() if line.startswith("# ")][:1]
+        act = base / "story" / f"act_{k}.md"
+        if act.exists() and (m := re.search(r'"([^"]+)"', act.read_text().splitlines()[0])):
+            out.append(m.group(1))
+    return out
+
+
+def leaks(folder: Path, markers: list[str], since: float) -> list[str]:
+    """Later-checkpoint text found in the Claude Code sessions run in `folder` (or below it) since `since`.
+
+    The guard hook blocks the agent from reaching it; this is the check that nothing got through."""
+    projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+    prefixes = {re.sub(r"[^A-Za-z0-9]", "-", str(f)) for f in (folder, folder.resolve())}
+    found = set()
+    for d in projects.glob("*") if markers and projects.exists() else []:
+        if not any(d.name.startswith(pre) for pre in prefixes):
+            continue
+        for log in d.glob("*.jsonl"):
+            if log.stat().st_mtime < since:
+                continue
+            for line in log.read_text(errors="replace").splitlines():
+                if "Blocked by the course guard" not in line:
+                    found.update(m for m in markers if m in line)
+    return sorted(found)
+
+
 def churn(before: Path | None, after: Path) -> dict:
     if before is None or not before.exists():
         return {}
@@ -240,7 +273,8 @@ def fmt_row(r: dict) -> str:
     ch = f"+{c['added']}/-{c['removed']}" if c else "-"
     mins = f"{r['minutes']:.0f}" if r.get("minutes") is not None else "-"
     cost = f"{r['cost_usd']:.2f}" if r.get("cost_usd") is not None else "-"
-    return (f"| {r['who']} | {r['track']} | {r['checkpoint']} | {r['run']} | {r['harness']} | {r['model']} | "
+    run_ = f"{r['run']} ⚠ saw a later checkpoint" if r.get("leak") else r["run"]
+    return (f"| {r['who']} | {r['track']} | {r['checkpoint']} | {run_} | {r['harness']} | {r['model']} | "
             f"{ok}/{n} | {t['regression'][0]}/{t['regression'][1]} | {er} | {vb} | {q.get('total_loc', '-')} | "
             f"{ch} | {mins} | {cost} |")
 
@@ -330,7 +364,11 @@ def cmd_score(track: str) -> None:
     res = score_dir(track, wd, n, snaps / f"cp{n - 1}")
     minutes = (now() - st["revealed"][str(n)]) / 60
     row = {"who": who(), "track": track, "checkpoint": n, "run": "you", "harness": harness, "model": model,
-           "minutes": round(minutes, 1), "cost_usd": None, "at": datetime.now(UTC).isoformat(), **res}
+           "minutes": round(minutes, 1), "cost_usd": None, "at": datetime.now(UTC).isoformat(), **res,
+           "leak": leaks(REPO, future_markers(track_cfg(track), n), st["revealed"]["1"])}
+    if row["leak"]:
+        print(f"WARNING: your agent's session contains text from a later checkpoint ({', '.join(row['leak'])}). "
+              "This row is marked on the board.")
     snapshot(wd, snaps / f"cp{n}")
     st["scored"][str(n)] = row
     save_state(state)
@@ -376,12 +414,18 @@ def default_model(harness: str) -> str:
     return OPENROUTER_DEFAULT if os.environ.get("OPENROUTER_API_KEY") else ""
 
 
+# The agent guard (.claude/hooks/guard.py) for runs outside the repo, such as Wout's one-shot.
+GUARD_SETTINGS = json.dumps({"hooks": {"PreToolUse": [{"matcher": "*", "hooks": [
+    {"type": "command", "command": f'python3 "{REPO / ".claude" / "hooks" / "guard.py"}"'}]}]}})
+
+
 def agent_cmd(harness: str, model: str, prompt: str) -> list[str]:
     if harness == "claude":
         if os.environ.get("OPENROUTER_API_KEY"):
             model = OPENROUTER_CLAUDE.get(model, model)
         return ["claude", "-p", prompt, "--model", model, "--output-format", "json",
-                "--setting-sources", "project,local", "--strict-mcp-config", "--allowedTools", *CLAUDE_TOOLS]
+                "--setting-sources", "project,local", "--strict-mcp-config", "--settings", GUARD_SETTINGS,
+                "--allowedTools", *CLAUDE_TOOLS]
     if harness == "opencode":
         return ["opencode", "run", "-m", model, prompt]
     die(f"unknown ONESHOT_HARNESS '{harness}' (claude or opencode)")
@@ -415,10 +459,9 @@ def cmd_oneshot(track: str) -> None:
 def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
     cfg = track_cfg(track)
     safe = model.replace("/", "_")
-    ws = CACHE / "oneshot" / f"{track}-{harness}-{safe}"  # outside the repo: no AGENTS.md, no skills
-    if ws.exists():
-        shutil.rmtree(ws)
-    ws.mkdir(parents=True)
+    # A fresh temp folder: outside the repo (no AGENTS.md, no skills) and away from the cache with the hidden
+    # material. GUARD_SETTINGS keeps it there.
+    ws = Path(tempfile.mkdtemp(prefix=f"oneshot-{track}-{harness}-{safe}-"))
     out = REPO / "oneshot" / track
     if out.exists():
         shutil.rmtree(out)
@@ -438,7 +481,8 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
         snapshot(ws, out / f"checkpoint_{n}")
         res = score_dir(track, ws, n, out / f"checkpoint_{n - 1}" if n > 1 else None)
         row = {"who": who(), "track": track, "checkpoint": n, "run": "one-shot", "harness": harness, "model": model,
-               "minutes": round(wall / 60, 1), "cost_usd": cost, "at": datetime.now(UTC).isoformat(), **res}
+               "minutes": round(wall / 60, 1), "cost_usd": cost, "at": datetime.now(UTC).isoformat(), **res,
+               "leak": leaks(ws, future_markers(cfg, n), t0) if harness == "claude" else []}
         results.append(row)
         (out / "results.json").write_text(json.dumps(results, indent=2))
         post(row)
