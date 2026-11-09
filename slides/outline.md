@@ -147,7 +147,7 @@
 - **Title**: 38 depots, 38 databases, one wiki page
 - **Narrative**: You're the new data engineer at Zending, a parcel company in Ghent. Made up, but you'll recognise it. [click] 38 depots, each with its own SQLite database, 120,000 parcels a day. Local, because half the depots lose their internet several times a day, and a scanner that can't scan stops a van. [click] The weak spot: every schema change is someone running sqlite3 over SSH, following a wiki page. Last month one depot got a script twice and another never got it. [click] Lien runs depot operations, and she wants one thing: the same schema everywhere, and a record of what ran where.
 - **Visual**: Three stats (38 depots, 120,000 parcels a day, 1 wiki page), then a coral card "The weak spot" and a Slack-style message from Lien.
-- **Linked content**: `STORY.md`; Hannes's page `13-meet-zending.md`
+- **Linked content**: `README.md (section 1)`; Hannes's page `13-meet-zending.md`
 
 ## 15. Three colleagues, three bets
 
@@ -155,7 +155,7 @@
 - **Title**: Three colleagues, three bets
 - **Narrative**: Three people at Zending each bet on one way of working. [click] Wout, your team lead: "Paste the spec in, go get a coffee." He's the ticket. His agent runs in the background on the same spec as you. [click] Bram, platform engineer: "Agents are fine. Agents without a pipeline aren't." He's the workshop: his pipeline runs the same agent through fixed steps, with checks, and nobody steers it. [click] And you, three weeks in. You pair with your agent.
 - **Visual**: Three character cards, one per click, each with the lane icon and colour, the name, the role, a quote in italics (yours: "I'll sit next to mine."), one short line on how the lane works (ticket: "one prompt, no checks"; workshop: "fixed steps, checks, nobody steers"; pairing: "you decide, it types"), and the lane name as a label.
-- **Linked content**: `STORY.md`; `research/STORY-PLAN.md`, the lanes table
+- **Linked content**: `README.md (section 1)`; `research/STORY-PLAN.md`, the lanes table
 
 ## 16. Your tool: a migration CLI that grows five times
 

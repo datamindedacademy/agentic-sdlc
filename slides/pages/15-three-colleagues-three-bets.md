@@ -34,5 +34,5 @@ Three people at Zending each bet on one way of working.
 
 [click] And you, three weeks in. You pair with your agent.
 
-Sources: STORY.md; research/STORY-PLAN.md, the lanes table.
+Sources: README.md, section 1; research/STORY-PLAN.md, the lanes table.
 -->

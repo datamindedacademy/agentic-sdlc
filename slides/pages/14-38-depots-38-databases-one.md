@@ -35,5 +35,5 @@ You're the new data engineer at Zending, a parcel company in Ghent. Made up, but
 
 [click] Lien runs depot operations, and she wants one thing: the same schema everywhere, and a record of what ran where.
 
-Sources: STORY.md; Hannes's page 13-meet-zending.
+Sources: README.md, section 1; Hannes's page 13-meet-zending.
 -->
