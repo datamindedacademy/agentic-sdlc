@@ -84,3 +84,14 @@ def test_leaks_finds_later_checkpoint_text_in_the_session_logs(tmp_path, monkeyp
     root_logs.mkdir()
     (logs / "s.jsonl").rename(root_logs / "s.jsonl")
     assert course.leaks(repo, ["Checkpoint 3: Constraints"], 0) == []
+
+
+def test_session_models_reads_the_model_that_actually_answered(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    repo = tmp_path / "repo"
+    logs = tmp_path / "claude" / "projects" / course.re.sub(r"[^A-Za-z0-9]", "-", str(repo.resolve()))
+    logs.mkdir(parents=True)
+    (logs / "s.jsonl").write_text('{"type":"assistant","message":{"model":"claude-opus-5-5"}}\n' * 3
+                                  + '{"type":"assistant","message":{"model":"claude-haiku-5-5"}}\n'
+                                  + '{"type":"api-request-shape","shape":{"text":"\\"model\\":\\"claude-fable-5-1\\""}}\n')
+    assert course.session_models(repo, 0) == ["opus-5-5", "haiku-5-5"]

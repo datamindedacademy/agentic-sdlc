@@ -7,7 +7,7 @@
     score   TRACK=...               hidden tests + quality for your run (and the one-shot run)
     oneshot TRACK=... [CHECKPOINTS=3] start the one-shot baseline in the background
     reset   TRACK=...               throw away exercise/<track>/ and its progress
-    flow    superpowers|egm|pstack|speckit   install another flow for this project
+    flow    superpowers|egm|pstack|speckit|arete   install another flow for this project
     board                           print the scoreboard
     status                          where you are per track
 
@@ -242,6 +242,27 @@ def future_markers(cfg: dict, n: int) -> list[str]:
     return out
 
 
+def session_models(folder: Path, since: float) -> list[str]:
+    """The models that answered in this project's Claude Code sessions since `since`, most used first."""
+    projects = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+    prefixes = {re.sub(r"[^A-Za-z0-9]", "-", str(f)) for f in (folder, folder.resolve())}
+    counts: dict[str, int] = {}
+    for d in projects.glob("*") if projects.exists() else []:
+        if not any(d.name.startswith(pre) for pre in prefixes):
+            continue
+        for log in d.glob("*.jsonl"):
+            if log.stat().st_mtime < since:
+                continue
+            for line in log.read_text(errors="replace").splitlines():
+                if '"type":"assistant"' not in line:
+                    continue
+                with contextlib.suppress(json.JSONDecodeError, AttributeError):
+                    m = json.loads(line).get("message", {}).get("model", "")
+                    if m.startswith("claude-"):
+                        counts[m.removeprefix("claude-")] = counts.get(m.removeprefix("claude-"), 0) + 1
+    return sorted(counts, key=counts.get, reverse=True)
+
+
 def leaks(folder: Path, markers: list[str], since: float) -> list[str]:
     """Later-checkpoint text found in the Claude Code sessions run in `folder` (or below it) since `since`.
 
@@ -373,11 +394,13 @@ def cmd_score(track: str) -> None:
     n = st["checkpoint"]
     wd = workdir(track)
     harness = os.environ.get("HARNESS") or st["harness"]
-    model = os.environ.get("MODEL") or st["model"]
+    used = session_models(REPO, st["revealed"][str(n)]) if harness == "claude" else []
+    model = os.environ.get("MODEL") or "+".join(used) or st["model"]
     st["harness"], st["model"] = harness, model
     snaps = STATE_DIR / "snapshots" / track
     print(f"Scoring checkpoint {n} of track '{track}' (hidden tests for checkpoints 1..{n}) ...")
-    res = score_dir(track, wd, n, snaps / f"cp{n - 1}")
+    # Churn compares with the previous checkpoint; checkpoint 1 starts from an empty file, so it has none.
+    res = score_dir(track, wd, n, snaps / f"cp{n - 1}" if n > 1 else None)
     minutes = (now() - st["revealed"][str(n)]) / 60
     row = {"who": who(), "track": track, "checkpoint": n, "run": f"you ({flow()})", "harness": harness, "model": model,
            "minutes": round(minutes, 1), "cost_usd": None, "at": datetime.now(UTC).isoformat(), **res,
@@ -513,13 +536,16 @@ FLOWS = {
             ["claude", "plugin", "install", "egm@egm", "--scope", "project"]],
     "pstack": [["claude", "plugin", "marketplace", "add", "cursor/plugins", "--scope", "project"],
                ["claude", "plugin", "install", "pstack@cursor-plugins", "--scope", "project"]],
+    "arete": [["claude", "plugin", "marketplace", "add", "jesgarram/arete", "--scope", "project"],
+              ["claude", "plugin", "install", "arete@arete-marketplace", "--scope", "project"]],
     # --events false: Spec Kit would otherwise write its own hooks into .claude/settings.json, next to the guard.
     "speckit": [["uvx", "--from", "git+https://github.com/github/spec-kit.git@v1.3.2", "specify", "init", "--here",
                  "--force", "--non-interactive", "--integration", "claude", "--integration-options=--events false"]],
 }
 
 
-PLUGINS = {"superpowers": "superpowers@claude-plugins-official", "egm": "egm@egm", "pstack": "pstack@cursor-plugins"}
+PLUGINS = {"superpowers": "superpowers@claude-plugins-official", "egm": "egm@egm", "pstack": "pstack@cursor-plugins",
+           "arete": "arete@arete-marketplace"}
 
 
 def flow() -> str:

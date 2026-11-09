@@ -83,7 +83,7 @@ The guard and the check work with Claude Code. With OpenCode only `AGENTS.md` ap
 | `make check` | As often as you like; your agent can run it too | Lint and your own tests, the same as CI |
 | `make score` | When you're done with a checkpoint | Runs the hidden tests for this checkpoint and every earlier one, measures erosion and verbosity, and prints your row next to Wout's |
 | `make next` | After `make score` | Hands out the next act and spec. It refuses until you've scored |
-| `make superpowers`, `make egm`, `make pstack`, `make speckit` | Only to try another flow (section 7) | Installs that flow for this repo and records it on the board |
+| `make superpowers`, `make egm`, `make pstack`, `make speckit`, `make arete` | Only to try another flow (section 7) | Installs that flow for this repo and records it on the board |
 
 You never create a database yourself. The tool works on SQLite files, which are just files: the hidden tests create their own, and your agent creates small ones in your tests to try things out.
 
@@ -218,7 +218,7 @@ Pair up and swap screens. Ask each other three questions about your code: how it
 
 ## 7. Other flows
 
-The default flow is Matt Pocock's skills (section 5). These four are other people's answers to the same question, each with its own idea of how much the agent does alone. Pick one for a run, compare its row on the board with your default run, and talk about the difference in the debrief.
+The default flow is Matt Pocock's skills (section 5). These five are other people's answers to the same question, each with its own idea of how much the agent does alone. Pick one for a run, compare its row on the board with your default run, and talk about the difference in the debrief.
 
 Every flow works the same way:
 1. In **terminal 2**, run its `make` command. It installs the flow for this repo only, switches off the previous one, and records the flow so the board shows it.
@@ -278,6 +278,19 @@ make speckit                              (terminal 2, once)
 /speckit-converge                         checks the code against the spec; repeat implement + converge until it says Converged
 ```
 Its files go to `.specify/` and `specs/` at the root.
+
+### Arête ([Jesus Garcia](https://github.com/jesgarram/arete), MIT)
+
+A brainstorm that challenges you instead of agreeing with you: five phases, each with exit criteria, before any code. On a technical problem it ends with three files that point at each other: an ADR (why), a Spec with testable acceptance criteria (what's true when done) and a Plan whose tasks each carry a `Verify:` command (how).
+
+```text
+make arete                                (terminal 2, once)
+/arete:brainstorm <what checkpoint N asks>   ground, explore, decide, stress, ship; one question at a time
+/arete:implement-plan                     turns the plan into tasks, each followed by its Verify check
+"Work through the tasks and run make check until it passes."
+```
+- The files land in `context/designs/`, `context/specs/` and `context/plans/` at the root.
+- Already know the problem? Start at a later phase, for example `/arete:stress`.
 
 ## 8. Done early?
 
