@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./slides/**)",
+      "Read(./oneshot/**)",
+      "Read(~/.cache/agentic-sdlc/**)"
+    ]
+  }
+}

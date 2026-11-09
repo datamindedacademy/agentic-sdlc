@@ -80,17 +80,11 @@ You never create a database yourself. The tool works on SQLite files, which are 
 
 ## 3. What you'll build, and how it's scored (5 min)
 
-The tool is a command-line migration tool: `python3 migration_tool.py migrate <migration.json> <depot.db>` applies one schema change to one depot database. Here's where the five acts take it. The full act arrives in your `specs/` folder when it's your turn.
+The tool is a command-line migration tool: `python3 migration_tool.py migrate <migration.json> <depot.db>` applies one schema change to one depot database. It grows over five checkpoints. Checkpoints 1 to 3 are the core and take most of the afternoon; 4 and 5 are there if you finish early.
 
-| Checkpoint | The act | What the tool learns | What to watch |
-|---|---|---|---|
-| **1** | *Thirty-eight databases, one schema.* Hasselt's scanners crash on a missing column. Lien wants the same tables everywhere and a record of what ran where. | Create tables, add and drop columns, remember which migrations ran | Wout already says data changes and constraints are coming. Decide where the next operation type goes. |
-| **2** | *The column is there, the data isn't.* The new column is empty in every depot, and a manual fix in Antwerp stopped halfway. | Transform, move and backfill data, all in one transaction | The spec changes under you for the first time. Does your checkpoint 1 design hold, or does it grow another branch? |
-| **3** | *The parcels that belong to no route.* Fatima finds 212 invoiced parcels pointing at deleted routes, and a parcel of minus four kilos. | Foreign keys, indexes and check constraints, which in SQLite means rebuilding tables | The tests can pass while the data is wrong. This is the checkpoint where the review finds things. |
-| 4 *(stretch)* | *Friday, 18:04.* A migration broke two depots and Bram, on call, needs it undone before the evening shift. | Roll back a migration | Count the places you have to touch. That count is erosion in practice. |
-| 5 *(stretch)* | *Three teams, one schema.* Two teams' migrations ran in the wrong order in Kortrijk. | Dependencies between migrations, and a `validate` command for CI | |
+What each checkpoint asks for, you find out when its act arrives, and not before. That goes for this page too: nothing here describes a later checkpoint, so your agent can read it safely.
 
-Checkpoints 1 to 3 are the core. After each one, `make score` puts your row on the board next to Wout's:
+After each checkpoint, `make score` puts your row on the board next to Wout's:
 
 | Column | What it measures |
 |---|---|
@@ -151,7 +145,7 @@ There's no fixed script. These tools are already in the repo and your agent can 
 | Tool | What it does | When it tends to help | How to use it |
 |---|---|---|---|
 | **`AGENTS.md`** | Standing instructions your agent reads at the start of every session: where the code lives, standard library only, never look for hidden tests, keep `DESIGN.md` current | Always on. Read it once, so you know what your agent already knows | Nothing to do. Edit it if you want your agent to work differently |
-| **`/teach`** ([Matt Pocock](https://github.com/mattpocock/skills), MIT) | Teaches you a concept with short HTML lessons, quizzes and a reference sheet, saved in `learn/` | When the act needs something you don't know yet: SQLite transactions (act 2), foreign keys and table rebuilds (act 3) | `/teach how SQLite rebuilds a table to add a constraint` |
+| **`/teach`** ([Matt Pocock](https://github.com/mattpocock/skills), MIT) | Teaches you a concept with short HTML lessons, quizzes and a reference sheet, saved in `learn/` | When the act needs something you don't know yet, about SQLite or about the tool's design | `/teach how SQLite handles ALTER TABLE` |
 | **`explain-the-code`** | Walks you through the new spec and your current code, points out where the change will hurt, then asks you three questions | After you've read the code yourself, to check what you missed | "Use explain-the-code for checkpoint N" |
 | **`grilling`** ([Matt Pocock](https://github.com/mattpocock/skills), MIT) | Asks you about the design one round at a time, each question with a recommended answer, until nothing is left open | Before any code, when a change has several ways to go: where a new operation lives, what one transaction covers | "Grill me on the design for checkpoint N" |
 | **`DESIGN.md`** | A short file in `exercise/db/` with the current structure and the decisions behind it | Written after a design discussion; read by your agent, the reviewer and the next checkpoint | Ask your agent to keep it current |
