@@ -61,8 +61,8 @@ We hold the future back on purpose, for three reasons:
 
 | Agent | You start it | It runs | You touch it |
 |---|---|---|---|
-| **Yours** | `claude` in a terminal at the root of the repo. **Start a fresh session for every checkpoint** (exit and run `claude` again, or type `/clear`), so it only knows the current act and spec. | While you work through the four steps | All the time: you decide, it types |
-| **The reviewer** | Your agent starts it in step 4 ("use the reviewer agent") | A few minutes, in its own fresh context, without edit rights | You read its `REVIEW.md` and decide what's real |
+| **Yours** | `claude` in a terminal at the root of the repo. **Start a fresh session for every checkpoint** (exit and run `claude` again, or type `/clear`), so it only knows the current act and spec. | While you build the checkpoint, with the tools from the toolbox (section 5) | All the time: you decide, it types |
+| **The reviewer** | Your agent starts it when you ask ("use the reviewer agent") | A few minutes, in its own fresh context, without edit rights | You read its `REVIEW.md` and decide what's real |
 | **Wout's** | `make oneshot`, **once**, right after `make start` | In the background: checkpoint 1, 2 and 3 back to back, about 5 minutes each, in a folder outside the repo with no `AGENTS.md` and no skills | Never. Its results show up next to yours when you run `make score` |
 
 ### What each command does
@@ -72,7 +72,7 @@ We hold the future back on purpose, for three reasons:
 | `make doctor` | Once, at setup | Sends your agent a one-line prompt to check the model answers |
 | `make start` | Once, at setup | Creates `exercise/db/` (an empty `migration_tool.py`, `specs/`, `tests/`) and hands out act 1 |
 | `make oneshot` | Once, right after `make start` | Starts Wout's agent in the background |
-| `make check` | As often as you like; your agent runs it in step 3 | Lint and your own tests, the same as CI |
+| `make check` | As often as you like; your agent can run it too | Lint and your own tests, the same as CI |
 | `make score` | When you're done with a checkpoint | Runs the hidden tests for this checkpoint and every earlier one, measures erosion and verbosity, and prints your row next to Wout's |
 | `make next` | After `make score` | Hands out the next act and spec. It refuses until you've scored |
 
@@ -135,29 +135,28 @@ The agent is **Claude Code with Sonnet**. If you prefer OpenCode, log in there w
 
 ## 5. Each checkpoint (25–30 min)
 
-Do this for checkpoint 1, then 2, then 3.
+Do this for checkpoint 1, then 2, then 3:
 
-**a. Read the act.** Open `exercise/db/specs/act_N.md`. It tells you what's at stake and what to focus on. Skim `checkpoint_N.md` too; your agent will read it in detail.
+1. **Read the act** (`exercise/db/specs/act_N.md`) and the spec next to it. Look at your own code from the previous checkpoint before you ask an agent anything.
+2. **Start a fresh agent session.** In a terminal at the root of the repo, run `claude` (or `/clear` in the one you have open).
+3. **Build the checkpoint** with whatever tools from the toolbox below help you. The act's "Done when" list is the bar.
+4. **Score and move on:** `make score`, then `make next`, and back to 1 with the new act.
 
-**b. Start a fresh agent session.** In a terminal at the root of the repo, run `claude` (or `/clear` in the one you have open).
+**Checkpoints 1, 2 and 3 are the core.**
 
-**c. Work in four steps.** The skills and the reviewer agent are already in the repo. Every step leaves something you can check before you move on:
+### Your toolbox
 
-| Step | Say to your agent | Done when |
-|---|---|---|
-| **1. Understand** | "Use explain-the-code for checkpoint N." | You can answer its three questions about the spec and the code |
-| **2. Design** | "Grill me on the design." | The open decisions are settled and `exercise/db/DESIGN.md` is updated |
-| **3. Implement** | "Implement DESIGN.md, with tests for each new behaviour, and run make check until it passes." | Your tests are green and `make check` passes |
-| **4. Review** | "Use the reviewer agent to review checkpoint N of exercise/db." Then: "Fix the real findings in REVIEW.md." | `REVIEW.md` exists and the real findings are fixed |
+There's no fixed script. These tools are already in the repo and your agent can use all of them; which ones you reach for, and when, is your call. Part of the exercise is finding out which ones pay off.
 
-**d. Score and move on,** in a terminal:
-
-```bash
-make score    # your row next to Wout's (the columns are explained in section 3)
-make next     # hands out the next act
-```
-
-Then back to **a** with the new act. **Checkpoints 1, 2 and 3 are the core.**
+| Tool | What it does | When it tends to help | How to use it |
+|---|---|---|---|
+| **`AGENTS.md`** | Standing instructions your agent reads at the start of every session: where the code lives, standard library only, never look for hidden tests, keep `DESIGN.md` current | Always on. Read it once, so you know what your agent already knows | Nothing to do. Edit it if you want your agent to work differently |
+| **`/teach`** ([Matt Pocock](https://github.com/mattpocock/skills), MIT) | Teaches you a concept with short HTML lessons, quizzes and a reference sheet, saved in `learn/` | When the act needs something you don't know yet: SQLite transactions (act 2), foreign keys and table rebuilds (act 3) | `/teach how SQLite rebuilds a table to add a constraint` |
+| **`explain-the-code`** | Walks you through the new spec and your current code, points out where the change will hurt, then asks you three questions | After you've read the code yourself, to check what you missed | "Use explain-the-code for checkpoint N" |
+| **`grilling`** ([Matt Pocock](https://github.com/mattpocock/skills), MIT) | Asks you about the design one round at a time, each question with a recommended answer, until nothing is left open | Before any code, when a change has several ways to go: where a new operation lives, what one transaction covers | "Grill me on the design for checkpoint N" |
+| **`DESIGN.md`** | A short file in `exercise/db/` with the current structure and the decisions behind it | Written after a design discussion; read by your agent, the reviewer and the next checkpoint | Ask your agent to keep it current |
+| **`make check`** | Lint and your own tests, the same as CI runs | Every time code changes. Let your agent run it until it passes | `make check` |
+| **The `reviewer` agent** | Reviews a checkpoint in a fresh context with no edit rights, probes the tool, and writes `REVIEW.md` | When the code is done and before you score. It catches what the session that wrote the code can't see | "Use the reviewer agent to review checkpoint N of exercise/db", then decide which findings are real |
 
 ## 6. After checkpoint 3: the explain test (15 min)
 
@@ -167,7 +166,7 @@ Pair up and swap screens. Ask each other three questions about your code: how it
 
 **Checkpoint 4 (rollback).** Run `make next`. Checkpoint 5 comes after it.
 
-**Another way of working.** The four steps above are one workflow. These plugins replace it with their own; install one, start fresh (`make reset`, then `make start`) and compare its row on the board.
+**Another way of working.** The toolbox above is one way to work. These plugins bring their own workflow; install one, start fresh (`make reset`, then `make start`) and compare its row on the board.
 
 | Plugin | What it does | Install in Claude Code |
 |---|---|---|
