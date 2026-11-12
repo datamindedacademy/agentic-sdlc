@@ -6,7 +6,7 @@
 
 You build one command-line tool with a coding agent, against a spec that changes at every checkpoint. A one-shot agent builds the same tool next to you, and after every checkpoint the board shows both versions side by side. This page is everything you follow, top to bottom.
 
-**Why.** Agents made writing code cheap; what's left is deciding what to build and checking what was built. This exercise is a safe place to try how you'd run that inner loop (design, build, check) with an agent: with the default flow, with another framework, or your own way. The board isn't there to crown a winner. It shows what each way of working costs and what it leaves behind for the next change, so you leave with an opinion about which flow fits which kind of work.
+**Why.** An agent can run more of the loop. How much you hand over depends on what you decided on purpose and what checks itself. This exercise is a safe place to try how you'd run the inner loop (design, build, check) with an agent: with the default flow, with another framework, or your own way. The board isn't there to crown a winner. It shows what each way of working costs and what it leaves behind for the next change, so you leave with an opinion about which flow fits which kind of work.
 
 > **A word on the numbers.** This is an exercise, not a benchmark result. It gives you a feel for a few frameworks, shows where agents are strong and where they slip, and gives you one way to measure that. The metrics are signals, not verdicts: hidden tests say whether the tool works, erosion and verbosity say something about its shape, and neither says everything. Code can score low on erosion and still miss half the spec; a single run of a few hundred lines can swing either way. So read the numbers together, look at the trend over checkpoints, and trust the explain test as much as the board.
 >
@@ -19,7 +19,7 @@ You build one command-line tool with a coding agent, against a spec that changes
 3. [What you'll build, and how it's scored](#3-what-youll-build-and-how-its-scored-5-min)
 4. [Set up](#4-set-up-15-min)
 5. [Each checkpoint](#5-each-checkpoint-2530-min)
-6. [The explain test](#6-after-checkpoint-3-the-explain-test-15-min)
+6. [The explain test](#6-after-checkpoint-3-the-explain-test-10-min)
 7. [Other flows](#7-other-flows)
 8. [Done early?](#8-done-early)
 9. [When something's off](#9-when-somethings-off)
@@ -97,7 +97,7 @@ You never create a database yourself. The tool works on SQLite files, which are 
 
 ## 3. What you'll build, and how it's scored (5 min)
 
-The tool is a command-line migration tool: `python3 migration_tool.py migrate <migration.json> <depot.db>` applies one schema change to one depot database. It grows over five checkpoints. Checkpoints 1 to 3 are the core and take most of the afternoon; 4 and 5 are there if you finish early.
+The tool is a command-line migration tool: `python3 migration_tool.py migrate <migration.json> <depot.db>` applies one schema change to one depot database. It grows over five checkpoints. Checkpoints 1 to 3 are the core and take most of the exercise; 4 and 5 are there if you finish early.
 
 The problem is SlopCodeBench's `database_migration` problem ([scb-problems](https://github.com/gabeorlanski/scb-problems), Apache-2.0): its five specs and its hidden tests, unchanged. As in the benchmark, you start from an empty file. The Zending story around it is ours.
 
@@ -111,7 +111,7 @@ After each checkpoint, `make score` puts your row on the board next to Wout's:
 | **of which earlier cps** | How many tests from earlier checkpoints still pass, so you see whether a new feature broke an old one |
 | **erosion** | How much of the code sits in functions too complex to change safely. 0 to 1, lower is better. See below. |
 | **verbosity** | Share of the lines that are copy-pasted, trivial wrappers or known filler patterns. 0 to 1, lower is better. |
-| **churn** | Lines added and removed since the previous checkpoint. Code that only grows usually means new features got bolted on. |
+| **churn** | Lines added and removed since the previous checkpoint. Read it with erosion: growth while erosion climbs means new cases piled into old functions; growth while erosion stays flat means new pieces. |
 | **minutes** | Your time since the spec arrived. For Wout, his agent's run time. |
 | **cost $** | What the agent sessions for this checkpoint cost at API prices, yours and Wout's. With a subscription you don't pay it, but it shows what the work would cost on the API. Claude Code and OpenCode report it; Copilot CLI counts premium requests instead, so its rows show `-`. Start a fresh session per checkpoint, or the cost of the previous one counts too |
 
@@ -228,7 +228,7 @@ Two things are set up so these work without extra steps:
 
 We left out Matt's `tdd` skill: in this repo the code and its tests get written together.
 
-## 6. After checkpoint 3: the explain test (15 min)
+## 6. After checkpoint 3: the explain test (10 min)
 
 Pair up and swap screens. Ask each other three questions about your code: how it's structured, one edge case, and where checkpoint 4 would land. Then ask the same three about Wout's code in `oneshot/db/checkpoint_3/`. Notice which answers come faster.
 
