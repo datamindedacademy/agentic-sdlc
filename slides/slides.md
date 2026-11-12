@@ -6,337 +6,337 @@ outline: 1
 ---
 
 ---
-src: ./pages/02-four-hours-half-of-it.md
+src: ./pages/02-how-did-your-last-change.md
 outline: 2
 ---
 
 ---
-src: ./pages/03-if-agents-write-code-this.md
+src: ./pages/03-what-does-a-change-need.md
 outline: 3
 ---
 
 ---
-src: ./pages/04-agents-ace-the-benchmark-then.md
+src: ./pages/04-meet-zending.md
 outline: 4
 ---
 
 ---
-src: ./pages/05-which-one-would-you-rather.md
+src: ./pages/05-every-monday-the-same-argument.md
 outline: 5
 ---
 
 ---
-src: ./pages/06-that-difference-has-a-name.md
+src: ./pages/06-decide-what-does-late-mean.md
 outline: 6
 ---
 
 ---
-src: ./pages/07-writing-got-cheap-checking-didnt.md
+src: ./pages/07-design-where-does-dayslate-live.md
 outline: 7
 ---
 
 ---
-src: ./pages/08-meet-your-new-colleague.md
+src: ./pages/08-friday-it-shipped-tuesday-it.md
 outline: 8
 ---
 
 ---
-src: ./pages/09-three-ways-to-work-with.md
+src: ./pages/09-version-control-every-version-kept.md
 outline: 9
 ---
 
 ---
-src: ./pages/10-two-questions-place-every-way.md
+src: ./pages/10-a-check-that-doesnt-need.md
 outline: 10
 ---
 
 ---
-src: ./pages/11-go-right-and-machines-have.md
+src: ./pages/11-someone-else-reads-it-first.md
 outline: 11
 ---
 
 ---
-src: ./pages/12-your-turn-what-got-cheap.md
+src: ./pages/12-let-a-machine-run-the.md
 outline: 12
 ---
 
 ---
-src: ./pages/13-welcome-to-zending.md
+src: ./pages/13-ship-it-then-watch-it.md
 outline: 13
 ---
 
 ---
-src: ./pages/14-38-depots-38-databases-one.md
+src: ./pages/14-two-weeks-later-back-to.md
 outline: 14
 ---
 
 ---
-src: ./pages/15-three-colleagues-three-bets.md
+src: ./pages/15-every-change-takes-the-same.md
 outline: 15
 ---
 
 ---
-src: ./pages/16-your-tool-a-migration-cli.md
+src: ./pages/16-your-desk-the-inner-loop.md
 outline: 16
 ---
 
 ---
-src: ./pages/17-the-board-scores-what-the.md
+src: ./pages/17-the-team-the-outer-loop.md
 outline: 17
 ---
 
 ---
-src: ./pages/18-place-your-bet.md
+src: ./pages/18-remember-what-a-change-needs.md
 outline: 18
 ---
 
 ---
-src: ./pages/19-setup-open-the-codespace-and.md
+src: ./pages/19-where-agents-fit.md
 outline: 19
 ---
 
 ---
-src: ./pages/20-what-goes-on-the-colleagues.md
+src: ./pages/20-from-autocomplete-to-a-pull.md
 outline: 20
 ---
 
 ---
-src: ./pages/21-they-only-know-whats-on.md
+src: ./pages/21-meet-your-new-colleague.md
 outline: 21
 ---
 
 ---
-src: ./pages/22-keep-agentsmd-short-and-write.md
+src: ./pages/22-an-agent-is-a-model.md
 outline: 22
 ---
 
 ---
-src: ./pages/23-decide-before-they-start-let.md
+src: ./pages/23-an-agent-at-every-station.md
 outline: 23
 ---
 
 ---
-src: ./pages/24-your-loop-every-step-leaves.md
+src: ./pages/24-write-passes-today-hard-to.md
 outline: 24
 ---
 
 ---
-src: ./pages/25-question-1-is-the-task.md
+src: ./pages/25-check-tests-got-cheap-too.md
 outline: 25
 ---
 
 ---
-src: ./pages/26-act-1-thirtyeight-databases-one.md
+src: ./pages/26-green-and-still-wrong.md
 outline: 26
 ---
 
 ---
-src: ./pages/27-checkpoint-1.md
+src: ./pages/27-remember-where-agents-fit.md
 outline: 27
 ---
 
 ---
-src: ./pages/28-youve-got-a-score-so.md
+src: ./pages/28-how-much-to-hand-over.md
 outline: 28
 ---
 
 ---
-src: ./pages/29-who-made-the-decisions-in.md
+src: ./pages/29-nobody-starts-at-full-automation.md
 outline: 29
 ---
 
 ---
-src: ./pages/30-before-you-read-act-2.md
+src: ./pages/30-which-one-would-you-hand.md
 outline: 30
 ---
 
 ---
-src: ./pages/31-act-2-the-column-is.md
+src: ./pages/31-two-dials-set-per-change.md
 outline: 31
 ---
 
 ---
-src: ./pages/32-checkpoint-2.md
+src: ./pages/32-four-questions-before-you-hand.md
 outline: 32
 ---
 
 ---
-src: ./pages/33-who-checks-the-checker.md
+src: ./pages/33-the-map-filled-in.md
 outline: 33
 ---
 
 ---
-src: ./pages/34-which-of-your-tests-would.md
+src: ./pages/34-where-does-your-change-sit.md
 outline: 34
 ---
 
 ---
-src: ./pages/35-the-ticket-only-adds-code.md
+src: ./pages/35-part-2-the-exercise.md
 outline: 35
 ---
 
 ---
-src: ./pages/36-same-mind-same-blind-spots.md
+src: ./pages/36-back-on-the-map-today.md
 outline: 36
 ---
 
 ---
-src: ./pages/37-if-a-machine-can-check.md
+src: ./pages/37-three-hours.md
 outline: 37
 ---
 
 ---
-src: ./pages/38-for-data-check-the-data.md
+src: ./pages/38-38-depots-38-databases-one.md
 outline: 38
 ---
 
 ---
-src: ./pages/39-question-2-can-a-machine.md
+src: ./pages/39-which-one-would-you-rather.md
 outline: 39
 ---
 
 ---
-src: ./pages/40-act-3-the-parcels-that.md
+src: ./pages/40-that-difference-has-a-name.md
 outline: 40
 ---
 
 ---
-src: ./pages/41-a-fresh-context-sees-what.md
+src: ./pages/41-your-tool-and-what-the.md
 outline: 41
 ---
 
 ---
-src: ./pages/42-a-review-is-a-list.md
+src: ./pages/42-three-colleagues-on-the-field.md
 outline: 42
 ---
 
 ---
-src: ./pages/43-question-3-is-the-check.md
+src: ./pages/43-place-your-bet.md
 outline: 43
 ---
 
 ---
-src: ./pages/44-checkpoint-3-dont-skip-the.md
+src: ./pages/44-setup.md
 outline: 44
 ---
 
 ---
-src: ./pages/45-the-explain-test-three-questions.md
+src: ./pages/45-what-do-you-leave-on.md
 outline: 45
 ---
 
 ---
-src: ./pages/46-three-lanes-on-one-board.md
+src: ./pages/46-an-instruction-file-short-and.md
 outline: 46
 ---
 
 ---
-src: ./pages/47-where-were-you-wrong.md
+src: ./pages/47-let-it-grill-you-then.md
 outline: 47
 ---
 
 ---
-src: ./pages/48-your-board-first.md
+src: ./pages/48-your-loop-every-step-leaves.md
 outline: 48
 ---
 
 ---
-src: ./pages/49-pass-rates-tie-84-of.md
+src: ./pages/49-checkpoint-1.md
 outline: 49
 ---
 
 ---
-src: ./pages/50-remember-a-and-b-a.md
+src: ./pages/50-youve-got-a-score-so.md
 outline: 50
 ---
 
 ---
-src: ./pages/51-the-workshop-had-notes-on.md
+src: ./pages/51-who-checks-the-checker.md
 outline: 51
 ---
 
 ---
-src: ./pages/52-the-workshop-cost-six-times.md
+src: ./pages/52-undo-it-does-the-test.md
 outline: 52
 ---
 
 ---
-src: ./pages/53-the-review-found-a-bug.md
+src: ./pages/53-if-a-machine-can-check.md
 outline: 53
 ---
 
 ---
-src: ./pages/54-which-question-would-have-caught.md
+src: ./pages/54-for-data-check-the-data.md
 outline: 54
 ---
 
 ---
-src: ./pages/55-what-did-pairing-keep.md
+src: ./pages/55-checkpoint-2.md
 outline: 55
 ---
 
 ---
-src: ./pages/56-before-you-tell-your-team.md
+src: ./pages/56-who-reviews-and-who-decides.md
 outline: 56
 ---
 
 ---
-src: ./pages/57-which-lane-for-which-change.md
+src: ./pages/57-a-fresh-context-sees-what.md
 outline: 57
 ---
 
 ---
-src: ./pages/58-friday-1804-bram-is-on.md
+src: ./pages/58-a-review-is-a-list.md
 outline: 58
 ---
 
 ---
-src: ./pages/59-question-4-how-bad-if.md
+src: ./pages/59-checkpoint-3.md
 outline: 59
 ---
 
 ---
-src: ./pages/60-one-api-call-about-nine.md
+src: ./pages/60-the-explain-test.md
 outline: 60
 ---
 
 ---
-src: ./pages/61-act-5-three-teams-one.md
+src: ./pages/61-where-were-you-wrong.md
 outline: 61
 ---
 
 ---
-src: ./pages/62-four-changes-three-lanes.md
+src: ./pages/62-remember-a-and-b.md
 outline: 62
 ---
 
 ---
-src: ./pages/63-stripe-built-the-workshop-and.md
+src: ./pages/63-a-reviewer-who-didnt-write.md
 outline: 63
 ---
 
 ---
-src: ./pages/64-four-yeses-and-the-workshop.md
+src: ./pages/64-before-you-tell-your-team.md
 outline: 64
 ---
 
 ---
-src: ./pages/65-the-map-filled-in.md
+src: ./pages/65-what-did-sitting-next-to.md
 outline: 65
 ---
 
 ---
-src: ./pages/66-say-it-in-your-own.md
+src: ./pages/66-back-on-the-map.md
 outline: 66
 ---
 
 ---
-src: ./pages/67-three-things-for-monday.md
+src: ./pages/67-your-change-four-questions.md
 outline: 67
 ---
 
 ---
-src: ./pages/68-going-further.md
+src: ./pages/68-three-things-for-monday.md
 outline: 68
 ---
 

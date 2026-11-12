@@ -38,6 +38,8 @@ Each slide is a `## N. Working name` block with these fields:
 | **Linked content** | Decks, slides, articles, talks, docs | The 1-3 strongest go into `source:`; the rest may go into the notes |
 | **TODO** | Open questions | Speaker notes, prefixed `TODO:` |
 
+Speaker notes must be the last thing on the page: Slidev only reads a comment as notes when nothing follows it, so put the `<!-- -->` block after the content and any `<style>` block, never right after the h1.
+
 Markers in the outline: `[added]` (added by Claude, user still has to accept) and `[verify]` (not confirmed from a trusted source). Keep `[verify]` items visible in the notes as `VERIFY:`. Strip both markers from on-slide text.
 
 If a content slide has no **Title** or **Visual** yet, write one into the outline (marked `[added]`) before converting.

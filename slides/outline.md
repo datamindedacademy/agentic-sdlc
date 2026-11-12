@@ -1,602 +1,792 @@
 # Agentic SDLC
 
-**Module:** Agentic SDLC, AI Academy, a 4h day: 120 minutes of theory in nine blocks, the rest hands-on. The skillboost reuses the deck with about 50 minutes of theory (blocks 0, 1, 2 short, 6 and 8).
+**Module:** Agentic SDLC, AI Academy. One block of four hours for data engineers, introductory: some of them write code alone, without tests, review or CI. 69 slides.
 
-**Timing (theory, minutes):** 0 The big picture 18 · 1 Zending and your bet 10 · 2 The colleague's desk 12 · 3 First reveal 8 · 4 Who checks the checker 10 · 5 Review 8 · 6 Debrief 22 · 7 Which lane for which change 25 · 8 Close 7. Hands-on timings are still open and come later.
+- **Part 1, Foundations** (slides 1–34, about 77 minutes): what a change needs before people can rely on it, built with one company; where agents fit at each step; and how much to hand over, change by change. No exercise; one hands-up and one pair moment.
+- **Break** (10 minutes), at the seam after slide 34, before the Part 2 divider.
+- **Part 2, The exercise** (slides 35–69, about 170 minutes): the inner loop only, keeping a tool easy to change while its requirements change three times. About 100 minutes hands-on.
 
-**The story.** Agents made writing code cheap. What's left is deciding what to build and checking what was built. The more the agent does alone, the more of that checking has to happen automatically, before anyone trusts the result. That is the one sentence of the day; every block comes back to it. It is told through a new colleague (fast, forgets everything each night, says "done" when the tests are green, only asks if you make them) and three ways to work with them, which are the three lanes of the exercise. Plan and evidence: `research/STORY-PLAN.md` (untracked).
+**Timing (minutes).** Part 1: Opening 6 · A What a change needs 30 · B Where agents fit 22 · C How much to hand over, and close 19. Total 77, no break inside it. Break 10, after slide 34 (about minute 77). Part 2: Opening and easy to change 17 · Setup 15 · F The agent's desk 37 (checkpoint 1 is 25) · G Who checks the checker 33 (checkpoint 2 is 25) · H Who reviews 40 (checkpoint 3 is 25, explain test 10) · Debrief 12 · Close 10 · buffer 6. Total 170; with the break it fills Part 2's old 180-minute slot, because Part 2's old mid-break moved to the seam. The whole day: 77 + 10 + 170 = 257 minutes, 17 over the four hours. To fit: Part 2's fallback (cut slide 65, shorten the close pair to 3 minutes and the explain test to 8) saves 15, to 242; the optional reserve cuts in Part 1, each marked "reserve cut, about N min" in the TODO of the slide it touches (25 into 25 −1.5, 33 −2, 19 −1, 2 −1), save about 5.5 more, so the day lands at about 236. Minutes are estimates from narrative length, not timed runs.
 
-**The three lanes.** Same names everywhere, same icon and colour in every visual:
+**The promise.** By the end, a data engineer can draw how a change travels from a request to production with other people, say for each step how much an agent can take over today and what has to be in place first, and keep code easy to change with an agent while the requirements keep moving.
 
-| Lane | Who | Icon | Colour | In the exercise |
-|---|---|---|---|---|
-| The ticket | Wout, data team lead | `i-ph-ticket-bold` | muted violet #7b74b8 | `make oneshot`: one prompt per checkpoint, no AGENTS.md, no review |
-| The workshop | Bram, platform engineer | `i-ph-factory-bold` | navy | Fixed row from the dry run: fixed steps, AGENTS.md, gates, an agent review in a fresh context. No human review in the measured run |
-| Pairing | You | `i-ph-users-bold` | violet #543edc | Your steered loop: understand, design with grilling, implement with tests, fresh review |
+**The sentence of the day.** "An agent can run more of the loop. How much you hand over depends on what you decided on purpose and what checks itself." Not on the cover: the cover asks the question ("How agents help us deliver faster, with more confidence"). The sentence first appears at the close of Part 1 (33) as the answer, then on the Part 2 divider (35) and at the close of Part 2 (69). The old sentence ("Writing got cheap, checking didn't.") is wrong and appears only once, struck through, opening the remember slide 27: agents made writing code and writing tests cheap; knowing they are the right tests, and that we built what was wanted, did not get cheap.
 
-**Two recurring visuals.** Built by different agents, so the labels are fixed here, word for word.
-- **The map.** Across: "How much does the agent do alone?", from "Every step with me" (left) to "Ticket in, finished change out" (right). Up: "How much is checked before it ships?", from "Someone notices later" (bottom) to "Every step checked" (top). Pairing sits top left ("a person checks each step"), the workshop top right ("machines check each step"), the ticket bottom right ("little is checked"). Industry dots are added only on slide 65.
-- **The hand-over checklist.** A card titled "Hand-over checklist" with four numbered rows and a rule under a line. Q1 "Is the task clear enough to write down?" Q2 "Can a machine check done?" Q3 "Is the check independent of whoever wrote the code?" Q4 "How bad if it goes wrong, and can we undo it?" Rule: "Four yeses: the workshop can take it. A person still reviews before it ships." Rows not reached yet are empty grey slots.
+## Section shape
 
-**Measured or story.** Dry-run numbers are measured, one run per lane. Bram's own review, and what Wout or Bram say, are story. Slides never present story as a result. The workshop row on the board always carries the marker "agent review only, no human review", as a neutral grey chip: it is a caveat, not a failure, so never coral.
+| Key | Section (`Section` field) | Slides | Question | GOAL | TRADE-OFF |
+|---|---|---|---|---|---|
+| Opening | Opening | 1–3 | What does a change need before people rely on it? | Take a business problem to a change people can rely on. | Each habit costs time now, and pays back when something breaks. |
+| A | What a change needs | 4–18 | What does one real change need, step by step, before people rely on it? | Follow one Zending change from a business problem to a running table. | Every step slows you down today and saves you when something breaks. |
+| B | Where agents fit | 19–27 | How do you work with an agent at each step, and get the most out of it? | Work with an agent at every step, and get the most out of it. | It writes code and tests in minutes. Knowing they’re right still takes you. |
+| C | How much to hand over, then "Close Part 1" | 28–34 | How much of the loop do you hand over, for this change? | Decide per change how much an agent runs. | Hand over more and you go faster, but you see less of what it did. |
+| E | The exercise, then "Easy to change", then "Setup" | 35–44 | What makes code easy to change next week? | Keep a tool easy to change through three changing requirements, with an agent at your side. | Steering every step costs your minutes now. Handing it all over costs whoever changes the code next. |
+| F | The agent's desk | 45–50 | What do you leave on the agent's desk? | Give the agent the decisions it needs, and a loop where every step leaves something you can check. | More on the desk can make the agent worse. A short note you wrote beats a long one it generated. |
+| G | Who checks the checker | 51–55 | Who checks the checker? | Make sure the check that says "done" isn't written by the one being checked. | Letting the agent write its own tests is fast. A check it didn't write is slower to set up, and it's the only kind you can trust. |
+| H | Who reviews | 56–60 | Who reviews, and who decides? | Use a fresh reviewer, and decide yourself what to do with what it says. | A review costs minutes and finds things no test of yours covers. Reviewers overreach too, so taking every comment has its own cost. |
+| I | Debrief, then "Close Part 2" | 61–69 | Where were you wrong? | | |
 
-**Voice.** Plain words, one idea per slide. Titles are spoken, short, sometimes with a wink, and may use "you". The speaker explains, the slide shows: comparisons and caveats live in the narrative.
+In Part 1, slide 3 is the goal slide for the opening and section A (goal pattern without the corner map, because the change map is never shown before slide 15); B and C open with a goal slide with the corner map (patterns.md, pattern 11: 19 and 28). Each Part 1 section closes with one remember slide (pattern 9): A with 18 (three chips, no map swap), B with 27 (the struck sentence, the line, three chips, then the map swap with markers on click 5), C with the map filled in (33), followed by the pair card (34). Part 2's sections F, G and H are short and just in time: their checkpoint slide doubles as the remember slide (a REMEMBER cap, one sentence and three chips, then the task).
 
-**Build rule.** Things appear when the speaker talks about them. Every `[click]` in the narrative is one click on the slide.
+## Voice
 
-**Real output.** The `make score` output, the grilling round, the reviews and the code excerpts are real (dry-run branch `dry-run/oneshot-vs-workflow`, runs from 2026-11-05). Excerpts are trimmed, never rewritten. Hannes's earlier pages on branch `theory-slides` already hold several of them.
+Plain words, one idea per slide, for people who may never have worked in a software team. Titles are spoken, short, sometimes with a wink, and may use "you". The speaker explains, the slide shows: comparisons, caveats and industry stories live in the narrative, told in the speaker's own words. A number on a slide carries its source and year in small type. Never more than two numbers on one slide.
 
-**Sources.** Research notes A to E in `research/`, SlopCodeBench (arXiv 2603.24755), and the dry run. `[verify]` means not yet checked against the primary source.
+## Build rule
 
-**Global TODOs**
-- TODO: hands-on timings and the exercise slides (setup, checkpoints, explain test) are placeholders until the exercise is reworked.
+Things appear when the speaker talks about them. Every `[click]` in the narrative is one click on the slide. Click state 01 shows the title and only what the narrative says before the first `[click]`. At most 5 clicks per slide.
 
----
+## Names
+
+- **On slides:** no product, vendor or company names. Use generic labels: "a coding agent", "a chat assistant", "a data test". The one exception: the publisher of a cited study, survey or report may appear in the small source line (METR, DORA, dbt Labs, Stack Overflow, Stripe, Anthropic, Google, Google Cloud, AWS, Microsoft, OpenAI, GitLab, Airbnb, OECD, Decrypt, TechSpot) or the author's name (Böckeler, Shapiro, Willison), never as a logo.
+- **In the narrative:** product and company names are fine, spoken.
+- **Dataminded:** the deck says nothing about Dataminded's own position on agentic SDLC or factories, on slides or in the notes.
+
+## The running example: Zending (invented)
+
+Zending is an invented parcel company in Ghent with 38 depots. It is used through the whole day; there are no parallel examples. What it does: it delivers parcels from its depots; every night each depot's data goes into the warehouse at headquarters (the nightly load), and three readers use those numbers: Lien's Monday report, the depot dashboard and Fatima's finance export. What it realised: every Monday, the same argument about how late a parcel is (one parcel promised on Friday and delivered on Monday is 3 days late, 1 day late or on time, depending on who counts). Why that becomes days_late: one rule (working days, done when Fri → Mon shows 1), decided once, in one shared table that all three readers use. Pills: "what if" on Zending slides; "in practice" on every slide that shows output of our dry run of this exercise (39, 40, 58, 62, 63, 64), with one source line "Our dry run, Nov 2026, one run each"; industry cases get no pill. Our own run of a coding agent on a toy days_late (22 click 3, 25) carries its source line "Our run of a coding agent…, Nov 2026" and no pill of its own; 22 keeps "what if" for its Zending framing. Slide 47 (grilling on the exercise) has no pill.
+
+| Person | Role | Where |
+|---|---|---|
+| Lien | head of depot operations; asks "Which depots are really late?"; owns the done-when line | Part 1 from slide 4; her change is placed on the field on 31; Part 2 from slide 38 |
+| Fatima | analyst in finance; owns the finance export, edits the shared table's SQL (changes the date column), reviews the pull request and circles depot → depot_id, finds the cancelled parcel | Part 1, slides 4, 9, 11 and 14 |
+| Depot dashboard | a reader, no person | Part 1, slides 4, 5 and 14 |
+| You | the data engineer who builds what they read | Part 1 from slide 4 |
+| Zending's data platform team | lets an agent write its integration tests, drives its own agent from a command line | slide 25 only, no pill (the slide shows our own run) |
+| Wout | data team lead, "Wout's run": one prompt per checkpoint, no AGENTS.md, no review | Part 2. Icon `i-ph-ticket-bold`, muted violet #7b74b8 |
+| Bram | platform engineer, "Bram's run": fixed steps, AGENTS.md, gates, an agent review in a fresh context, no human review in the measured run | Part 2. Icon `i-ph-factory-bold`, navy |
+| You (Part 2) | pairing: understand, grill, implement with tests, fresh review, retro | Part 2. Icon `i-ph-users-bold`, violet #543edc |
+
+The plant: slide 13 (monitoring) says Zending's warehouse load once failed for a week before anyone noticed. Slide 38 shows why: 38 depot databases changed by hand from a wiki page.
+
+Wout, Bram and You are three points on the field (slide 42), not three lanes. Wherever Bram's run is shown (42, 62), it carries a neutral grey chip "agent review only / no human review" on two lines: a caveat, never coral.
+
+## Everyday comparisons (one per idea, carried forward)
+
+One kitchen. Version control: dated recipe cards. Test: a kitchen thermometer. Review: a second cook tastes the plate. CI and gates: the pass, no plate leaves without crossing it. Design: one stock pot for three dishes. Monitoring: a smoke alarm. Decide: the order ticket ("chocolate cake" against "chocolate, no nuts, for twelve, by Saturday"). Inner loop: tasting at the stove; outer loop: a new dish going through the whole kitchen. Agent: a cook who tastes their own sauce, adjusts and tastes again; the new line cook in their first week. Desk and AGENTS.md: the notes left for the morning shift. Permissions: a "don't touch" note on the walk-in fridge doesn't lock it. Several speeds: the dishwasher runs alone, the Sunday roast doesn't. Fresh review: a cook who wasn't at the stove. Maintainability: taking over the last shift's station.
+
+Outside the kitchen: grading your own exam (the author can't check itself); driver assistance (the levels: cruise control, lane keeping, a car that drives itself on some roads; lane keeping needs painted lines); a mixing desk (two dials, not an on/off switch). A city map before you walk one street (Part 1 the map, Part 2 one street). Zending's parcels are never used as a comparison.
+
+## The shared pictures (labels fixed word for word)
+
+Built by different agents, so the words are fixed here.
+
+- **The change map** (component `Loops.vue`, extended; the anchor of the day). One geometry, states switched by props:
+  - *steps:* five stations "Decide", "Design", "Write", "Check", "Ship and run", with a thin baseline under all of them labelled "version control". Check can hold three small ticks: "test", "review", "CI".
+  - *inner:* a violet loop around "Design", "Write", "Test", caption "Inner loop · you · minutes".
+  - *outer:* a navy dashed arc through "Decide", the inner loop as one stop, "Review", "CI", "Ship and run", and back to "Decide", caption "Outer loop · the team · days".
+  - *highlight:* any station or loop in violet, the rest grey.
+  - *markers:* over each station, optionally an agent glyph (violet rounded square with two dot eyes), a head glyph (a person) or a lock (navy). The marker set on 23 and 27: `{ decide: ['agent','head'], design: ['agent','head'], write: 'agent', check: ['agent','head'], ship: ['agent','lock'] }`.
+  - *corner:* a compact version for the corner of goal slides.
+  - *field beside:* the field drawn small beside the map (33).
+  Appears: built station by station (15), inner loop (16), outer loop and records (17), corner with both loops (19), markers built station by station (23), swap with markers (27), corner with markers (28), filled in with the field beside it (33); Part 2: the corner map with a magnifier (36), the goal corners (45, 56), the question corner (51) and checkpoint corners (49, 55, 59), inner loop with three checkpoint chips (66), fully lit (69). Never before 15.
+- **The opening stair** (component `Stairs.vue`, variant `habits`). Six steps, left to right: "I checked the output myself", "It's in version control", "A test checks it", "Someone else reviewed it", "A machine runs the checks and deploys it", "Something alerts me when it breaks". Slide 2 (hands up, one step per click), slide 29 (returns in navy as the foundations staircase, the room's counts read back), slide 31 (tiny, along the field's across axis), slide 68 (one violet arrow up one step). Short form, for the field's axis (slide 31): "by hand", "versioned", "test", "review", "CI", "alerts".
+- **The agent staircase** (component `Stairs.vue`, variant `agents`). Four steps: "Suggests" / "you do the work"; "Does a task" / "you watch each step"; "Works alone" / "automatic checks, then a person"; "Factory" / "ticket in, finished change out". Dates (slide 20): "2021 autocomplete · 2022 chat, copy and paste"; "2024 first agents · 2025 in your editor and terminal"; "2025 background agents return a pull request". Slide 20 only: the top step appears grey on the last click with its name "Factory" / "ticket in, finished change out", in grey.
+- **The field** (component `Field.vue`). Across: "checks that run without you". Up: "decisions made on purpose". Shaded, darker toward the top right, no lanes, no borders. Cards can be placed on it (a short label, optional icon). Never before slide 31. Slide 31 (built, then three Zending cards: "rename a column", "Lien's days_late", "change how the nightly sync works"), 33 (beside the map, still empty), 34 (your own card), 42 (Wout, Bram, You; Wout dashed with "few decisions, checks only at the end"), 67 (your card with the four questions).
+- **The hand-over checklist** (component `Checklist.vue`). Card "Hand-over checklist", four rows, each with a small mark for its dial. Q1 "Is the task clear enough to write down?" (decisions). Q2 "Can a machine check done?" (checks). Q3 "Is the check independent of whoever wrote the code?" (checks). Q4 "Is a mistake small and easy to undo?" (risk). Rule: "More yeses: you can hand over more. A person still decides what ships." Built on slide 32, one question per click. Returns in grey with one row in violet on 50 (Q1), 53 (Q2) and 58 (Q3), small on 34 (the pair activity), and complete on 67.
+- **Fixed words.** The ticket (slide 6): "Goal: working days late" / "Context: delivery table" / "Keep: existing columns" / "Done when: Fri → Mon shows 1"; on 14 it gains "Leave out: cancelled". The design options (slide 7): "Option 1 · in each report" and "Option 2 · one shared table". The record cards (slide 17): "ticket", "commits", "pull request", "green run", "alert log".
+- **The shared table** (slides 7, 8, 9, 11, 12, 14; a mini version is the Design icon in `Loops.vue`). Always "the shared table" or "the shared table's SQL" in speech and labels, never a file name. A card with a navy header band "shared table" and a grid "promised" · "delivered" · "days_late", days_late in violet once it exists; grey when it is context. On 11 the pull request header reads "pull request · shared table".
+- **Glyphs.** A head glyph (person) and an agent glyph (rounded square, two dot eyes) carry every drawing. No other characters, no illustrations.
+
+## Who explains which term first
+
+SDLC 3 (said once: "the software development life cycle, the steps a change goes through") · depot, nightly load, warehouse 4 · decide, done when, ticket 6 · design 7 · version control, commit 9 · test, automated test 10 · branch, pull request, review 11 · CI, gate 12 · deploy, monitoring, alert 13 · the five steps 15 · inner loop 16 · outer loop 17 · background agent, software factory 20 · agent, desk (what the agent knows) 21 · permission 23 · benchmark, spec 24 · integration test 25 · maturity, foundations 29 · the field 31 · migration 38 · erosion 40 · CLI 41 · AGENTS.md (instruction file) 46 · grilling 47 · revert test 52. No slide uses a term before its slide.
+
+## Measured, claimed or story
+
+Three kinds of evidence, never mixed. Measured: the dry-run numbers (one run per way of working) and studies with a method (METR, SlopCodeBench, the Anthropic trial, the dbt Labs survey); the narrative gives the sample and the year. Claimed: a company's own report (Stripe, Airbnb, Spotify, StrongDM); the narrative says "their own report". Story: Zending, Wout, Bram, and the speaker's experience. Slides never present a claim or story as a result. Nothing marked UNVERIFIED in the research goes on a slide.
+
+## Colours
+
+Violet #543edc: look here now. Navy: the system, what is enforced (gates, CI, permissions, the foundations stair, the outer loop). Grey: context, done, callbacks. Coral: danger only (a broken load, a wrong tick, a deleted database). Green: passed (the tick on a check or a gate). Wout's muted violet #7b74b8 only for Wout.
+
+## Visual style
+
+The answer to "too dry, too crowded". Every slide is a drawing; no slide is a bullet list. Use the house patterns in `patterns.md` (inline SVG with `.dg` classes, one group per click, callbacks in grey, goal and remember patterns). At most 20 words on a slide besides the title and the labels inside the drawing. Evidence cards (real screenshots) only where the outline asks for one. Lots of white space; one focus per click.
+
+## Shared components and owners
+
+| Component | Action | Owner (section) |
+|---|---|---|
+| `Loops.vue` → the change map | extend (marker set on 23 and 27; no new prop expected) | A |
+| `Stairs.vue` (variants `habits` and `agents`) | keep | A uses `habits`, B uses `agents` |
+| `Field.vue` | keep | C |
+| `Checklist.vue` | keep | C |
+| `Lane.vue`, `LaneMap.vue` | retired | coordinator |
+
+No new component.
+
+## Open facts the speaker must confirm
+
+Every `[verify]` stays visible in its block's TODO. Known ones: the dry-run numbers (84 of 86; erosion 0.82, 0.66, 0.23; about 6x the cost and 8x the time) may be stale since Wout got a better prompt; that days_late, working days and cancelled parcels don't clash with a hidden exercise checkpoint (slides 5, 6, 14 and 26); the "seconds" line on slide 22; the factory sentence on slide 20 ("no published defect or cost data") rests on a short search; the PocketOS details on 23; the Part 2 sources marked "quote not re-opened" (slides 40, 46, 51, 52, 65). Research notes: `research/rework-2026-11/`.
 
 ## 1. Agentic SDLC
 
-- **Section**: The big picture
+- **Section**: Opening
 - **Type**: Cover
 - **Title**: Agentic SDLC
-- **Narrative**: Welcome. Today you build one tool with a coding agent, against a spec that keeps changing. Two others build the same tool their own way; you meet them in a moment. At the end we compare all three, and not only on whether the tests pass.
-- **Visual**: Cover layout, subtitle "Three ways to work with a coding agent, and how to choose", `date: AI Academy`.
+- **Beat**: goal
+- **Narrative**: Welcome to Agentic SDLC. We have one block of four hours together: first we build the picture, then you practise one part of it with an agent. The question for today: how can agents help us deliver faster, and with more confidence at the same time? Faster is the easy half. Confidence is where we start. Before anything else, think of the last change you made to a query, a table or a pipeline. How did it reach the people who use it? Keep that change in your head; we need it in a second.
+- **Visual**: Cover layout. Title "Agentic SDLC", subtitle "Part 1 · Foundations", `date: AI Academy`. Under the subtitle one line, the question of the day: "How agents help us deliver faster, with more confidence". The sentence of the day is not on the cover. No map: the change map is never shown before slide 15. No clicks.
 - **Linked content**: none
 
-## 2. Four hours, half of it building
+## 2. How did your last change reach people?
 
-- **Section**: The big picture
-- **Title**: Four hours, half of it building
-- **Narrative**: Here's the day. Half of it you build. The theory comes in short blocks, each one just before you need it, and the last two blocks pull it together. You need a Codespace and a model. You take home four questions you can ask about any change you hand to an agent.
-- **Visual**: Timeline 0:00 to 4:00 with the nine theory blocks (navy, labelled with their short names) and hands-on blocks (violet: setup, checkpoints 1 to 3, explain test) and breaks (grey). Exact hands-on lengths are placeholders. One line below: "You take home: four questions for any change you hand to an agent."
+- **Section**: Opening
+- **Title**: How did your last change reach people?
+- **Beat**: goal
+- **Narrative**: Hands up, everyone. Keep your hand up as long as the step is true for that last change of yours, and put it down when it stops being true. Step one: I checked the output myself, you ran it and looked at the result. [click] It's in version control: a tool that keeps every saved version, with who changed it and why; we'll build each of these properly in a moment. [click] A test checks it: a check you wrote once, which runs again without you looking. [click] Someone else reviewed it: another person read the change before it went live. [click] A machine runs the checks and deploys it, so nobody has to remember. [click] Something alerts me when it breaks: you hear it from a machine before you hear it from a user. Look around the room. [write the rough count for each step on the whiteboard] Every step where you dropped your hand is something we build in the next hour, one at a time. Nobody here is behind: [speaker: in my experience many teams stop somewhere on these stairs] [speaker: one sentence on where you, or a team you worked in, stood on these stairs a few years ago] So this is where we start.
+- **Visual**: The opening stair (`Stairs.vue`, variant `habits`), soft style, six steps rising left to right, a small head glyph on each step as it appears. State 01: the first step "I checked the output myself" with its head glyph, and a small line "Hands up while it's true". Click 1: "It's in version control". Click 2: "A test checks it". Click 3: "Someone else reviewed it". Click 4: "A machine runs the checks and deploys it". Click 5: "Something alerts me when it breaks". All steps grey with the newest in violet; nothing else on the slide (the counts go on the whiteboard, not the slide).
 - **Linked content**: none
-- **TODO**: Final hands-on timings.
+- **TODO**: `[speaker: …]` where you or a team you worked in stood on the stairs; `[verify]` the speaker confirms the "many teams stop on these stairs" line from experience or drops it: no source found, and the dbt Labs survey figures don't measure adoption of tests, review or CI, so no statistic goes here. The stair labels use "version control", "test", "review" and "deploys" before their own slides; the narrative glosses each in a few words, and the fixed labels stay as the header gives them. Keep the whiteboard counts: they are read back when the stair returns in navy (slide 29). Reserve cut, about 1 min: read the six steps without the per-step glosses.
 
-## 3. If agents write code this well, why does it still go wrong?
+## 3. What does a change need before people rely on it?
 
-- **Section**: The big picture
-- **Type**: Statement
-- **Title**: If agents write code this well, why does it still go wrong?
-- **Narrative**: You've all seen the demos. An agent reads a ticket and writes working code in a minute. And you've probably also seen the other side: a change that passed every test and still broke something. This morning is about that gap.
-- **Visual**: Statement layout, the title only.
-- **Linked content**: none
-
-## 4. Agents ace the benchmark, then the spec changes
-
-- **Section**: The big picture
-- **Title**: Agents ace the benchmark, then the spec changes
-- **Narrative**: The benchmarks you read about give an agent one issue. It writes one patch, the tests decide, done. [click] Real code lives longer. SlopCodeBench builds one tool over several checkpoints, and each checkpoint changes the spec, the way requirements change at work. The agent has to extend its own code. [click] The best model in the paper fully solves only 14.8% of the checkpoints, about one in seven. And separately, its code gets harder to change with every checkpoint.
-- **Visual**: Left panel (state 01): issue, patch, tests pass, a green tick. Right panel (click 1): five bars labelled "checkpoint 1" to "checkpoint 5", growing taller, each with a growing hard-to-change share in violet, marked "illustrative". Click 2: one Stat, "14.8%", label "of checkpoints passed, best model".
-- **Linked content**: [SlopCodeBench, arXiv 2603.24755](https://arxiv.org/abs/2603.24755), v2 (May 2026); Hannes's page `03-benchmarks.md`
-
-## 5. Which one would you rather change next week?
-
-- **Section**: The big picture
-- **Title**: Which one would you rather change next week?
-- **Narrative**: Two versions of the same migration tool, from our own dry run: before the course we ran today's exercise with agents alone, one run per setup, so these are examples, not statistics. Both pass the same hidden tests, tests the builders never see: 84 out of 86. [click] A: one run function of 103 lines, with a branch for every operation type. [click] B: the same behaviour, split up. A small table maps each operation type to a handler, and each handler lives in a module of its own. Checkpoint 4 adds rollback. Which one would you rather open? Keep your answer; I'll tell you this afternoon who wrote which.
-- **Visual**: Two code panels, labelled only "A" and "B", no lane, no names. State 01: both labels and "84/86 hidden tests" under each. Click 1: A, a real excerpt of the one-shot Sonnet `run()` at checkpoint 3, cut to 4 or 5 lines (top of the function and the if/elif chain), with a large label under it "one 103-line function". Click 2: B, a real excerpt of the structured run's registry from operation type to handler, cut to 4 or 5 lines, with a large label "a table of small handlers". The source line names no branch or lane.
-- **Linked content**: dry-run `runs/database_migration/oneshot-sonnet/` and `structured-sonnet/` checkpoint 3 code; Hannes's page `46-what-erosion-looks-like.md`
-
-## 6. That difference has a name: erosion
-
-- **Section**: The big picture
-- **Title**: That difference has a name: erosion
-- **Narrative**: The benchmark measures it. Erosion is how much of the code lives in functions too tangled to change safely. Tangled means a function with many branching paths, so a change can break a path you didn't look at. Zero means none tangled, one means all tangled. [click] A scores 0.82. [click] B scores 0.23. It's computed from the code itself, with no AI judging AI. [click] And we didn't invent it: it's from the SlopCodeBench paper, and make score runs the authors' own tool, scb-check. Every function gets a cyclomatic complexity, above 10 counts as high; each function gets a mass, complexity times the square root of its lines; erosion is the mass in the high functions divided by all the mass. One 100-line run function with complexity 15 next to three small handlers: 0.81. You'll see your own erosion after every checkpoint, and so will the people next to you.
-- **Visual**: A horizontal scale from 0 to 1, labelled "share of the code in functions too tangled to change safely". Scale ends labelled "0 none tangled" and "1 all tangled". Click 1: marker A at 0.82 (coral). Click 2: marker B at 0.23 (grey). No lane colours yet: the lanes are revealed on slide 50. Click 3: under a thin line, a caption "How it's calculated · SlopCodeBench §2.3, scb-check" and three cards: "1 · Complexity per function" (paths through it, above 10 = high), "2 · Mass per function" (complexity × √lines), "3 · Erosion" (mass in high functions over mass in all functions, violet border).
-- **Linked content**: [SlopCodeBench](https://arxiv.org/abs/2603.24755); dry-run `RESULTS.md`; [scb-check](https://github.com/gabeorlanski/scb-check) `reporting/score.py`
-
-## 7. Writing got cheap. Checking didn't.
-
-- **Section**: The big picture
-- **Title**: Writing got cheap. Checking didn't.
-- **Narrative**: Here's the idea for the whole day, in three lines. [click] Agents made writing code cheap. A minute, a few cents. [click] What's left is the expensive part: deciding what to build, and checking what was built. A and B passed the same tests; only someone who looked could tell them apart. [click] And the more the agent does alone, the more of that checking has to happen automatically, before anyone trusts the result. Every block today comes back to this.
-- **Visual**: Three lines that appear one per click, the earlier ones turning grey: "Agents made writing code cheap." / "What's left: deciding what to build, and checking what was built." / "The more the agent does alone, the more of the checking has to be automatic."
+- **Section**: Opening
+- **Title**: What does a change need before people rely on it?
+- **Beat**: goal
+- **Narrative**: Confidence is the half we start with. So here is the question this whole first part answers: what does a change need before people can rely on it? The steps a change goes through have a name, the one in the title of the day: the SDLC, the software development life cycle. First we build that answer together with one company, then you practise one street of it with an agent. [click] The goal: take a business problem to a change people can rely on. [click] And the trade-off: each habit costs time now, and pays back the day something breaks, or the day someone else touches your code. We add the habits one at a time, to one small change, and for each one we say what it costs. First, the company.
+- **Visual**: Goal pattern (patterns.md, pattern 11) without the corner map: the change map is not built until slide 15. Text at max-width 55%. State 01: the title only. Click 1: the small cap "GOAL" and "Take a business problem to a change people can rely on." Click 2: the small cap "TRADE-OFF" and "Each habit costs time now, pays back when something breaks."
 - **Linked content**: none
 
-## 8. Meet your new colleague
+## 4. Meet Zending `[added]`
 
-- **Section**: The big picture
+- **Section**: What a change needs
+- **Title**: Meet Zending
+- **Beat**: goal
+- **Narrative**: Meet Zending, an invented company, and we stay with it all day. Zending is a parcel company in Ghent: 38 depots, 900 drivers, about 120,000 parcels a day. A depot is a local hub where parcels arrive and vans leave, and every parcel gets a promised day. [click] Every night each depot's data goes to headquarters, into the warehouse: one database where all the data comes together for reporting. That trip is the nightly load. [click] Three readers use those numbers: Lien's Monday report, the depot dashboard on the wall of every depot, and the finance export. [click] And three people you'll meet today. Lien is head of depot operations. Fatima is an analyst in finance, and the finance export is hers. And you, the data engineer who builds what they read. So what did Zending realise?
+- **Visual**: Pill "what if". State 01: a grid of small grey depot squares, unlabelled, with one parcel tag "promised Fri" in violet on one of them. Click 1: the tag turns grey; thin arrows from the depots into one navy cylinder "warehouse", the arrows labelled "nightly load" in violet. Click 2: the load label turns grey; three reader cards to the right of the warehouse, in violet: "Lien's Monday report", "depot dashboard", "finance export". Click 3: the readers turn grey; three head glyphs, each beside what it owns: "Lien · depot operations" right of Lien's report and "Fatima · finance" right of the finance export, both grey, and "you · data" under the warehouse in violet (the one in focus) with a grey line "builds what they read". The dashboard has no person. No numbers on the slide.
+- **Linked content**: `README.md`, section 1 (The story: "a parcel company in Ghent: 38 depots, 900 drivers, about 120,000 parcels a day")
+- **TODO**: The README numbers are spoken only, exactly as the README writes them, and stay off the slide. The README calls Fatima "Finance controller"; the deck says "an analyst in finance" (speaker's decision). Depot names (Mechelen, Hasselt) stay out of Part 1; they arrive on slide 38.
+
+## 5. Every Monday, the same argument `[added]`
+
+- **Section**: What a change needs
+- **Title**: Every Monday, the same argument
+- **Beat**: what can go wrong
+- **Narrative**: Here's what Zending realised. Take one parcel: promised on Friday, delivered on Monday. How late is it? [click] The finance export says three days: it counts calendar days, Friday to Saturday to Sunday to Monday. [click] The depot dashboard says one day: depots don't deliver at the weekend, so it counts working days and skips Saturday and Sunday. [click] And Lien's Monday report says on time, because its query counts from the day the parcel reached the depot. This one only reached the depot on Monday, so it looks on time. So in her own report a slow depot looks fine. Three readers, three answers, and every Monday the meeting starts with whose number is right. [click] Lien wants one thing: which depots are really late? With one answer she can see which depots slip, and send them an extra van. Answering that question once, as one number every report reads, is the change we follow for the rest of this part. We'll call it days_late. What it should count is the next step.
+- **Visual**: Pill "what if". State 01: a strip of four day cells "Fri", "Sat", "Sun", "Mon", with Sat and Sun hatched grey (the weekend); a navy dot "promised" in the Fri cell and "delivered" in the Mon cell; to the right "How late?" in violet. Click 1: "How late?" turns grey; three small hops over the strip, Fri → Sat → Sun → Mon, numbered 1, 2, 3, in violet, and in the answer column on the right "3 days · finance export" (answer in violet). Click 2: the first answer turns grey; one hop under the strip from Fri to Mon that jumps the hatched weekend, numbered 1, and "1 day · depot dashboard". Click 3: a violet dot "reached depot" appears in the Mon cell under "delivered", and "on time · Lien's report". Click 4: the three answers turn grey; a violet bracket gathers them into a dashed chip "days_late = ?", and Lien's head glyph with a violet speech bubble "Which depots are really late?". No coral: nobody is wrong yet, they disagree. Strip geometry, for the callback on slide 26: SVG viewBox 860 wide, cells x 20 + i·130, 122 wide, y 90–190, hatch pattern on Sat and Sun.
+- **Linked content**: none
+- **TODO**: `[verify]` the speaker confirms that days_late, working days and cancelled parcels don't clash with a hidden exercise checkpoint. Which reader gives which answer is fixed so that slide 7's "finance shows 3" holds. The three ways of counting are invented for Zending. The Mars Climate Orbiter story moved to slide 10 (round 3), where its point, written down and nobody checked, sets up the automated test. Keep the strip's geometry: section B's slide 26 calls it back.
+
+## 6. Decide: what does late mean?
+
+- **Section**: What a change needs
+- **Title**: Decide: what does late mean?
+- **Beat**: under the hood
+- **Narrative**: Before anyone writes a line of SQL, the first step is to decide what we want, and what done means. Lien and you sit down for ten minutes and write it on a ticket: a short written request that says what to build and when it's done. Keep these four lines in mind: OpenAI's own guide for its coding agent asks for the same four things in a task brief, so later today this is also how you brief an agent. [click] The goal: working days late, so she sees which depots slip and can move vans to them. Working days, because a depot doesn't deliver at the weekend, so the weekend shouldn't count against it. That's days_late: one new column. [click] The context: the delivery table, which holds the promised date and the delivery date. [click] What to keep: the existing columns, because three readers depend on them. [click] And the line that matters most: done when a parcel promised on Friday and delivered on Monday shows 1. This step is called decide. Picture a kitchen, because we'll stay in it all day: this is the order ticket. "Chocolate cake" gets you a cake; "chocolate, no nuts, for twelve, by Saturday" gets you the cake you wanted. The cost: a ten-minute conversation. So now we know what late means. Where does that rule live?
+- **Visual**: Pill "what if". State 01: an empty ticket card, cap "TICKET", with two grey head glyphs beside it, "Lien" and "you". Clicks 1 to 4: one line per click, the newest in violet and the earlier ones navy: "Goal: working days late" / "Context: delivery table" / "Keep: existing columns" / "Done when: Fri → Mon shows 1". At click 4 a small grey line under the card, "Cost: ten minutes" (var(--dm-muted), like every cost line).
+- **Linked content**: [OpenAI, best practices](https://learn.chatgpt.com/guides/best-practices) (ChatGPT Learn, undated, checked 2026-11-12: "A good default is to include four things in your prompt: Goal ... Context ... Constraints ... Done when: What should be true before the task is complete, such as tests passing, behavior changing, or a bug no longer reproducing?"; the old developers.openai.com and learn.chatgpt.com/codex URLs redirect or 404)
+- **TODO**: `[verify]` the speaker confirms that days_late, working days and cancelled parcels don't clash with a hidden exercise checkpoint. The four ticket lines are fixed words (header): slide 14 adds "Leave out: cancelled", slide 26 calls back to the done-when line and slide 47 shows the card again.
+
+## 7. Design: where does days_late live?
+
+- **Section**: What a change needs
+- **Title**: Design: where does days_late live?
+- **Beat**: under the hood
+- **Narrative**: Where does the rule live? Today every reader works out lateness in its own query, each with its own formula: from depot arrival, working days, calendar days. That's why there are three answers. [click] Option 1: put the new rule in each report, three copies of the same formula. Copies drift: you update two, miss the finance export, and finance still shows 3 days. The same thing happens every time the rule changes. [click] Option 2: one shared table that sits before all three readers. The shared table reads the promised and delivered dates from the delivery table and adds days_late once. Every report just reads it, with no formula of its own. [click] We pick option 2. Deciding where a calculation lives and how the pieces fit, before you write the code, is design. In the kitchen it's one stock pot for three dishes, instead of three cooks each making their own stock, each tasting a little different. The trade-off: one shared table means everyone edits the same table, and that brings its own trouble. The cost: thinking before typing. Now you write it.
+- **Visual**: Pill "what if". State 01: on the left, a grey label "today · a formula in each report" over three grey reader cards side by side ("Lien's Monday report", "depot dashboard", "finance export"), each with its own small grey tangle drawn in a different shape and labelled "from depot", "working days", "calendar". Click 1: the label becomes "Option 1 · in each report" in violet; two tangles become the same violet square wave labelled "new rule", the finance card keeps its old shape in grey labelled "old rule", with a coral pill "still 3 days" under it. Click 2: option 1 turns grey; on the right, "Option 2 · one shared table" in violet over the shared-table card (navy header band "shared table", mono header cells "promised · delivered · days_late", days_late in violet, two grey row bars), with the small violet mono caption "days_late, once" under it and three arrows feeding the same three cards, each card marked in grey "reads days_late". Click 3: a violet tick on option 2, option 1 dims, and the label "design = deciding where it lives" under it.
+- **Linked content**: [dbt Labs, semantic layer introduction](https://www.getdbt.com/blog/semantic-layer-introduction) (16 Jul 2024: "different teams end up with different definitions", "the DRY (Don't Repeat Yourself) principle"); [dbt Labs, semantic layer FAQs](https://docs.getdbt.com/docs/use-dbt-semantic-layer/sl-faqs) (checked 2026-11-12: "define metrics once, centrally, and access them from any integrated analytics tool, ensuring consistent answers"). The vendor sells this approach: the standard argument, not a measurement. Notes only, never on the slide.
+- **TODO**: The option names are fixed words (header); slide 14 and Part 2 call back to them. State 01 shows today, so the room sees where the three answers come from; after that the two options sit side by side, with no "before" and "after" labels.
+
+## 8. Friday it shipped. Tuesday it broke.
+
+- **Section**: What a change needs
+- **Title**: Friday it shipped. Tuesday it broke.
+- **Beat**: what can go wrong
+- **Narrative**: You write it: one line in the shared table's SQL that counts the working days between the promised date and the delivery date. You run it, look at ten rows, they look right, and it ships on Friday afternoon: it goes live for everyone who reads the shared table. [click] Tuesday morning Lien opens the refreshed report, and days_late says minus four hundred for half the depots. [click] Something in the shared table's SQL changed since Friday. Was it your line, or someone else's edit? All you have is today's version, so nobody can say. What you need is its history.
+- **Visual**: Pill "what if", `clicks: 2`, no laptop. State 01: a head glyph "you" beside the shared-table card (navy header, days_late column violet); under it a small code panel with one violet mono line "+ days_late: working days"; a violet arrow into Lien's Monday report with a violet days_late column (1, 0, 2), a grey tag "Fri" and a grey note "10 rows look fine". Click 1: the arrow turns grey; the column shows "−400" in coral, tag "Tue", and "10 rows look fine" is struck through. Click 2: a second grey mono line in the panel, "~ ???" (it doesn't say what changed; that is what version control answers next), a violet bracket with a violet "?" beside both lines, and the violet label "yours or someone else's?".
+- **Linked content**: none
+
+## 9. Version control: every version kept
+
+- **Section**: What a change needs
+- **Title**: Version control: every version kept
+- **Beat**: solved
+- **Narrative**: Version control answers that. It keeps every saved version of the code, [click] and each save is a commit: a snapshot with who made it, when, and one line saying why. In the kitchen, version control is a box of dated recipe cards: every time the recipe changes, you write a new card and keep the old one. [click] Now Tuesday's question has an answer: this commit, Monday afternoon. Fatima, who builds the finance export on the same shared table, changed the date column, and nobody told you. [click] And while you work out a proper fix, you go back to Friday's last commit. The cost is one line of message every time you save. What version control can't tell you is whether the new version is right.
+- **Visual**: Pill "what if", `clicks: 3`. State 01: the shared-table card, all grey, top left. Click 1: a navy timeline with three commit dots, messages in mono above them ("add days_late · Fri", "add depot filter · Fri", "change date column"), and the violet label "commit = snapshot + who + when + why" right of the card. Click 2: the label turns grey; the third dot and its message turn coral, with a second coral line "Mon 16:10 · Fatima". Click 3: a violet curved arrow under the line from the coral dot back to the dot before it, labelled "go back" inside the arc; small line under the drawing "Cost: one line per commit". The commit dots come back on the version control line of the change map.
+- **Linked content**: none
+
+## 10. A check that doesn't need your eyes
+
+- **Section**: What a change needs
+- **Title**: A test that runs by itself
+- **Beat**: solved
+- **Narrative**: So how would anyone have known it was wrong? You looked at ten rows, once, last week. And this isn't only a Monday-meeting problem. In 1999 NASA lost the Mars Climate Orbiter because two teams read the same number differently: one side's software sent thrust in pound-force seconds, the navigation side assumed newton-seconds. The written interface said newton-seconds; nobody checked that it was followed. [click] An automated test is that check, written as code: a few lines next to the shared table's SQL that set up a case and say what the answer must be. The first one is already written: the done-when line from Lien's ticket. A parcel promised on Friday and delivered on Monday shows 1. [click] The second: days_late is never below zero. [click] One command runs them all and answers pass or fail, without anyone reading rows. The first passes. The second fails on Tuesday's minus four hundred, before Lien ever sees it. The kitchen version is a thermometer: the chicken is done at the same temperature whoever cooks it, so nobody has to trust anyone's eye. [click] The cost: a few lines, written once. From then on anyone can rerun them, and later today that includes an agent. But a test only helps if it runs, and this week two people are editing the shared table's SQL.
+- **Visual**: Pill "what if", `clicks: 4`. State 01: Lien's ticket, small and grey, top left, and the shared-table card, all grey, under it. Click 1: a code card (navy border, light fill) with the small cap "AUTOMATED TEST" and one violet mono line `expect days_late(Fri → Mon) = 1`, a dashed grey line back to the done-when line on the ticket and a grey connector from the card. Click 2: line 1 turns navy; a second violet mono line `expect days_late >= 0`. Click 3: a navy bar under the card "▶ runs by itself"; beside line 1 a green circle with a white tick and "pass", beside line 2 a coral circle with a white cross and "fail · −400" in coral. Click 4: small line under the drawing "Cost: a few lines". No tool names on the slide; the orbiter story is spoken, never drawn.
+- **Linked content**: [NASA, Mars Climate Orbiter Mishap Investigation Board, Phase I Report](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf) (10 Nov 1999, checked 2026-11-12: "The output from the SM_FORCES application code as required by a MSOP Project Software Interface Specification (SIS) was to be in metric units of Newton-seconds (N-s). Instead, the data was reported in English units of pound-seconds (lbf-s)."; "The SIS, which was not followed, defines both the format and units"; "the trajectory modelers assumed the data was provided in metric units per the requirements."); speaker background only, not on the slide or in the notes: [dbt, data tests](https://docs.getdbt.com/docs/build/data-tests) (docs, last updated 16 Sep 2026, checked 2026-11-12: "Data tests return a set of failing records."; "If the data test returns zero failing rows, it passes, and your assertion has been validated.")
+- **TODO**: The orbiter story (moved here from slide 5 in round 3) is optional: tell it in one breath or skip it when short of time. The test lines are pseudo-code on purpose, technology-neutral; no cost in time or money is claimed beyond "a few lines".
+
+## 11. Someone else reads it first
+
+- **Section**: What a change needs
+- **Title**: Someone else reads it first
+- **Beat**: solved
+- **Narrative**: That same week Fatima is still editing the shared table's SQL for her finance export. If you both edit the one shared copy, whoever saves last wins, and the other change quietly disappears. [click] So each of you works on a branch: your own copy of the code, split off from the main line, where you can change things without touching what others use. [click] When your change is ready, you open a pull request: a proposal to merge your branch back into the main line, showing exactly which lines changed. On the way you also tidied a column name, depot to depot_id. [click] And before it goes in, someone else reads it: that's a review. Fatima reads yours and circles that rename: her finance export still reads depot. Branches stop you overwriting each other; review stops you breaking each other. Remember Tuesday: Fatima's date-column change went straight onto the main line, and nobody read it. On a branch, with a pull request, you would have read it first. It's a second cook tasting the plate before it leaves the kitchen: the cook who made it has tasted it so often they no longer taste the salt. The cost is someone else's time, and waiting for it. A person catches what a person can see. Running every test on every change is a job for something that never gets bored.
+- **Visual**: Pill "what if". State 01: one horizontal grey line labelled "main line" with the shared-table card at its right end (navy header, days_late violet), two head glyphs above, "you" and "Fatima", each with a thin grey dashed arrow into the card, and a small coral tag "last save wins" above the card. Click 1: the dashed arrows go and the card turns grey; two branch lines split off the main line, one per head glyph, labelled "branch", both in violet. Click 2: Fatima's branch turns grey; your branch runs into a card headed "pull request · shared table" with two changed lines ("+ days_late", "depot → depot_id"), and a dashed arrow from it into the shared-table card. Click 3: the branch and card turn grey; Fatima's head glyph moves over the card and circles the rename line in coral, with a violet label "review" beside her; small line at the bottom "Cost: someone else's time".
+- **Linked content**: none
+
+## 12. Let a machine run the checks, every time
+
+- **Section**: What a change needs
+- **Title**: Let a machine run the checks, every time
+- **Beat**: under the hood
+- **Narrative**: The tests from a minute ago only help if someone runs them, on every change, also on a Friday afternoon. Your pull request now only adds days_late; you dropped the rename Fatima flagged. [click] Many teams write the rule on a wiki page: please run the tests before you merge. That's a suggestion, and in a busy week it gets skipped. [click] CI, continuous integration, is a machine that runs every test on every pull request, by itself, as soon as the pull request is opened. Integration means merging everyone's changes into the main line, and continuous means on every change. [click] Say a slip in your line makes some parcels negative: the never-below-zero rule fails, the pull request turns red and can't be merged, before anyone else sees the minus four hundred. A check that blocks like this is called a gate. [click] Fix it, the run passes, and the change can go in. In dbt's managed platform, for example, a CI job builds and tests only what your pull request changed, in a separate copy, so your real tables are never touched. In the kitchen, this is the pass, the counter between the kitchen and the dining room: no plate leaves without crossing it, even on the busiest night. The cost: setting it up once, and a few minutes of waiting per change. Now several people can change the code safely. The change is tested, reviewed and merged. It still has to reach Lien, every Monday.
+- **Visual**: Pill "what if". State 01: your branch and pull request card from the previous slide, in grey, leading back into the main line; the card holds only "+ days_late" (the rename was dropped after review). Click 1: a sticky note above the path, "please run the tests", text in violet. Click 2: a navy gate drawn across the path, labelled "CI", with a violet label "runs every test" under it; the sticky note dims. Click 3: the gate turns coral, the pull request card stops in front of it with a coral border, a coral tag "✕ never below zero" (drawn cross) under the gate, and the label "gate = a check that blocks" in violet at the bottom. Click 4: the coral tag goes and the gate label turns grey; the gate is navy again with a white tick in a green circle beside "CI" (green: passed); the card, now with a violet border, passes through and the merge arc into the main line turns solid navy; small line "Cost: set up once, minutes per change".
+- **Linked content**: [dbt Labs docs, continuous integration](https://docs.getdbt.com/docs/deploy/continuous-integration) (dbt Labs, last updated 7 Oct 2026, checked 2026-11-11: "only the modified data assets in your pull request (PR) and their downstream dependencies are built and tested in a staging schema"; "dbt deletes the temporary schema from your data warehouse when you close or merge the pull request"; this is the managed platform only, dbt Core has no CI jobs of its own; may not drop the schema with a custom `generate_schema_name`; automated CI on Azure DevOps needs an Enterprise plan)
+
+## 13. Ship it, then watch it
+
+- **Section**: What a change needs
+- **Title**: Ship it, then watch it
+- **Beat**: solved
+- **Narrative**: Merging isn't the end. The change has to go live, and that step is a deploy. When a machine does it the same way every time, nobody copies a half-finished file to production by hand. In the kitchen, it's the plate going out to the table, carried the same way every time. [click] Then it runs, every night, with nobody watching: the nightly load fills the warehouse, the shared table computes days_late, and Monday's report reads it. At Zending, that nightly load once failed for a whole week, [click] and nobody noticed until Lien asked why her report hadn't moved since last Monday. Zending is invented, but this happens for real: in 2017 GitLab's nightly database backup job failed silently, and the team only found out while trying to restore a backup. [click] Monitoring watches the thing while it runs, and an alert is the message it sends when something is off: no new rows by seven in the morning, so the team gets a ping, before Lien does. It's a smoke alarm: you don't stand in the kitchen all night, the alarm stands there for you. The cost: deciding what "off" means, and someone who answers the alarm. So the change runs, every night. Two weeks later, running it teaches us something.
+- **Visual**: Pill "what if". State 01: the main line from earlier in grey, a navy arrow labelled "deploy · same way every time" leading to the report card. Click 1: under the report, a row of small daily dots labelled "nightly load", all navy. Click 2: seven dots in a row go missing, the gap outlined in coral and labelled "a week, nobody noticed". Click 3: a small bell attached to the load line, ringing at the first missing dot, label "alert: no rows by 07:00". No quote card on the slide; the GitLab story is spoken. The cost is spoken only, so the slide stays within 20 words.
+- **Linked content**: [GitLab, Postmortem of database outage of January 31](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/) (GitLab, 10 Feb 2017, checked 2026-11-11: "This procedure failed silently"; "we were never aware of the backups failing, until it was too late"; "DMARC was not enabled for the cronjob emails, resulting in them being rejected by the receiver")
+- **TODO**: This is the plant for slide 38 (38 depot databases changed by hand from a wiki page). The failure is part of the invented Zending story; keep "the nightly warehouse load failed for a week before anyone noticed" worded the same on slide 38. The GitLab story is optional: tell it in one sentence or skip it when short of time. The GitLab case is a backup job, and the team itself found it while restoring. Don't say "for months" or "for years", and don't present it as matching "until a user noticed".
+
+## 14. Two weeks later: back to Decide `[added]`
+
+- **Section**: What a change needs
+- **Title**: Two weeks later: back to Decide
+- **Beat**: what can go wrong
+- **Narrative**: Two weeks later Fatima goes through the finance export and finds a parcel six days late. Look at the row: no delivery date. [click] The customer cancelled it. With no delivery date, the formula did what it was told: it counted up to today, and the number grows every night. [click] That's the new thing. Nothing broke. The ticket never said what late means for a parcel that never arrives, so no test could ask. Running a change shows you what you didn't decide. [click] So it goes back to the first step, decide: Lien and Fatima agree on one more line, leave out cancelled parcels. [click] And here option 2 pays back. days_late lives in one shared table, so the fix is one edit, and all three readers change together: the report, the dashboard and the finance export. Hold on to that trip, from running it all the way back to deciding. In a minute it gets a name.
+- **Visual**: Pill "what if", `clicks: 4`. State 01: Fatima's head glyph beside the finance export drawn like the shared-table card (navy header band "finance export", mono header cells "promised · delivered · days_late"), two rows: grey "Fri · Mon · 1" and "Tue · — · 6" with the 6 circled in coral. Click 1: the "—" turns violet; under the card a grey stamp "cancelled by customer" and a coral arrow "still counting to today". Click 2: the export dims; Lien's ticket in grey with its four lines and an empty dashed violet fifth line with a "?", labelled "never decided" under the ticket. No test ticks. Click 3: the dashed line fills in violet, "Leave out: cancelled". Click 4: the ticket dims; a violet arrow "one edit" from that line into the shared-table card, and three violet arrows from it into the three reader cards ("Lien's Monday report", "depot dashboard", "finance export"), all three updating at once.
+- **Linked content**: none
+- **TODO**: `[verify]` the speaker confirms that days_late, working days and cancelled parcels don't clash with a hidden exercise checkpoint. Framed as what running a change teaches you; never say "every check passed and it was still wrong" here (that framing was not understood in the earlier version).
+
+## 15. Every change takes the same five steps
+
+- **Section**: What a change needs
+- **Title**: Every change takes the same five steps
+- **Beat**: remember
+- **Narrative**: Now let's name what we just did. Every habit belongs to one of five steps, and every change takes the same five, in the same order. Under all of them runs version control: every step leaves a commit you can go back to. [click] Decide: what we want, and what done means; Lien's ticket. [click] Design: where it lives and how the pieces fit; the one shared table. [click] Write: the code itself, that one line of SQL. [click] Check: three different things that can say no, a test, a review and CI. [click] Ship and run: it goes live the same way every time, and the alarm watches it. If you've seen the textbook version, AWS lists six common phases: plan, design, implement, test, deploy and maintain. Same steps, folded into five. This is the map for the whole day, and it still misses one thing, which is why there's a gap after Write: a change doesn't walk through it once, from left to right.
+- **Visual**: First appearance of the change map, state *steps* (`Loops.vue`), built from the story's objects. State 01: the thin baseline labelled "version control", carrying the commit dots from slide 8 in grey, nothing above it. Click 1: a mini ticket icon (the slide 6 card, no text) lands on "Decide". Click 2: a small "days_late" block fanning out to three boxes (the slide 7 shared table) lands on "Design". Click 3: a small "SQL" tag lands on "Write". Click 4: the test, review and CI marks from slides 10 to 11 land on "Check" as three small ticks "test", "review", "CI". Click 5: the bell from slide 13 lands on "Ship and run". Each new station as a violet outline (`ring`, like every other highlight), the earlier ones grey; at click 5 the whole map turns navy with Ship and run outlined in violet, so it reads as one map.
+- **Linked content**: [AWS, What is the SDLC](https://aws.amazon.com/what-is/sdlc/) (Amazon Web Services, undated, retrieved and checked 2026-11-11: "we outline some common SDLC phases below", headings Plan, Design, Implement, Test, Deploy, Maintain; the page counts six headings and never says "six")
+
+## 16. Your desk: the inner loop
+
+- **Section**: What a change needs
+- **Title**: Your desk: the inner loop
+- **Beat**: under the hood
+- **Narrative**: Remember Tuesday's fix. You went back to Friday, worked out where the date column went wrong, changed one line, ran the tests, saw never-below-zero fail, fixed it and ran them again. It took minutes, and nobody else saw any of it. [click] That's the inner loop: design, write, test, round and round, on your own machine, a few minutes per round, dozens of times a day. In the kitchen it's tasting at the stove: taste, add salt, taste again, before any plate goes out. [click] Notice that Check splits in two here. Your own tests run inside the loop; review and CI wait outside, because they happen after you share the change. So what happens after you share it?
+- **Visual**: The change map from the previous slide, all grey, keeping the grey commit dots on the version control line. Click 1: state *inner*, a violet loop around "Design" and "Write", caption "Inner loop · you · minutes", and the "test" tick slides from the Check station into the loop as a small violet pill (design, write, test). Click 2: the loop and its test pill turn grey; the Check station gets a violet outline (`ring`) with its remaining "review" and "CI" ticks in violet: the split, review and CI outside the loop.
+- **Linked content**: [Microsoft Learn, understand the inner loop](https://learn.microsoft.com/en-us/training/modules/implement-tools-track-usage-flow/2-understand-inner-loop) (2025, updated 2026); [Osmani, Own the Outer Loop](https://www.oreilly.com/radar/own-the-outer-loop/) (2026, the agent-centred sense of the words, for the speaker only)
+
+## 17. The team: the outer loop
+
+- **Section**: What a change needs
+- **Title**: The team: the outer loop
+- **Beat**: under the hood
+- **Narrative**: Now step back from your desk. The cancelled parcel took two weeks, and it went all the way round: the team runs a bigger loop around yours. [click] That loop starts earlier, at Decide: someone asks for something, and the ticket says what done means. Your whole inner loop is one stop on the way. [click] When you open a pull request, your change leaves your desk: then review, then CI, [click] then ship and run, and what you learn from running it, like a cancelled parcel in Fatima's export, goes back to Decide as a new line on the ticket. That's the outer loop: the team's loop, and one round takes days. Think of a new dish on the menu going through the whole kitchen: the chef decides it, a cook works it out at the stove, a second cook tastes it, it crosses the pass, guests eat it, and what they say changes the next menu. [click] And every stop leaves something behind that anyone can check later without asking you: the ticket, the commits, the pull request with its comments, the green run, the alert log. The design choice lives in the ticket and the commits. That's how a team can trust a change somebody else made.
+- **Visual**: The change map with the inner loop from the previous slide, now grey, with the grey commit dots on the version control line. Click 1: state *outer* begins, a navy dashed arc from "Decide" into the inner loop; Decide lights violet. Click 2: the arc continues to Check ("review", "CI"); Check lights violet. Click 3: the arc runs through "Ship and run" and back to "Decide", caption "Outer loop · the team · days"; Ship and run lights violet, and a small violet parcel tag "cancelled" rides the arc from Ship and run back to Decide. Click 4: a small record card drops under each stop, in violet: "ticket" (Decide), "commits" (inner loop), "pull request" (Review), "green run" (CI), "alert log" (Ship and run); the "version control" label and the inner-loop caption fade (`quiet`) so the cards have room.
+- **Linked content**: [Microsoft Learn, understand the inner loop](https://learn.microsoft.com/en-us/training/modules/implement-tools-track-usage-flow/2-understand-inner-loop) (2025, updated 2026)
+- **TODO**: The five record-card labels are fixed in the header; slide 48 (your loop, every step leaves something you can check) calls back to them.
+
+## 18. Remember
+
+- **Section**: What a change needs
+- **Title**: Remember: what a change needs
+- **Beat**: remember
+- **Narrative**: If you keep one thing from this part: each step catches a mistake the others miss. [click] Decide what done means first: Lien's done-when line became the first test, and the cancelled parcel went back to Decide. [click] Have checks that run every time, because a check that depends on someone remembering gets skipped on a Friday. [click] Let someone else look, because the cook who made it no longer tastes the salt. Design and watching it run matter too; these three are the ones people skip. Hold the first two: by the end of this part they decide how much of a change you can hand to an agent. So where do coding agents come into this map?
+- **Visual**: Remember pattern (patterns.md, pattern 9), `clicks: 3`, with no map swap. State 01: the REMEMBER cap and the sentence "Each step catches a mistake the others miss." Click 1: chip "decide what done means first". Click 2: chip "checks that run every time". Click 3: chip "someone else looks". Each chip arrives with violet text and turns grey at the next click; the three chips have equal height. The map is already on screen two slides back and returns on the next slide.
+- **Linked content**: none
+
+## 19. Where agents fit
+
+- **Section**: Where agents fit
+- **Title**: Where agents fit
+- **Beat**: goal
+- **Narrative**: Here's the map we just built, small in the corner: the five boxes are the five steps, the violet loop is your inner loop at your desk, and the dashed loop around it is the team's outer loop. Now a new colleague joins it. The question for this part: how do you work with an agent at each step, and get the most out of it? [click] The goal: work with an agent at every step, and get the most out of it. [click] The trade-off: it writes code and tests in minutes, but knowing they're right still takes you. First, how we got here.
+- **Visual**: Goal pattern (patterns.md, pattern 11), `<Loops corner />` top right with both loops: inner loop violet, outer loop navy dashed, stations grey. Text at max-width 55%. State 01: the title and the corner map. Click 1: the small cap "GOAL" and "Work with an agent at every step, and get the most out of it." Click 2: the small cap "TRADE-OFF" and "It writes code and tests in minutes. Knowing they’re right still takes you."
+- **Linked content**: none
+
+## 20. From autocomplete to a pull request
+
+- **Section**: Where agents fit
+- **Title**: From autocomplete to a pull request
+- **Beat**: under the hood
+- **Narrative**: Think of driver assistance in a car. First cruise control: it holds the speed, and you steer. Then lane keeping: it steers too, and you watch. Then a car that drives itself on some roads. Coding tools climbed the same levels. [click] Level one: it suggests. In 2021 GitHub Copilot finished your line of code and you pressed tab. At the end of 2022 ChatGPT arrived, and we copied code out of a chat window and pasted it in. Either way, you do the work and you check every line. That's cruise control. [click] Level two: it does a task. In 2024 the first coding agents appeared: tools that take a whole task, open files, run things and try again. You'll meet one properly in a minute. In February 2025 they moved into your editor and your terminal. You watch each step. That's lane keeping. [click] Level three: it works alone. In May 2025, within two days of each other, GitHub and Google shipped background coding agents: you hand over a task, walk away, and come back to a pull request, the same proposal a colleague reviews that you saw earlier. Automatic checks decide whether it's worth a look. That's the car on some roads. [click] And there's a top level, with a name: a software factory, a setup where a ticket goes in and a finished change comes out, with no person writing the code. It exists, it's small: a handful of teams of fewer than five people work this way, we found no published defect or cost data for it, and at least one team that tried it shut theirs down after four months. Look at what changed at each level: the tool took a bigger piece of the work, and the checking moved further from your eyes. So what exactly is the thing on level two?
+- **Visual**: The agent staircase (`Stairs.vue`, variant `agents`, `grey`, with the component's `dates` and `glyphs`), four steps rising left to right, pushed right (80% wide) to leave room top left for one public screenshot per click. State 01: the title only. Click 1: step one, "Suggests" / "you do the work", date line above it "2021 autocomplete · 2022 chat, copy and paste", a small head glyph on the step; top left the screenshot `screenshots/19-suggests.png` under the small violet label "it suggests", source line "Source: GitHub Blog, Mar 2023". Click 2: step one turns grey with its date and glyph; step two, "Does a task" / "you watch each step", date line "2024 first agents · 2025 in your editor and terminal", an agent glyph on the step and the head glyph beside it; the screenshot is replaced by `19-does-a-task.png`, "it does a task", "Source: Anthropic, Claude Code README". Click 3: step two turns grey; step three, "Works alone" / "automatic checks, then a person" (the caption on two lines so it stays inside the slab), date line "2025 background agents return a pull request", the agent glyph on the step, a small pull request card and the head glyph further out; the screenshot is replaced by `19-works-alone.png`, "it works alone", "Source: GitHub Blog, May 2025". The date lines are at least 12px in the render. Click 4: no screenshot; everything grey; the top step appears in grey with its name in grey, "Factory" / "ticket in, finished change out", no date. Product names are spoken and in source lines, never in the slide content.
+- **Linked content**: [GitHub, Copilot technical preview](https://github.blog/news-insights/product-news/introducing-github-copilot-ai-pair-programmer/) (GitHub Blog, 29 Jun 2021, checked 2026-11-11: "Today, we are launching a technical preview of GitHub Copilot"); [OpenAI, Introducing ChatGPT, Wayback capture](http://web.archive.org/web/20221130211011/https://openai.com/blog/chatgpt/) (capture 30 Nov 2022, checked 2026-11-12: the page reads "November 30, 2022"); [Cognition, Introducing Devin](https://cognition.com/blog/introducing-devin) (Cognition, 12 Mar 2024, checked 2026-11-11: "Introducing Devin, the first AI software engineer"; vendor claim); [SWE-agent, arXiv 2405.15793](https://arxiv.org/abs/2405.15793) (2024); [GitHub, the agent awakens](https://github.blog/news-insights/product-news/github-copilot-the-agent-awakens/) (GitHub Blog, 6 Feb 2025, checked 2026-11-11); [Anthropic, Claude 3.7 Sonnet and Claude Code](https://www.anthropic.com/news/claude-3-7-sonnet) (Anthropic, 24 Feb 2025, checked 2026-11-11: "introducing Claude Code", "our first agentic coding tool", "in a limited research preview"); [GitHub, meet the new coding agent](https://github.blog/news-insights/product-news/github-copilot-meet-the-new-coding-agent/) (GitHub Blog, 19 May 2025, checked 2026-11-11: "We are excited to introduce a new coding agent"); [Google, Jules](https://blog.google/technology/google-labs/jules/) (Google, 20 May 2025, checked 2026-11-11: "Our autonomous coding agent, Jules, is now in public beta."); [Shapiro, The Five Levels](https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/) (23 Jan 2026, uses the same car comparison; "I know a handful of people who are doing this. They're small teams, less than five people."); [StrongDM, Software Factory](https://factory.strongdm.ai/) (6 Feb 2026, their claim: "Code must not be written by humans", "Code must not be reviewed by humans"); [Willison on StrongDM](https://simonwillison.net/2026/Feb/7/software-factory/) (2026); [The Pragmatic Engineer, Context engineering with Dex Horthy](https://newsletter.pragmaticengineer.com/p/context-engineering-with-dex-horthy) (15 Jul 2026, checked 2026-11-12, the host's summary: "Four months later, they shut things down"); [HumanLayer, the team's own essay](https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/wsff.md) (undated, 2026: "In July 2025 we went full lights-off."; "the lights off factory does not work."). The exact sentence "by November we had shut it down" is only in a third-party transcript; don't quote it.
+- **TODO**: Background agent and software factory are both defined on this slide (header term table). One team walked back, not "some teams": that's all the sources hold. OpenAI's Codex cloud (May 2025) is left out: its date is UNVERIFIED in the research. The Devin and Claude Code sources stay in Linked content for questions; they are no longer spoken. `[verify]` the factory sentence: "no published defect or cost data" rests on a short search (two English queries), as of November 2026. The factory slides (StrongDM's rules, the lights-out factory, Spotify's checks) moved to the backups; their sources stay above for questions. The METR time-horizon slide moved to the backups too, with its `[verify]` (re-check the horizon before December). Reserve cut, about 1 min: move the dates out of the narrative into the notes, and read the four levels with the car comparison only.
+
+## 21. Meet your new colleague
+
+- **Section**: Where agents fit
 - **Title**: Meet your new colleague
-- **Narrative**: Think of the agent as a new colleague: unlike a chat, it reads your files, runs commands and edits code on its own. [click] They type faster than anyone you know, never get tired, and have read every manual. [click] But they forget everything each night. Whatever they need tomorrow has to be written on their desk. [click] They say "done" the moment the tests are green. [click] And they only ask questions if you make them. Keep this person in mind; we'll use them all day.
-- **Visual**: Four cards in a row, one per click, each with an icon and a short line: "Types fast, has read every manual" (`i-ph-lightning-bold`), "Forgets everything each night" (`i-ph-moon-bold`), "Says done when the tests are green" (`i-ph-check-circle-bold`), "Only asks if you make them" (`i-ph-chat-circle-dots-bold`).
+- **Beat**: under the hood
+- **Narrative**: So what is the thing on level two? A coding agent: a language model with tools, working in a loop on its own. Unlike a chat window, it opens your files, runs commands and edits code itself. From here on, think of it as a new colleague: the new line cook in their first week. [click] It's fast, faster than anyone you know, and it has read every manual. [click] But here the new cook is stranger than any real one: it forgets everything each night. All it knows is what's on its desk right now: the files it opened, what you typed, any notes you left. Think of the notes left for the morning shift: whatever it needs tomorrow has to be on them. [click] It stops the moment the work looks done. Anthropic's docs for their own agent say it plainly: "Claude stops when the work looks done." If it has nothing to run that tells it whether the work is done, "in practice that makes you the test suite, and every mistake sits there until you happen to notice it." Think back to Lien's ticket: once it said what done means, there was a stop that isn't a guess. [click] And it only asks questions if you make it. Otherwise it guesses, quietly, and carries on. The same docs warn: while you watch, you catch a missing piece in a message or two; in a run you started before bed, nobody tells it, and in the morning you find it spent the whole night building on the wrong assumption. Keep this colleague in mind for the rest of the day. So what happens when this colleague takes over your inner loop?
+- **Visual**: State 01: a large agent glyph in the centre, no label. The picture builds; tags stay, and the text of every tag but the current one turns grey. Click 1: tag "fast, well read" (`i-ph-lightning-bold`). Click 2: tag "knows only its desk" (`i-ph-moon-bold`), and under the glyph the desk: the table from "The agent's desk" (same geometry: top, front edge, two legs, three dashed slots), small and grey-lavender, with three small unlabelled icons in its slots (a file, a chat bubble, a note), violet while current, grey after. Click 3: tag "stops when it looks done" (`i-ph-check-circle-bold`), its connector ending at the desk's left edge. Click 4: tag "asks only if told to" (`i-ph-chat-circle-dots-bold`), its connector ending at the desk's right edge. Source line: "Anthropic, best practices".
+- **Linked content**: [Anthropic, Claude Code best practices](https://code.claude.com/docs/en/best-practices) (Anthropic docs, undated, section "Give Claude a check to run", checked 2026-11-11: "Claude stops when the work looks done. If it has nothing to run that tells it whether the work actually *is* done, "looks done" is all it has to go on. In practice that makes you the test suite, and every mistake sits there until you happen to notice it."; checked 2026-11-12: "In a run you started before going to bed, nobody tells it, and you find out the next morning that it spent the whole night building on the wrong assumption.")
+- **TODO**: The colleague is the agent glyph; the header reserves the head glyph for people. "Asks only if told to" stays at "you have to ask it to interview you" (slide 23); the docs don't say it never asks by default. The desk is the same table that "The agent's desk" draws, which then lights the slots.
+
+## 22. An agent is a model in a loop
+
+- **Section**: Where agents fit
+- **Title**: Your inner loop, much faster
+- **Beat**: under the hood
+- **Narrative**: Remember Tuesday's minus four hundred: you change a line, run the tests, never-below-zero fails, you fix it and run them again. That's your inner loop: tasting at the stove, a few minutes a round. [click] Now the new cook takes the stove: a language model with tools, running that same loop. Try, look at the result, adjust, try again, until it thinks it's done. GitHub said in its February 2025 announcement of agent mode that it "is capable of iterating on its own code, recognizing errors, and fixing them automatically." You step back from the stove. [click] Give it Lien's days_late: it writes the line, runs never-below-zero, sees a negative number, swaps the two dates and runs the tests again. [click] Here's that round for real, from our own run of a coding agent on a toy version of days_late. Two tests fail, it edits one line to swap the two dates, and both pass. From the edit to green took about half a second. The whole run still took four minutes: twice it sat waiting for you to say yes to a command. [click] So in the time you finish one round, it has done many: more rounds than you can watch. Each round is quick; a whole task can still take an hour. Whether it tested the right thing is still yours. So far that's one station, Write. Where else on the map can it work?
+- **Visual**: Pill "what if". `clicks: 4`. On the right throughout, the inner loop of the change map cropped from `Loops.vue`. State 01: the loop with "Inner loop · you · minutes", yours, and no agent glyph yet (the page passes the Write marker only from click 1). Click 1: the inner loop turns violet, the agent glyph sits over Write, "you" in the caption is struck through and replaced by a small agent glyph, and "try · look · adjust" appears under the loop in violet. Click 2: on the left, a grey card "days_late" / "Lien's request" with a grey arrow into the loop (only at this click). Click 3: the card is replaced by a navy terminal card with our own captured run, cut down, not reworded: "$ uvx pytest -q", "2 failed in 0.01s" (coral), "● Edit days_late.py", the removed line (coral) and the added line that swaps the two dates (green), "$ uvx pytest -q", "2 passed in 0.00s" (green); caption "Our run of a coding agent on a toy days_late, Nov 2026". Click 4: the terminal dims; under it a strip "same time · illustrative": "you" with two long grey bars, "agent" with twenty short violet bars filling in one by one, and "More rounds than you can watch" in violet.
+- **Linked content**: [GitHub, the agent awakens](https://github.blog/news-insights/product-news/github-copilot-the-agent-awakens/) (GitHub Blog, 6 Feb 2025, checked 2026-11-11: "GitHub Copilot's new agent mode is capable of iterating on its own code, recognizing errors, and fixing them automatically.")
+- **TODO**: "Seconds" is an order-of-magnitude picture, not a measured number. `[speaker: confirm it matches your own daily use, or say "much faster"]` `[verify]` no published measurement exists; the speaker confirms or falls back to "much faster" (the struck caption comes from `Loops.vue`, so falling back also needs a caption change there).
+
+## 23. An agent at every station `[added]`
+
+- **Section**: Where agents fit
+- **Title**: An agent at every station
+- **Beat**: under the hood
+- **Narrative**: At every station, and at most of them you still decide. We start where you just saw it: at Write, in your inner loop, where it writes the code and runs the tests. [click] At Decide it can interview you. Anthropic's docs for their coding agent suggest a prompt like: interview me until you could write it down. Calendar days or working days? What about a cancelled parcel? The agent asks; Lien and you decide. [click] At Design it can propose options: in each report, or one shared table, each with its cost. If nobody writes the choice down, it makes the choice for you, quietly: a 2026 position paper on coding agents says they pick framework, database and authentication in one step and leave no written record of why. So it proposes, and you pick. [speaker: an example from your own work of an agent at Decide or Design] [click] At Check it writes the tests you run in your inner loop, and it can be an extra reviewer on a pull request. Anthropic reports that with their review tool the share of their pull requests getting substantive review comments went from 16% to 54%, and that approving is "still a human call". [click] It works in the team's loop too. Assign it a ticket and it comes back with a pull request; when CI goes red, it reads the log and pushes a fix. [click] And at Ship and run it can run commands, which is where a mistake costs the most. In April 2026 a coding agent at a small company, PocketOS, working in a test copy, deleted a disk in one request, and that disk held the production database and its backups. The task said test copy, but a "don't touch" note on the walk-in fridge doesn't lock it: the key the agent held opened every door. What stops this is a permission: what a tool is allowed to do, enforced by the system, whatever the prompt says. A key for one door. Fast, at every station. But how good is what it writes?
+- **Visual**: The change map (`Loops.vue`), steps with both loops, all grey, with the markers building station by station to the set `{ decide: ['agent','head'], design: ['agent','head'], write: 'agent', check: ['agent','head'], ship: ['agent','lock'] }`. The newest markers and labels are violet, earlier ones grey. State 01: the inner loop violet, the agent glyph over Write labelled "writes, runs tests" in violet. Click 1: Decide gets the agent glyph labelled "asks" and the head glyph labelled "decides". Click 2: Design gets the agent "proposes options" and the head "picks". Click 3: Check gets the agent "writes tests, reviews" and the head "approves", and the inner loop's test pill turns violet (the tests it writes are the ones you run). Click 4: the outer loop lights navy dashed; on its return line a "ticket" card, a small agent glyph and a "pull request" card, with "fixes red CI" above the glyph, violet then grey. Click 5: Ship and run gets the agent "runs commands" and a navy lock labelled "a key for one door". Small source line: "Anthropic, 2026 · founder's and hosting provider's accounts, 2026".
+- **Linked content**: [Anthropic, Claude Code best practices](https://code.claude.com/docs/en/best-practices) (docs, undated: "Interview me until you could write the spec, then write it to SPEC.md"); [Böckeler, spec-driven development tools](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html) (2025, "rather review code than all these markdown files"); [Böckeler, harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html) (2026, sensors can't catch what nobody specified); [Konrad et al., Architecture Without Architects, arXiv 2604.04990](https://arxiv.org/html/2604.04990v1) (position paper, 5 Apr 2026, checked 2026-11-12: "Framework, database, authentication, and deployment are selected in a single interaction"; "Choices remain buried in generated code with no ADRs, no design documents, no recorded rationale."; no venue stated, so name none); [Connell, ADRs with AI agents](https://www.andrewconnell.com/articles/architecture-decision-records-ai-agents/) (personal blog, updated 30 Oct 2026: "The agent proposes, and I decide, in both directions."; one practitioner's setup); [Anthropic, Code Review](https://claude.com/blog/code-review) (Anthropic, 9 Mar 2026, checked 2026-11-11: "16% of PRs got substantive review comments. Now 54% do."; "It won't approve PRs", "that's still a human call"; their own report); Backup, not spoken: [Stripe Minions, part 1](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents) (9 Feb 2026, for the team's-loop click if asked: "Stripe says over a thousand pull requests merged each week are written entirely by its agents, and a person reviews every one; that's their own report."; "Over a thousand pull requests merged each week"; "while they're human-reviewed, they contain no human-written code"; "at most two rounds of CI"; their own report); [Decrypt, AI agent deletes startup database in 9 seconds](https://decrypt.co/365897/ai-agent-deletes-startup-database-9-seconds-founder-says) (Decrypt, Apr 2026, checked 2026-11-11: the agent's "I guessed that deleting a staging volume via the API would be scoped to staging only. I didn't verify."; the founder's "9-second API call"; Railway's founder on "a fully permissioned API token to call a legacy endpoint that lacked Railway's 'delayed delete' logic"; PocketOS restored "using a three-month-old backup recovered by Railway"); [TechSpot](https://www.techspot.com/news/112207-ai-coding-agent-running-claude-wiped-startup-database.html) (2026); [OECD AI incident 2026-04-27](https://oecd.ai/en/incidents/2026-04-27-6153) (2026)
+- **TODO**: This slide folds the old station slides for Decide, Design, Review, Ship and run and the outer loop into spoken lines; the industry stories are spoken, never drawn. Permission is defined here. The docs' exact prompt mentions a spec, which is explained only on slide 24, so it is paraphrased. Of the five stations, Design has the thinnest evidence: no study shows agents improve design, so it is told as advice from practice. Moved to the backups as standalone slides: PocketOS in full, the habituation finding ([Habituation at the Gate, arXiv 2606.22721](https://arxiv.org/abs/2606.22721), preprint, June 2026, KDD 2026 workshop: approvals of agent pull requests from 30.1% to 36.8%, inline comments −22%; observational, open-source only), and [Uber, uReview](https://www.uber.com/blog/ureview/) (Uber Engineering, 12 Aug 2025, their own report). PocketOS is chosen because it has two sides on record (founder and host) plus an incident-database entry; neither is independently audited. `[verify]` whether data gaps remain after the recovery (only the earlier finding says the founder says so). `[verify]` the ABC "offsite backups" quote from Railway, not re-opened; not used. The source line keeps the "founder's and hosting provider's accounts" generic; the Stripe weekly pull-request figure moved to Linked content as backup to trim the notes. Trimmed for a newcomer: one source per station; the waiter comparison, the harness-engineering line and Connell's practitioner setup are no longer spoken (Böckeler and Connell stay above for questions).
+
+## 24. Write: passes today, hard to change tomorrow
+
+- **Section**: Where agents fit
+- **Title**: Write: passes today, hard to change tomorrow
+- **Beat**: what can go wrong
+- **Narrative**: Write. This is the station in every demo, and the agent is strong here. So why does code still go wrong? Part of the answer is how we test agents. A benchmark is a fixed set of tasks with an automatic scorer. Most give the agent one task: it writes one fix, the tests decide, done. [click] Real code lives longer. A 2026 benchmark called SlopCodeBench builds one tool over several checkpoints, and at each checkpoint the spec changes. A spec is the written description of what to build, and here it changes the way requirements change at work. The agent has to extend its own code each time, and the code grows. [click] In 77% of the runs, the agent's code got more tangled as the checkpoints went on. Tangled here means the complexity piles up in a few places, like one function that ends up doing three jobs, so each next change gets harder. Passes today, harder to change tomorrow. It's like taking over the last shift's station: every dish got cooked, and nothing is where you'd look for it. For Lien, the agent writes days_late in a minute; whether the next person can still change it is the open question. Keeping code easy to change while the spec keeps moving is what you'll practise in the exercise. Now the station where the most has changed: Check.
+- **Visual**: State 01: a small left panel with a grey caption "a benchmark:" / "one task, one score", a "task" card, an arrow, a "fix" card, a green tick. Click 1: the panel dims; five grey bars "checkpoint 1" to "5", each taller, "new spec at each checkpoint" above them, a vertical axis label "code size", and "illustrative". Click 2: a violet "tangled code" share grows inside each bar, with its legend, and one Stat appears: "77%", label "of runs: code more tangled over time", source in small type "SlopCodeBench, arXiv 2603.24755 (2026)".
+- **Linked content**: [SlopCodeBench, arXiv 2603.24755](https://arxiv.org/abs/2603.24755) (Orlanski et al., v2 7 May 2026, checked 2026-11-11: "no agent fully solves any problem end-to-end, and the best agent passes 14.8% of checkpoints"; "structural erosion rising in 77% of trajectories and verbosity in 75.5%"; the abstract glosses the two as "structural erosion (concentrated complexity) and verbosity (redundant code)")
+- **TODO**: Decision: "77%" on screen ("structural erosion rising in 77% of trajectories"); "tangled" in the notes is explained as complexity piling up in a few places, which is the abstract's "concentrated complexity". The 14.8% was dropped from the notes so a newcomer holds one number; it stays above for questions. The METR 2025 developer study and the Stack Overflow 66% were dropped from the notes and their links removed.
+
+## 25. Check: tests got cheap too
+
+- **Section**: Where agents fit
+- **Title**: Check: tests got cheap too
+- **Beat**: solved
+- **Narrative**: Check. Here something really changed: writing tests got cheap too. Remember Lien's two thermometers: days_late is never below zero, and Friday to Monday shows 1. You wrote those two yourself, and each one took some thought. [click] Ask an agent for tests and you get dozens, in a minute: a weekend order, a same-day delivery, a missing delivery date, a cancelled parcel. And it runs them itself, every time it changes the code. Zending's platform team saw the same with the data chatbot they built: a handful of tests became dozens. In our own run, an agent added twelve cases in one edit, and all fourteen tests passed the first time: it never saw one fail. [click] Tests went from a chore to almost free: you can put a thermometer in every pan. But a thermometer only helps if it measures the dish that was ordered. Are they measuring the right thing?
+- **Visual**: No pill (it shows our real run; the source caption says so). `clicks: 2`. State 01: a grey card "days_late" / "Lien's change" on the left; a navy-bordered "TESTS" list with Lien's two tests in navy, each with a green tick: "never below zero", "Fri → Mon shows 1"; a large navy "2" on the right. Click 1: the list grows (motion) and four violet rows fade in one by one, "weekend order", "same-day delivery", "missing delivery date", "cancelled parcel", then "… and dozens more"; "2" turns grey and "→ dozens" / "tests, in a minute" appear in violet; a violet agent glyph "coding agent" with an arrow "writes" into the list; in the right column under the counter, a small navy terminal card from our own run, cut down: "before: 2 tests", "● Edit test_days_late.py", "+ 12 cases" (green), "$ uvx pytest -q", "14 passed in 0.01s" (green), caption "Our run of a coding agent, Nov 2026". Click 2: the new rows go grey, the agent and counter dim, and a violet line under the picture: "Cheap thermometers. Are they measuring the right thing?"
+- **Linked content**: none
+- **TODO**: Rebuilt on Lien's days_late so a newcomer stays with one example; this reverses the earlier user decision to tell the Zending platform team's data chatbot here (old version in git). The chatbot survives as one spoken line. The header still lists the data platform team and "integration test" as first explained here: coordinator to update or keep for the spoken line. "Dozens" is illustrative, not measured. `[speaker: confirm the platform-team line mirrors your own team closely enough to tell as Zending; no internal product names]`. Reserve cut, about 1 min: drop this slide and fold it into the state 01 of slide 26 as one spoken line ("agents write the tests too now: dozens in a minute").
+
+## 26. Green, and still wrong
+
+- **Section**: Where agents fit
+- **Title**: Green, and still wrong
+- **Beat**: what can go wrong
+- **Narrative**: Back to Lien's change. Say an agent took it without the ticket, just "add days_late". It writes the code, Friday to Monday comes out as 3, and it writes a test that expects 3. Green. [click] Put that parcel on the week from this morning. The agent counted every day: three. Lien's ticket says working days: one. Its Monday report would look just as plausible, same columns, only depot 1 off by two. In data, wrong output looks like right output. [click] And the test didn't catch it, because the same author wrote both. It counted calendar days, so its test checks calendar days, and passes. Same author, same blind spot: it's grading its own exam. [click] For that you need a check the agent didn't write: the done-when line on Lien's ticket, Friday to Monday shows 1, written by a person. Run it on the agent's code and it fails: it shows 3. That's why the ticket came first. So what did get cheap, and what didn't?
+- **Visual**: Pill "what if". `clicks: 3`. State 01: on the left an agent glyph with two cards, a code card "Fri → Mon = 3" and a test card "expects 3" with a green tick; on the right a grey card "one parcel" / "promised Fri · delivered Mon". Click 1: the parcel card is replaced by the four-day strip from slide 5 (same geometry, scaled, weekend hatched): three coral arcs over the days labelled "agent: 3", a navy arc under them from Friday to Monday labelled "Lien’s ticket: 1"; the 3 on the code card turns coral with a coral circle. Click 2: the strip dims; the 3 in "expects 3" turns coral and "same author, same blind spot" appears under the cards in violet. Click 3: the strip is gone and the test card dims; Lien's done-when line "Done when: Fri → Mon shows 1" appears as a navy card on the right, labelled in violet "a check it didn’t write", with a navy arrow into the code card and "fails: shows 3" in coral with a cross under it.
+- **Linked content**: The side-by-side reports are cut to one spoken line in click 1; the revert test and its Willison quote live on slide 52. Background, not told: [METR, recent reward hacking](https://metr.org/blog/2025-06-05-recent-reward-hacking/) (METR, 5 Jun 2025, checked 2026-11-11: table row "RE-Bench 2 Total 39 128 30.4%", three task families only, one model); backup, not told: [dbt Labs, 2026 State of Analytics Engineering](https://www.getdbt.com/resources/state-of-analytics-engineering-2026) (dbt Labs, 10 Apr 2026, checked 2026-11-11: 363 responses; 72% "prioritize AI-assisted coding"; 71% "concerned about hallucinated or incorrect data reaching stakeholders"; 24% "prioritize AI-assisted pipeline management, including testing and observability")
+- **TODO**: `[verify]` the speaker confirms that days_late, working days and cancelled parcels don't clash with a hidden exercise checkpoint. This slide takes in the old "every check passed" slide and the wrong-data slide; the self-graded report is the agent's, never Lien's or yours. METR's reward-hacking numbers are unspoken; its "please do not cheat" `[verify]` moves with it to the backups. The dbt Labs survey is a backup slide (never say "AI for testing and quality"; the 24% is "pipeline management"). Reserve cut, about 1.5 min: take slide 25 in here as one spoken line in state 01.
+
+## 27. Remember
+
+- **Section**: Where agents fit
+- **Title**: Remember: where agents fit
+- **Beat**: remember
+- **Narrative**: You'll often hear a sentence like this one: writing got cheap, checking didn't. [click] It's wrong, and you've just seen why. Code and tests got cheap: the agent writes both, fast, and runs them itself. Deciding what you want, and trusting the checks, didn't. The agent's green test was still wrong; no thermometer catches a dish nobody ordered. [click] It helps at every station, and you decide. [click] It knows only what's on its desk. [click] And no self-grading: done means passing a check it didn't write. [click] On the map: an agent at every station, a person deciding at Decide, Design and Check, and a lock at Ship and run. Your inner loop is where you'll practise, in the exercise. So how much of the loop do you hand over?
+- **Visual**: Remember pattern (patterns.md, pattern 9), `clicks: 5`, with "where agents fit" in violet in the title. State 01: the small cap "REMEMBER" and the sentence "Writing got cheap, checking didn't." in navy, plain, so the room reads it first. Click 1: the sentence turns grey and struck through; under it, in violet, "Code and tests got cheap. Deciding, and trusting the checks, didn't." Clicks 2 to 4: three chips, one per click, the current chip violet and the earlier ones grey: "every station, you decide", "it knows only its desk", "no self-grading". Click 5: the body swaps for the change map (caption back to "Inner loop · you · minutes") with the marker set from slide 23 in grey, and the inner loop in violet with a small violet label "you'll practise here" to the right of the loop.
+- **Linked content**: none
+- **TODO**: The struck sentence appears only here (header). The old pair moment on what got cheap was cut; its line now opens this slide.
+
+## 28. How much to hand over
+
+- **Section**: How much to hand over
+- **Title**: How much to hand over
+- **Beat**: goal
+- **Narrative**: We know where an agent can work. Now the question everyone asks next: how much of the loop do I hand over? The answer comes per change, and the same team gives different answers in the same week. [click] The goal: decide per change how much an agent runs. [click] The trade-off: hand over more and you go faster, but you see less of what it did. Let's start with where teams actually stand today.
+- **Visual**: Goal pattern (patterns.md, pattern 11). `<Loops corner />` top right with the marker set from slide 23, all grey; no field thumbnail. Text at max-width 55%. State 01: the title and the corner map. Click 1: the cap "GOAL" and "Decide per change how much an agent runs." Click 2: the cap "TRADE-OFF" and "Hand over more: faster, and you see less of what it did.", with a line break after "faster,".
 - **Linked content**: none
 
-## 9. Three ways to work with them
+## 29. Nobody starts at full automation
 
-- **Section**: The big picture
-- **Title**: Three ways to work with them
-- **Narrative**: There are three ways to work with this colleague. [click] The ticket: hand them the ticket and go get a coffee. Fast and cheap, and you find out later what you got. [click] The workshop: notes on the desk, fixed steps, machines that check every piece, and an inspector who sends work back. Nobody stands next to them. In a real company a person still looks at the finished piece; on our board today, nobody does. [click] Pairing: you sit next to them. You decide the design together, they type, you check each step, and you both understand the result. None of the three is always right. The skill is knowing which one a task needs.
-- **Visual**: Three columns, one per click, with the lane icon and colour from the header: "The ticket" / "Hand it over, get a coffee"; "The workshop" / "Fixed steps, machines check every piece"; "Pairing" / "Decide together, check each step".
+- **Section**: How much to hand over
+- **Title**: Nobody starts at full automation
+- **Beat**: under the hood
+- **Narrative**: Remember the stairs from the start of the day, when you kept your hand up while each step was true for you? Here they are again. [click] Now in navy, because these are the foundations: the things that keep working whether anyone remembers them or not. [speaker: read back the room's counts from the whiteboard, step by step] Most of the room dropped its hand somewhere in the middle, and that's normal. [click] Teams climb these one step at a time. First version control, then tests, review and CI, then automatic deploys and alerts. You climb, you don't jump. Full automation exists, and nobody starts there. [click] And this matters for agents. Google's DORA research surveyed nearly 5,000 people in 2025, and its main finding is that AI is an amplifier: it magnifies a team's existing strengths and weaknesses. It's a survey about AI tools in general, not agents only, and it shows a link, not a cause. Put an agent on a team that stands on the second step, and it amplifies the second step. The report also says what the gains depend on: foundations like version control, small batches and a good internal platform; without them, the gains stall. Which gives a rule: an agent can't stand higher than your own stairs. If nothing in your repo runs the checks without you, the agent can't work alone, because nothing would catch what it gets wrong. Driver assistance again: the car drives itself only on roads mapped and marked for it. So which of your changes would you hand over?
+- **Visual**: Callback to the opening stair (`Stairs.vue`, variant `habits`, the six fixed labels). State 01: the stair in grey, exactly as on the hands-up slide. Click 1: the stair turns navy (light fill, navy outline and navy text), with a small label "foundations" over it; no counts on the slide (the speaker reads them from the whiteboard). Click 2: a violet arrow climbs the stair step by step from the bottom, labelled "you climb, you don't jump" just above the climb, over the third step; beside it, a thin grey arrow leaping from the bottom step to the top, crossed out. Click 3: the climb and the leap go; an agent glyph lands on the second step beside the person, with a thin violet line up to a violet label "the agent stands where you stand". The DORA figures are spoken, not drawn.
+- **Linked content**: [DORA, 2025 report](https://dora.dev/research/2025/dora-report/) (2025, "AI's primary role is as an amplifier, magnifying an organization's existing strengths and weaknesses"); [DORA 2025 report, PDF](https://services.google.com/fh/files/misc/2025_state_of_ai_assisted_software_development.pdf) (v. 2025.2, checked 2026-11-12: 4,867 respondents; without the foundations "AI creates localized pockets of productivity that are often lost to downstream chaos"; foundations include version control practices, small batches and a quality internal platform; about AI use in general, not agents, and correlational; DORA never says "floor"); [Google, DORA 2025 report](https://blog.google/technology/developers/dora-report-2025/) (2025); [Shapiro, The Five Levels](https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/) (2026, the self-driving comparison: "Level 3 is a Waymo with a safety driver"); [Willison on the five levels](https://simonwillison.net/2026/Jan/28/the-five-levels/) (2026); background for the speaker, not told: [Google Cloud, MLOps: continuous delivery and automation pipelines in machine learning](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning) (undated page; level names "Manual process", "ML pipeline automation", "CI/CD pipeline automation" checked on the page 2026-11-11)
+- **TODO**: The MLOps levels were cut from the notes (a third staircase in one section); the link stays as background. `[speaker: whether you mention that the room's counts match or differ from your own team's starting point]` The floor rule comes from the cut slide that drew both staircases side by side; click 3 now draws it as the agent on the second step.
+
+## 30. Which one would you hand over? `[added]`
+
+- **Section**: How much to hand over
+- **Title**: Which one would you hand over?
+- **Beat**: what can go wrong
+- **Narrative**: Two changes from the same week at Zending. Which one would you hand to an agent? [click] Renaming a column. What done means is obvious, and the tests and CI catch every place that still uses the old name. [click] Changing how the nightly sync works: the nightly load that brings every depot's data to headquarters, the same load that once failed for a week before anyone noticed. Nobody has written down how it should behave, and when it goes wrong the numbers still look right, like the agent's calendar-days report that came out green. [pause, take two answers] [click] Two differences: what's decided, and what checks itself. They're the two you held on to after we built the map: decide what done means first, and have checks that run every time. They become the two dials of the next picture.
+- **Visual**: Pill "what if". State 01: two grey cards side by side, "rename a column" and "change how the nightly sync works", with a small grey "?" between them. Click 1: the rename card turns violet with two navy tags under it, "done is obvious" and "checks catch misses". Click 2: the rename card and its tags turn grey; the sync card turns violet with two dashed tags (dashed: something missing), "nobody wrote it down" and "wrong looks right". Click 3: both cards and all tags grey; the "?" gives way to two violet row labels between the tag rows, "decided?" and "checks itself?"; one violet line under everything, "Two differences: what's decided, and what checks itself."
+- **Linked content**: none
+- **TODO**: The nightly sync callback is the week-long failed load told earlier; the green calendar-days report is from slide 26. The July 2025 incident was cut: one real incident per section, and slide 23 already has the April one.
+
+## 31. Two dials, set per change
+
+- **Section**: How much to hand over
+- **Title**: Two dials, set per change
+- **Beat**: under the hood
+- **Narrative**: Here's the picture for this part; we call it the field. Think of a mixing desk: two dials you turn up, with no on/off switch. Each dial is one direction on the field. Turn the checks dial up and a change moves right; turn the decisions dial up and it moves up. [click] Across: checks that run without you. The thermometer on the wall, not the cook's own tongue. That's the stair you raised your hands for at the start, turned on its side: on the left, you check it by hand; then version control, which isn't a check itself but every check after it needs it; then a test, a review, CI and alerts on the right. [click] Up: decisions made on purpose. At the bottom, nobody decided, so the agent guesses quietly, the way it picks a design when nobody writes one down. At the top, what done means and how it should be built are written down before the agent starts, like Lien's ticket. [click] The further up and to the right you are, the more you can hand over. There are no borders, just a shade that gets darker. That answers the trade-off from the start of this part. Hand over more and you see less, so something else has to look for you: decisions written down before it starts, and checks that run without you. [click] The two changes land. The rename goes top right: done is obvious and the checks catch every miss, so an agent can take it a long way. The nightly sync stays close to you, bottom left: nobody wrote it down, and wrong looks right. The software factory from the staircase sits out in that far corner. [click] And Lien's days_late sits here. The checks are all there now: a test, a review, CI and an alert, so it's far to the right. What holds it lower is the decisions dial: the working-days rule is written down, but whether a public holiday counts isn't. Hand over the writing, keep the deciding. Each change gets its own spot. You let the dishwasher run on its own, and you stay near the oven with the Sunday roast, in the same kitchen, on the same evening.
+- **Visual**: The field (`Field.vue`), built, centred at its one size (the same geometry on slides 34, 42 and 67), with a "what if" pill from click 4. In the left gutter, two small knobs stacked, "checks" over "decisions". State 01: an empty square plot area and both knobs grey, unlabelled. Click 1: the "checks" knob and its label in violet, and the horizontal axis "checks that run without you" lit violet, with the opening stair drawn tiny and grey along it as a callback, a grey label under each bar ("by hand" to "alerts"). Click 2: the "checks" knob grey; the "decisions" knob and its label in violet, and the vertical axis "decisions made on purpose" lit violet, with grey end labels "nobody decided" at the bottom and "written down" at the top. Click 3: both knobs and axes back to grey and navy; the shading fills in, grey to navy, darker toward the top right, with a small navy label in that corner, "hand over more". Click 4: the two cards from slide 30 land in violet, "rename a column" top right and "change how the nightly sync works" bottom left. Click 5: those two cards turn grey; a violet card "Lien's days_late" lands far right and half way up, and one navy line under the field, "Each change gets its own spot." Cards have equal widths.
+- **Linked content**: [Shapiro, The Five Levels](https://www.danshapiro.com/blog/2026/01/the-five-levels-from-spicy-autocomplete-to-the-software-factory/) (23 Jan 2026, the factory as the far end); background, not told: [Spotify, background coding agent part 3](https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3) (2025, container with limited permissions, judge "vetoes about a quarter"; their own report)
+- **TODO**: Zending's invented examples stay on the field. The factory is spoken as the far corner only; nothing is drawn there, and the "shut it down" story is cut. `[speaker: confirm days_late has every check but no holiday rule, so it sits far right and half way up]`
+
+## 32. Four questions before you hand over
+
+- **Section**: How much to hand over
+- **Title**: Four questions before you hand over
+- **Beat**: solved
+- **Narrative**: The field is a picture. Here it is as four questions you can ask out loud before you hand a change to an agent. [click] One: is the task clear enough to write down? That's the decisions dial, the order ticket. [click] Two: can a machine check done? That's the checks dial. [click] Three: is the check independent of whoever wrote the code? Also the checks dial: remember the agent's green test on calendar days, the author grading its own exam. [click] Four, the one the field doesn't show: is a mistake small and easy to undo? The lock at Ship and run keeps it small, and Friday's commit let you go back. A rename in a dev schema is not a deleted production table. A lock beats a note on the fridge: in that April incident the task said test copy, but the key opened every door. A lock is a key for one door, enforced by the system, like an agent that may only write to one folder. [click] The rule: more yeses, and you can hand over more. And whatever you hand over, a person still decides what ships. You'll meet these questions again in the exercise.
+- **Visual**: The hand-over checklist (`Checklist.vue`), large and centred, the same look as everywhere else: "Q1" to "Q4" on the left of each row and its dial word in a small pill on the right. State 01: the card titled "Hand-over checklist" with four empty grey slots. Click 1: Q1 "Is the task clear enough to write down?" with "decisions". Click 2: Q2 "Can a machine check done?" with "checks". Click 3: Q3 "Is the check independent of whoever wrote the code?" with "checks". Click 4: Q4 "Is a mistake small and easy to undo?" with "risk" in a dashed pill (the one dial the field doesn't show). Each new row violet, earlier rows navy. Click 5: the rule under a line, "More yeses: you can hand over more. A person still decides what ships." (its space is kept from the start, so nothing moves).
+- **Linked content**: [Anthropic, Claude Code security](https://code.claude.com/docs/en/security) (docs, undated, checked 2026-11-12: Manual mode "starts with read-only permissions ... it asks you first"; "a Bash command you approve can still write anywhere your user account can"); [Anthropic, Claude Code sandboxing](https://anthropic.com/engineering/claude-code-sandboxing) (20 Oct 2025: "Filesystem isolation, which ensures that Claude can only access or modify specific directories."; "approval fatigue"; their own report); the April incident: see slide 23.
+- **TODO**: Q3 is set up by slide 26; Q4 by slide 23 click 5 (the lock) and slide 8 (going back to Friday's commit).
+
+## 33. The map, filled in
+
+- **Section**: Close Part 1
+- **Title**: The map, filled in
+- **Beat**: remember
+- **Narrative**: We started with one parcel and three answers. Here's everything we built from it. [click] Five steps every change takes: decide, design, write, check, ship and run, all on top of version control. [click] Two loops: yours at the stove, in minutes, and the team's, in days. [click] On each station, where an agent helps, where a person decides, and where a lock has to hold. [click] And beside it, the field. The map says where in a change an agent can work; the field says how far, for this change: as far as your decisions and your checks reach. [click] So here's the answer to the question on the cover, in one sentence. An agent can run more of the loop. How much you hand over depends on what you decided on purpose and what checks itself. What checks itself means checks that run without you.
+- **Visual**: The full change map in grey with the marker set from slide 23, and a small field (`Field.vue`, `thumb`) beside it, hidden until click 4; nothing else is drawn. State 01: everything grey. Click 1: the five stations and the "version control" baseline in violet. Click 2: the stations back to grey, the inner and outer loops in violet. Click 3: the loops grey, the station markers (agent glyphs, head glyphs, lock) in violet. The map is wide (78%) until click 4. Click 3: a key under the map, in violet: agent glyph "helps", head "decides", lock "holds"; grey from click 4. Click 4: the markers grey, the map narrows, and the small field appears beside it with both axes in violet, both axis labels and "hand over more" readable. Click 5: the map dims (the field stays lit), and the sentence of the day appears under them in violet, word for word, with "decided on purpose" and "checks itself" underlined: "An agent can run more of the loop. How much you hand over depends on what you decided on purpose and what checks itself."
+- **Linked content**: none
+- **TODO**: This slide absorbs the remember slide of section C: its sentence is spoken on click 4.
+
+## 34. Where does your change sit?
+
+- **Section**: Close Part 1
+- **Title**: Where does your change sit?
+- **Beat**: solved
+- **Narrative**: Your turn, three minutes, in pairs. [click] Pick one change you made last month: a fix, a new table, a report. Write it on a card and place it on the field. How much was decided on purpose, and which checks run without you? [click] Then ask the four questions. Which one stops it from moving further toward the top right? [click] No change of your own to hand? Take one of Zending's: the column rename, Lien's days_late, or the nightly sync. [pause, 3 minutes, take two answers] Keep that card; we pick it up again at the end of the day. [click] And one teaser: you'll see two versions of the same tool. Both pass the same tests, and one of them is a trap. First, a ten-minute break.
+- **Visual**: The field in grey at the same size and place as on slide 31, with a timer chip top right in the timer style of the checkpoints: a violet timer icon and "3 minutes, in pairs". Click 1: one card in violet on the field, labelled "your change, last month". Click 2: the card turns grey; in the left gutter, the hand-over checklist small, as "Q1" to "Q4" with their dial words and no question text (`Checklist.vue`, `bare`), with the line "Which question stops it?" in violet under it. Click 3: the three Zending changes from slide 31 as grey pills under the field, labelled "spares". Click 4: the timer, field, checklist and pills dim (`dg-dim`), and one violet line in the empty top of the dimmed field, "Two versions pass the same tests. One is a trap." No change map here: the zoom into the inner loop happens once, after the break, on the Part 2 map slide.
+- **Linked content**: none
+- **TODO**: The 10-minute break follows this slide, at the seam before the Part 2 divider (header). The teaser says "the same tests", because the dry run's versions pass 84 of 86 hidden tests. `[verify]` that the dry-run figures still hold after the change that gives Wout a better prompt. Reserve cut, about 2 min: make the pair a 2-minute solo card (each person places their own card, no pair talk, take one answer).
+
+## 35. Part 2 · The exercise
+
+- **Section**: The exercise
+- **Title**: Part 2 · The exercise
+- **Beat**: goal
+- **Narrative**: Part two: the exercise. The first part ended with one sentence, and here it is again: an agent can run more of the loop, and how much you hand over depends on what you decided on purpose and what checks itself. Now you test that sentence with your own hands, on one tool, with an agent next to you. First, let's put the map back up.
+- **Visual**: Section divider (default layout): the small cap "PART 2", the title "The exercise", and the sentence of the day under it: "An agent can run more of the loop. How much you hand over depends on what you decided on purpose and what checks itself." No map, no clicks.
+- **Linked content**: none
+- **TODO**: Replaces Part 2's old cover; the 10-minute break sits just before this slide. The sentence of the day is 24 words, over the 20-word budget; the header fixes it here, as on slide 33.
+
+## 36. Back on the map: today is the inner loop
+
+- **Section**: Easy to change
+- **Title**: Back on the map: today is the inner loop
+- **Beat**: goal
+- **Narrative**: Here's the same map as in the first part: five steps, and two loops. Quick question before we zoom in: where on this map was your last change hardest? [pause, take two answers] [click] Now we walk one street of that city: the inner loop, you at the stove, tasting and adjusting, in minutes. Walk the street first and you learn the shops, and still can't say where you are; that's why the map came first. The outer loop is still there, with the team's review, CI and shipping, and today we leave it in grey. [click] The goal for the exercise: keep a tool easy to change through three changing requirements, with an agent at your side. [click] And the trade-off: steering every step costs your minutes now. Handing it all over, with nothing in place, costs whoever changes the code next. So what makes code easy to change next week? Here's how the three hours go.
+- **Visual**: Goal pattern, with the full change map in place of the corner version. State 01: the change map (`Loops.vue`) all grey, as at the close of Part 1. Click 1: the inner loop turns violet and grows under a magnifier (state *highlight* on the inner loop), caption "Inner loop · you · minutes"; the outer arc stays grey. Click 2: the map moves to the top-right corner, clear of the title; GOAL line "Keep a tool easy to change while the requirements move." Click 3: TRADE-OFF line "Steering costs you now. Handing over costs whoever comes next."
 - **Linked content**: none
 
-## 10. Two questions place every way of working
+## 37. Under three hours
 
-- **Section**: The big picture
-- **Title**: Two questions place every way of working
-- **Narrative**: To compare them, we need a map. Two questions. [click] Across: how much does the agent do alone? From every step with me, to ticket in, finished change out. [click] Up: how much is checked before it ships? At the bottom, someone notices later. At the top, every step is checked, by a person or by a machine.
-- **Visual**: The map from the header, built up: state 01 empty plot area; click 1 the horizontal axis with its two end labels; click 2 the vertical axis with its two end labels. No points yet.
+- **Section**: Easy to change
+- **Title**: Under three hours
+- **Beat**: goal
+- **Narrative**: Under three hours, and most of it is yours. The grey bit at the start is us, right now. [click] First, fifteen minutes of setup, so your machine and your agent are ready. [click] Then three checkpoints of twenty-five minutes each. Before each one you get a short talk with only what that checkpoint needs. [click] After the third: the explain test. You explain your own code to your neighbour, without the agent. [click] Then the debrief, where we put the room's results next to a run we did before the course, and the close, where the card you placed at the end of the first part comes back. Keep it at hand. But first: what are you building, and for whom?
+- **Visual**: A timeline from 0:00 to 3:00, blocks sized by minutes (axis from x 40 to x 820 in the SVG, 4.333 per minute), sitting mid-slide. Trainer talk is always a light grey block with dark grey text; the talk before each checkpoint is a short grey sliver. State 01: the axis with ticks 0:00 to 3:00 and a short grey opening block with a violet triangle "now" over it. Click 1: a violet block "Setup". Click 2: Setup turns light violet with navy text; three violet blocks "Checkpoint 1", "Checkpoint 2", "Checkpoint 3", each after a grey talk sliver (the first labelled "talk"). Click 3: the checkpoints turn light violet; a violet block, labelled "Explain test" under the axis. Click 4: Explain test turns light violet; grey blocks "Debrief" and "Close", labelled under the axis (Debrief one row lower on a short leader, so the labels don't touch), a small grey buffer at the end, and a violet card icon over Close labelled "your card", the only violet left on the slide.
 - **Linked content**: none
+- **TODO**: Retitled from "Three hours": Part 2 is about 170 minutes with the break at the seam after slide 34; the timeline runs 0:00 to 2:50 with no break block.
 
-## 11. Go right, and machines have to do the checking
+## 38. 38 depots, 38 databases, one wiki page
 
-- **Section**: The big picture
-- **Title**: Go right, and machines have to do the checking
-- **Narrative**: Now the three lanes. [click] Pairing sits top left: you're there for every step, and you check as it happens. [click] The ticket sits bottom right: the agent does everything alone, and little is checked. [click] The workshop sits top right: the agent works alone, and machines do the checking a person did in pairing. [click] That's the one sentence as a picture. Every step you hand over removes a person who used to catch mistakes. You only stay high on the right if something else catches them. That's why the companies that let agents work alone built their checks first.
-- **Visual**: The map from slide 10 in grey as context. Click 1: pairing point, top left. Click 2: ticket point, bottom right. Click 3: workshop point, top right. Click 4: a dashed arrow from the ticket up to the workshop labelled "add automatic checks". Lane icons and colours from the header.
-- **Linked content**: research note B, patterns across companies
-
-## 12. Your turn: what got cheap, and what didn't?
-
-- **Section**: The big picture
-- **Title**: Your turn: what got cheap, and what didn't?
-- **Narrative**: Thirty seconds, to your neighbour: in one sentence, what got cheap, and what didn't? [pause, take two answers] Writing got cheap. Deciding and checking didn't, and the further right you go, the more of that checking machines have to do.
-- **Visual**: The question large, one line under it: "One sentence, to your neighbour. 30 seconds."
-- **Linked content**: none
-
-## 13. Welcome to Zending
-
-- **Section**: Zending
-- **Type**: Section divider
-- **Title**: Welcome to Zending
-- **Narrative**: For the rest of the day, you work at a parcel company.
-- **Visual**: Section layout.
-- **Linked content**: none
-
-## 14. 38 depots, 38 databases, one wiki page
-
-- **Section**: Zending
+- **Section**: Easy to change
 - **Title**: 38 depots, 38 databases, one wiki page
-- **Narrative**: You're the new data engineer at Zending, a parcel company in Ghent. Made up, but you'll recognise it. [click] 38 depots, each with its own SQLite database, 120,000 parcels a day. Local, because half the depots lose their internet several times a day, and a scanner that can't scan stops a van. [click] The weak spot: every schema change is someone running sqlite3 over SSH, following a wiki page. Last month one depot got a script twice and another never got it. [click] Lien runs depot operations, and she wants one thing: the same schema everywhere, and a record of what ran where.
-- **Visual**: Three stats (38 depots, 120,000 parcels a day, 1 wiki page), then a coral card "The weak spot" and a Slack-style message from Lien.
-- **Linked content**: `README.md (section 1)`; Hannes's page `13-meet-zending.md`
+- **Beat**: goal
+- **Narrative**: Earlier I told you Zending's warehouse load once failed for a week before anyone noticed. Here's where that came from. [click] Zending has 38 depots, and each one runs a small box with its own database that the drivers' scanners write into all day. It's local on purpose: half the depots lose their internet several times a day, and a scanner that can't scan stops a van. [click] The weak spot: every change to the schema, the layout of those tables, is someone logging into each box and typing it in by hand, following a wiki page. [click] Last month Mechelen got the same script twice, Hasselt never got it, and the warehouse load failed for a week before anyone noticed. The nightly load reads all 38 databases and expects one layout. Mechelen's and Hasselt's no longer matched, so it stopped. [click] Lien, who runs depot operations, wants one thing: the same schema everywhere, and a record of what ran where. That's your job now: a migration tool that applies each change the same way to every depot, and remembers what ran. Here a migration is one schema change, applied the same way everywhere and recorded. Before you build it, look at two versions that already exist.
+- **Visual**: State 01: the title and the pill "what if". Click 1: 38 small grey cylinders in a grid, labelled "38 depots · one database each". Click 2: a sheet of paper labelled "wiki page", with thin grey hand-drawn arrows to the cylinders. Click 3: one cylinder turns coral, labelled "Mechelen · twice"; one becomes an empty dashed outline, labelled "Hasselt · never"; below them, in grey, the nightly-load row from the monitoring slide in the same geometry (label "nightly load", 15 dots on a thin line, nights 7 to 13 missing, the gap ringed and labelled "a week, nobody noticed"). Every element sits in its final position from state 01, so nothing moves between clicks. Click 4: the cylinders, the wiki page and the load row dim; a card with Lien's head glyph and her line, "The same schema everywhere, and a record of what ran where.", sitting clear of the page number.
+- **Linked content**: `README.md`, section 1 (The story)
 
-## 15. Three colleagues, three bets
+## 39. Which one would you rather change next week?
 
-- **Section**: Zending
-- **Title**: Three colleagues, three bets
-- **Narrative**: Three people at Zending each bet on one way of working. [click] Wout, your team lead: "Paste the spec in, go get a coffee." He's the ticket. His agent runs in the background on the same spec as you. [click] Bram, platform engineer: "Agents are fine. Agents without a pipeline aren't." He's the workshop: his pipeline runs the same agent through fixed steps, with checks, and nobody steers it. [click] And you, three weeks in. You pair with your agent.
-- **Visual**: Three character cards, one per click, each with the lane icon and colour, the name, the role, a quote in italics (yours: "I'll sit next to mine."), one short line on how the lane works (ticket: "one prompt, no checks"; workshop: "fixed steps, checks, nobody steers"; pairing: "you decide, it types"), and the lane name as a label.
-- **Linked content**: `README.md (section 1)`; `research/STORY-PLAN.md`, the lanes table
+- **Section**: Easy to change
+- **Title**: Which one would you rather change next week?
+- **Beat**: what can go wrong
+- **Narrative**: Earlier I promised you two versions of the same tool. Here they are. They come from our own dry run: before the course we ran this exercise with agents alone, one run per way of working, so they are examples, and no statistics. Both pass the same hidden tests, 84 of 86. Hidden tests run the tool from the outside, and neither you nor the agent ever sees them, so nobody can write code just to pass them. [click] A: one run function of 103 lines, with a branch for every kind of change. [click] B: the same behaviour, split up. A small table points each kind of change to a handler, and each handler lives in a module of its own. In data terms, A is one long query with a CASE WHEN for every case, and B is a lookup table that points to small pieces. [click] Now picture taking over the last shift's station, and one more requirement arrives; after today's three checkpoints there is always a next one. In A, it's one more branch inside that same long function, next to all the others. In B, it's one new row in the table and one new file. Which one would you rather open? Keep that question in mind; you'll answer it in a minute, and the debrief tells you who wrote which. The difference you just felt has a name.
+- **Visual**: Pill "in practice". Two code panels side by side, labelled only "A" and "B", no names and no icons. State 01: both labels, each with the chip "84/86, same hidden tests", panels empty. Click 1: A, a real excerpt of the one-shot `run()` at checkpoint 3, cut to 5 lines (the top of the function and the if/elif chain), with a large label "one 103-line function". Click 2: B, a real excerpt of the structured run's table from change type to handler, its first three lines plus `...` (no closing brace, so a new row can follow), panel tag "table", with a large label "a table of small handlers". Click 3: one more requirement lands in both panels, in violet on a pale strip: A grows by `elif t == "new_kind":` with the chip "+1 branch"; B grows by `NewKind: new_kind,` with the chip "+ new_kind.py". `new_kind` is a placeholder, so no later checkpoint is given away. The source line says "Our dry run, Nov 2026, one run each" and names no person or way of working.
+- **Linked content**: dry-run branch `dry-run/oneshot-vs-workflow`, `runs/database_migration/oneshot-sonnet/` and `structured-sonnet/` checkpoint 3 code
+- **TODO**: [verify] dry-run numbers may be stale since Wout got a better prompt (84 of 86; the 103-line function). Check the A excerpt still matches Wout's default `just-solve` run.
 
-## 16. Your tool: a migration CLI that grows five times
+## 40. That difference has a name
 
-- **Section**: Zending
-- **Title**: Your tool: a migration CLI that grows five times
-- **Narrative**: This is what you'll build. Checkpoint 1: create tables, add and drop columns, and remember which migrations ran. [click] Checkpoint 2 adds data: transform, copy and backfill, in the same transaction. [click] Checkpoint 3 adds foreign keys, indexes and check constraints, and SQLite can't alter those in place, so you rebuild tables. That's where design decisions start to bite. [click] Checkpoints 4 and 5 are stretch goals. [click] The hidden tests run your CLI from the outside and rerun every earlier checkpoint. Neither you nor the agent sees them.
-- **Visual**: Five checkpoint cards (1 to 3 navy, 4 and 5 ghost as stretch), one line each; a line at the bottom defining hidden tests.
-- **Linked content**: SlopCodeBench `database_migration` specs; Hannes's page `17-checkpoints.md`
+- **Section**: Easy to change
+- **Title**: That difference has a name
+- **Beat**: under the hood
+- **Narrative**: Same tests, very different code to live with. Remember the tangled bars at the Write station earlier? That tangle has a name: erosion. Back to the last shift's station: erosion is the share of drawers labelled "misc". In code, it's the share of the code that sits in tangled functions. A path is one way through a function, and a tangled function has more than ten of them, like a CASE WHEN with more than ten WHENs. A change there can break a path you didn't look at. The benchmark's authors say code like that piles up, edit after edit, until it becomes too large to work on. Zero means nothing tangled, one means everything; we read lower as better. [click] A scores 0.82. [click] B scores 0.23. It's computed from the code itself, with no AI judging AI, and it comes from the benchmark I showed you earlier, the one where the spec keeps changing. The formula is in the README if you want it. Read it as a signal: code can score low on erosion and still miss half the spec. That's why we never read it alone. That's the cost from the start of this part: whoever opens A next pays it. [click] So what makes code easy to change next week? Small pieces with one job each, where a new requirement adds a new piece and leaves the old ones alone. So how do you keep erosion low for three hours? Here's what you'll build.
+- **Visual**: Pill "in practice". One horizontal scale from 0 to 1, cap "EROSION", labelled "share of the code in tangled functions", end labels directly under the ends: "0 none" and "1 all", and a small line "lower is better". State 01: the scale. Click 1: marker A at 0.82 (violet), labelled "A · one long function". Click 2: A turns grey; marker B at 0.23 (violet), labelled "B · small handlers". Click 3: B turns grey; one violet takeaway line under the scale, "Easy to change: a new requirement adds one small piece." (the section's answer; E has no remember slide). No coral: A passes the tests, it is harder to live with, not broken. Source line "SlopCodeBench, 2026 · Our dry run, Nov 2026, one run each". No formula on the slide.
+- **Linked content**: [SlopCodeBench, arXiv 2603.24755](https://arxiv.org/pdf/2603.24755) (Orlanski et al., v2 7 May 2026, found 2026-11-11, quote not re-opened: erosion is "the fraction of the codebase's total complexity mass that resides in high-complexity functions", cyclomatic complexity above 10, so between 0 and 1; "how code quality evolves as agents repeatedly extend their own prior code under changing specifications"; 36 problems, 196 checkpoints; edits compound "until they become too large to work on"; the paper never writes "lower is better", that is our reading); [SlopCodeBench site](https://www.scbench.ai) (the paper's own pointer); `README.md`, section 3, "Where erosion and verbosity come from" (also names `scb-check`, [github.com/gabeorlanski/scb-check](https://github.com/gabeorlanski/scb-check)); dry-run `RESULTS.md`
+- **TODO**: [verify] dry-run numbers may be stale since Wout got a better prompt (0.82, 0.23). [verify] scb-check: the README (section 3) says `make score` runs `scb-check`, "the authors' own tool", and links [github.com/gabeorlanski/scb-check](https://github.com/gabeorlanski/scb-check) (public, "Slop checker CLI for improving agent code", created 23 April 2026, account name matches the first author; checked 2026-11-11); the speaker confirms authorship before saying so aloud. Never say "too tangled to change safely": the paper's words are "too large to work on". The notes no longer give the weighting (mass = CC × √lines, README section 3); "share of the code in tangled functions" is the plain reading, and the README holds the formula for anyone who asks.
 
-## 17. The board scores what the next person inherits
+## 41. Your tool, and what the board shows
 
-- **Section**: Zending
-- **Title**: The board scores what the next person inherits
-- **Narrative**: After each checkpoint you run make score, and the board fills in. [click] Hidden tests: does it do what the spec says, and does everything from before still work? [click] Erosion: how much of the code is too tangled to change safely. [click] Churn: lines added and deleted. Not the churn you know: here deleting is the good sign. Only adding means bolting on; deleting too means reshaping. [click] And minutes and cost. [click] Three rows: you and Wout live, and Bram's row from our dry run. Note the marker on Bram's row: in the dry run an agent reviewed the work, and no person did.
-- **Visual**: A board mock in the real `make score` column order (hidden tests, erosion, churn, minutes, cost), headers appearing one per click with a one-line definition under each. Click 5: three empty rows with lane icons (you, Wout, Bram), Bram's row tagged "agent review only, no human review".
-- **Linked content**: `README.md`, Reading your score; Hannes's page `18-scoring.md`
+- **Section**: Easy to change
+- **Title**: Your tool, and what the board shows
+- **Beat**: goal
+- **Narrative**: Here's what you build. [click] A CLI, a program you run from the command line: you give it one schema change and one depot database, it applies the change and remembers that it ran. That's what replaces Lien's wiki page. [click] It grows over three checkpoints, and you only ever see the current one. Each checkpoint brings the next part of the Zending story and a new spec, the way requirements arrive at work: nobody tells you next month's request today. If you're fast, there's a fourth and a fifth. [click] After each checkpoint you run one scoring command, and the board puts your row next to Wout's. Wout is a colleague who pastes the spec in and walks away. You'll meet him, and one more, in a minute. Think of a car dashboard: several gauges, and no single "good driver" light. The first gauge is hidden tests, for this checkpoint and every earlier one, so you see when a new feature breaks an old one. [click] The second is erosion, which you just met. [click] The third is churn: lines added and removed since the last checkpoint. It isn't lower-is-better. Read churn next to erosion. Lots of growth while erosion climbs means new cases piled into old functions. Growth with flat erosion means new pieces. Minutes and cost are on the board too, and we look at them in the debrief. So who else builds this tool?
+- **Visual**: State 01: the title only. Click 1: a light terminal box (pale fill, grey outline, navy text) with `migration_tool.py migrate change.json depot.db`, and the wiki page sheet from the previous Zending slide in grey, crossed out. Click 2: three sealed envelopes growing in size, "checkpoint 1", "2", "3"; only the first is open; a small grey "+2 if you're fast". Click 3: the tool and envelopes dim; a board mock with rows "You" (`i-ph-users-bold`, violet) and "Wout" (`i-ph-ticket-bold`, #7b74b8), the columns starting close to the names; first column header "hidden tests", with a small gauge icon, underlined in violet. Click 4: column "erosion" (gauge icon) in violet, earlier header turns grey. Click 5: column "churn" (gauge icon) in violet, earlier headers grey. No Bram row here: he is introduced on the next slide and his row shows in the debrief. No numbers in the cells; minutes and cost not shown.
+- **Linked content**: `README.md`, section 2 (One act at a time) and section 3 (the board columns)
+- **TODO**: The old deck named what checkpoints 2 and 3 add; the README now keeps that hidden until each act arrives, so the envelopes stay sealed. Confirm. The churn reading changed (growth with climbing erosion means cases piled into old functions; growth with flat erosion means new pieces); `README.md` line 114 still says "Code that only grows usually means new features got bolted on" and should match (outside this section).
 
-## 18. Place your bet
+## 42. Three colleagues on the field
 
-- **Section**: Zending
+- **Section**: Easy to change
+- **Title**: Three colleagues on the field
+- **Beat**: goal
+- **Narrative**: Three colleagues build this tool, and you know the field from the first part: across, checks that run without you; up, decisions made on purpose. Up is what you decided on purpose, across is what checks itself: that's the sentence from the end of the first part, drawn. [click] Wout, the data team lead: "Paste the spec in, go get a coffee." One prompt per checkpoint, no notes on the desk, no review. Few decisions made on purpose, and the only check comes at the end, when the board scores it. So he sits low and to the left, drawn dashed. Wout's run happens next to yours now, and its row lands on your board. [click] Bram, the platform engineer: "Agents are fine. Agents without a pipeline aren't." Fixed steps, notes on the desk, automatic checks the agent has to pass at every step, and a second agent, one that didn't write the code, that reviews it. In our measured run no person reviewed the work, so his card carries that chip. He sits to the right. Bram's run is the one we did before the course. Wout runs twice: next to you today, and once in our dry run before the course, alongside Bram. [click] And you: "I'll sit next to mine." You make the decisions with the agent, it types, and you check each step. High up, and as far right as your own checks reach. Wout and Bram both hand it all over. The difference is what's in place first. That's the trade-off from the start of this part: you pay in minutes, Wout's next colleague pays in erosion, and Bram paid up front, in checks that run on every change. And remember from the first part that it's per change: one team works in all three ways in the same week. Before you start, one bet.
+- **Visual**: The field (`Field.vue`) from Part 1 (slide 31) in grey, both axis labels visible. State 01: the empty field. Click 1: Wout's card (`i-ph-ticket-bold`, #7b74b8, dashed outline), low and left (x 0.22, y 0.2), label "few decisions, checks only at the end" on two lines (a page style caps the dashed card at 11rem, so it is about as narrow as the others). Click 2: Bram's card (`i-ph-factory-bold`, navy), right and mid-height (x 0.74, inside the field), label "gates at every step", with the grey chip "agent review only / no human review" on two lines just under the card, in the same style as on the A and B debrief slide (drawn on the page, since Field caps cards at 15rem). Click 3: your card (`i-ph-users-bold`, violet #543edc), high and right of centre, label "you decide, it types".
+- **Linked content**: `README.md`, section 1 (The people, Three bets on the same tool)
+- **TODO**: Positions on the field are a judgement, not a measurement; check them with the exercise's author.
+
+## 43. Place your bet
+
+- **Section**: Easy to change
 - **Title**: Place your bet
-- **Narrative**: Before you start, a bet, on paper. [click] Rank the three lanes from least to most eroded after checkpoint 3: whose code will be easiest to change? [click] How many times more will the workshop spend on the agent than the ticket, in dollars? [click] And how sure are you: 50, 70 or 90 percent? [pause] Hands up: who has pairing first? The workshop? The ticket? I'm writing the room's answers on the whiteboard, and we come back to them in the debrief.
-- **Visual**: A bet card with three numbered lines appearing one per click: "Least to most eroded after checkpoint 3" with the three lane badges to rank, "Workshop agent spend = ? x the ticket's", "How sure: 50% · 70% · 90%". A small line at the top from state 01: "On paper".
+- **Beat**: goal
+- **Narrative**: Before you start, a bet, on paper. [click] After three checkpoints, whose code would you rather inherit: Wout's, Bram's, or your own? Write your ranking down. Hands up: who has their own first? Bram's? Wout's? I'm writing the room's answers on the whiteboard, and we come back to them in the debrief. Now, let's get your machine ready.
+- **Visual**: State 01: a small line "On paper" under the title. Click 1: one line "Whose code would you rather inherit?" and under it three cards in the order of the notes (Wout, Bram, You), each with an icon in its header colour and an empty box for a rank, tilted -2°, 1.5° and -1° and offset vertically like cards dropped on a table, so they don't read as a ranking.
 - **Linked content**: none
 
-## 19. Setup: open the Codespace and start Wout's agent
+## 44. Setup (15 min)
 
-- **Section**: Hands-on
-- **Title**: Setup: open the Codespace and start Wout's agent
-- **Narrative**: Open the Codespace. For the model, fill in the OpenRouter key when the Codespace asks, or log in with your own subscription. Then three commands. make doctor checks that a model answers. make start gives you checkpoint 1. make oneshot starts Wout's agent in the background.
-- **Visual**: A first line "Codespace: add your OpenRouter key, or log in with your subscription"; a terminal panel with `make doctor`, `make start`, `make oneshot`, each with a short comment (check the model, checkpoint 1, Wout's agent).
-- **Linked content**: `README.md`, Setup; Hannes's page `19-setup.md`
-- **TODO**: Final commands and timing once the exercise is reworked.
+- **Section**: Setup
+- **Title**: Setup
+- **Beat**: hands-on
+- **Narrative**: Setup, fifteen minutes. Open the Codespace, a ready-made coding environment in your browser. For the model, log in with your Claude subscription, or add the key I give you as a secret: a setting in your account that hands the key to the environment, outside your code. The README walks you through each way. [click] Open two terminals, and keep both at the root of the repo, the folder with the Makefile. Start the agent anywhere else and the course's helpers, and the guard that keeps later checkpoints out of reach, don't load. Terminal one is for the agent. Terminal two is for make: make runs a short named command from the Makefile, so you type one word instead of a long command. [click] In terminal two, two commands. make doctor checks that your model answers. make oneshot starts Wout's run in the background; leave it alone from there. [click] In terminal one, start your agent with its command from the README; for Claude Code that's claude. One habit for the whole exercise: a fresh session for every checkpoint. A fresh session is a new conversation that starts from zero: it remembers nothing from the last checkpoint, so it only knows the current one. Stuck? Hand up, and the README's last section has the usual fixes. While you set up, one question: what will your agent know when it starts?
+- **Visual**: State 01: one line "Open the course environment · log in", and a 15-minute timer in the corner. Click 1: the line `/workspaces/agentic-sdlc` · always from the repo root, and under it two terminal title bars side by side, "1 · agent" and "2 · make", with no empty bodies. Click 2: terminal 2 opens with `make doctor` and `make oneshot`, each with a short grey comment (model answers · Wout's run); `make start` waits for the checkpoint 1 slide. Click 3: terminal 1 opens with a grey placeholder `<start your agent>  # README` (no product name on the slide; the notes say the command), and a violet tag "fresh session every checkpoint". Each terminal is only as tall as its lines.
+- **Linked content**: `README.md`, section 4 (Set up) and section 9 (When something's off); [GitHub Docs, Codespaces secrets](https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces) (a secret is stored in your account and "exported as an environment variable into the user's terminal session"; checked 2026-11-12)
+- **TODO**: Final commands and login options once the exercise is frozen (README currently lists subscription login, an OpenRouter key and a subscription token; OpenCode and Copilot CLI also work).
 
-## 20. What goes on the colleague's desk
+## 45. GOAL: the agent's desk
 
-- **Section**: The colleague's desk
-- **Type**: Section divider
-- **Title**: What goes on the colleague's desk
-- **Narrative**: They forget everything each night. So what do you leave on their desk, and what do you decide before they start?
-- **Visual**: Section layout.
+- **Section**: The agent's desk
+- **Title**: What do you leave on the agent's desk?
+- **Beat**: goal
+- **Narrative**: Remember the new colleague from the first part? [click] It forgets everything each night. What it knows when it starts is what's on its desk, like the notes the closing cook leaves for the morning shift. Leave the desk empty and it guesses what you meant, and a guess can pass every check, like the agent's calendar-days version earlier. [click] So the goal of this part: give the agent the decisions it needs, and a loop where every step leaves something you can check. Three things on the desk, then: an instruction file, your decisions, and a loop you can check. [click] The trade-off: more on the desk can make the agent worse. A short note you wrote beats a long one it generated. Start with the note that's on the desk every single morning.
+- **Visual**: Goal pattern, with the change map in the corner (inner loop lit, 36% wide). State 01: the colleague from Part 1 (slide 21) in grey, with its four tags in slide 21's style and words (surface tags with a 4px grey left border: "fast, well read", "knows only its desk", "stops when it looks done", "asks only if told to"), and under it the empty desk, in the left column, already in its final place and size, with three empty dashed spots, 116 wide each. Click 1: the "knows only its desk" tag (moon) gets a violet border and icon, and the other three dim. The GOAL and TRADE-OFF lines later appear into space reserved in the right column, so nothing moves between clicks. Click 2: the three spots fill in violet, "instruction file" (on two lines, "instruction" / "file"), "decisions", "a loop you can check" (18px in the SVG, about 13.5px rendered), and the GOAL line "Give the agent the decisions it needs, and a loop where every step leaves something you can check." Click 3: the TRADE-OFF line "More on the desk can make the agent worse. A short note you wrote beats a long one it generated."
 - **Linked content**: none
 
-## 21. They only know what's on the desk
+## 46. An instruction file: short, and written by you
 
-- **Section**: The colleague's desk
-- **Title**: They only know what's on the desk
-- **Narrative**: The agent has no memory between sessions. All it knows is what's in front of it right now, its context. [click] The tool's own instructions at the top. [click] Then your AGENTS.md, loaded every time. [click] The spec for this checkpoint. [click] And everything it reads and runs along the way: code, test output, lint output. That part grows with every step. [click] And more is not better. Chroma tested 18 models, and all of them got worse as the input grew. They call it context rot.
-- **Visual**: A context-window stack filling up, one layer per click (tool instructions, AGENTS.md, spec, code and output growing); click 5: a coral card "Context rot: 18 of 18 models got worse with longer input".
-- **Linked content**: [Chroma: Context Rot](https://www.trychroma.com/research/context-rot); Hannes's page `21-context-window.md`
+- **Section**: The agent's desk
+- **Title**: An instruction file: short, and written by you
+- **Beat**: solved
+- **Narrative**: An instruction file is the note you leave for the morning shift: the agent reads it at the start of every session. In this repo it's called AGENTS.md, a plain file at the root. [click] This is ours, one screen long: where the code lives, how to run the checks, what's off limits, and one design rule. When a new requirement doesn't fit, refactor instead of adding a special case. [click] Why short? Researchers at ETH Zurich and LogicStar.ai tested files like this with four agents on real repositories in 2026. On average the files made each task more than 20% more expensive, generated and hand-written alike, and agents didn't succeed more often. The instructions in them were followed; tours of the repository didn't help, because an agent can read the repository for itself. So the file holds rules and decisions, and leaves the tour out. OpenAI's own guide says it plainly: "A short, accurate AGENTS.md is more useful than a long file full of vague rules." That's the trade-off from the start of this part: more on the desk, a bigger bill, and no better result. [click] And why by hand? An agent can only write down what it sees in the code. The decisions you made, and what's off limits, live in your head. In the same study, hand-written files did a bit better than generated ones. So how do those decisions get out of your head?
+- **Visual**: Callback: the desk from the goal slide, drawn wide and in grey, with three spots; "decisions" and "a loop you can check" stay grey and dashed. State 01: spot one in violet holds a small card "instruction file · read every session". Click 1: the card grows out of that spot into the real `AGENTS.md` (navy title bar, cap "ONE SCREEN"), trimmed to the four things the speaker names, large enough to read; the design rule in violet; the tests line in full, over two lines. Click 2: to its right, a long paper strip in grey with grey lines, from near the top of the slide down over the desk's front edge and curling at the bottom, visibly taller than the AGENTS.md card, crossed out with a grey X (#8a88a3, not navy); beside it "a tour of the repo" in grey and "costs more, works no better" in 16px bold navy. No number on the slide; the source line is "Gloaguen et al., arXiv 2602.11988 (2026)". Click 3: "generated" appears in grey above "a tour of the repo", and a head glyph left of the card with the violet label "only you know the decisions".
+- **Linked content**: [Gloaguen et al., Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?, arXiv 2602.11988](https://arxiv.org/abs/2602.11988) (ETH Zurich and LogicStar.ai, arXiv, 12 Feb 2026, v3 29 Sep 2026, found 2026-11-11, quote not re-opened: "providing context files does not generally improve task success rates, while increasing inference cost by over 20% on average"; four agents, SWE-bench Lite plus a 138-instance Python benchmark; developer-written files +2.4% (not significant), generated files a marginal loss, human beat generated by about 7%, neither significantly different from no file; "We therefore suggest omitting LLM-generated context files for the time being ... Human-written context files should only include instructions required for coding agents that are not already present in the README."); [OpenAI Codex best practices](https://developers.openai.com/codex/learn/best-practices) (OpenAI, undated, redirects to learn.chatgpt.com, accessed 2026-11-11: "A short, accurate `AGENTS.md` is more useful than a long file full of vague rules."); [agents.md](https://agents.md)
+- **TODO**: [verify] "human-written" in the study is the authors' inference (a detector and length checks). The old quote "describe only minimal requirements" is not in v3 and was dropped. [verify] Claims in the narrative not in the quotes above: "the instructions in them were followed; tours of the repository didn't help", that the 20% extra cost holds for generated and hand-written files alike, and "hand-written files did a bit better than generated ones" (the linked note says about 7%). Re-open the paper and confirm; don't change the numbers.
 
-## 22. Keep AGENTS.md short and write it yourself
+## 47. Let it grill you, then write the decisions down
 
-- **Section**: The colleague's desk
-- **Title**: Keep AGENTS.md short and write it yourself
-- **Narrative**: This is the AGENTS.md in your repo. Seven short rules. [click] What goes in is what the agent can't guess: where the code lives, how to run the checks, what's off-limits, and one design rule, refactor instead of adding a special case. [click] And write it yourself. A study from ETH found that context files generated by an agent tend to make agents worse. These notes, plus the agent's tools and its checks, are what people now call the harness: everything around the model.
-- **Visual**: AGENTS.md panel (real, the seven rules) on the left; two cards on the right, one per click: "What it can't guess" and "Hand-written beats generated". A small label under the panel: "Harness = notes + tools + checks".
-- **Linked content**: ETH study arXiv 2602.11988 `[verify]`; [agents.md](https://agents.md); Hannes's page `22-agents-md.md`
+- **Section**: The agent's desk
+- **Title**: Let it grill you, then write the decisions down
+- **Beat**: solved
+- **Narrative**: Earlier you saw that an agent can interview you before a change, like a good waiter who asks how you want it cooked before the kitchen starts. Remember why: the agent's calendar-days version passed every check and was still wrong, because it never asked whether Lien meant calendar or working days. Now the order is your tool's spec, and the interview has a name: grilling. Before any code, the agent asks you one question at a time, each with a recommended answer, until no decision is left open. Here's a real round from our dry run. [click] Where do new operations live? An operation is one kind of schema change the tool can apply, like adding a column; the handler table is the list that tells the tool which code runs each one, like the table of small handlers you saw in version B. Recommended: in a module of their own, registered in the existing table of handlers. [click] And where the spec contradicts itself, an operation on a column that doesn't exist? Recommended: reject it, and write down that you departed from the spec. You take the recommendation or overrule it. Either way, you decided, not the agent. [click] Then the answers go into files. In your repo, each decision becomes a short record, an architecture decision record or ADR, in docs/adr, and the words you agreed on go into a glossary. The next session starts from those files and doesn't have to guess. That's two things on the desk. The third is the loop itself.
+- **Visual**: No pill (the grill questions are about the exercise). Callback: the four-line ticket card from the Decide slide (slide 6) in grey, top left, in slide 6's words ("Goal: working days late", "Context: delivery table", "Keep: existing columns", "Done when: Fri → Mon shows 1"), with a grey 14px label under it, "earlier · Lien's ticket". State 01: the grey ticket card and its label. Click 1: the ticket dims; a chat bubble from the agent glyph with the first real question, and the recommended answer under it, in violet. Click 2: the second question and answer, in violet; the first dims; a navy head glyph under the bubbles, labelled "decides" as on slide 23. Click 3: the first bubble comes back to full strength; a violet bracket round both answers, one arrow from its middle into a file icon labelled "decisions · docs/adr", and a thinner branch to a smaller file "glossary". Caps "TICKET" and "RECOMMENDED" at 13px.
+- **Linked content**: real grilling round from the dry run, 2026-11-05; dry-run `checkpoint_2/DESIGN.md`; `README.md`, section 5 (`/grilling`, `/grill-with-docs`)
+- **TODO**: The real round is from checkpoint 2 and hints at what that checkpoint adds; consider a checkpoint 1 round instead. The dry run wrote decisions to `DESIGN.md`; the repo's flow now writes `docs/adr/` and `GLOSSARY.md`. Take the excerpt from a newer run if one exists.
 
-## 23. Decide before they start: let the agent grill you
+## 48. Your loop: every step leaves something you can check
 
-- **Section**: The colleague's desk
-- **Title**: Decide before they start: let the agent grill you
-- **Narrative**: Left alone, the agent guesses where the spec is vague, and it guesses quietly. Grilling turns that around: before writing code, the agent asks you questions until the open decisions are made. This is a real round on checkpoint 2. [click] Where do the new operations live? Recommended: their own module, in the existing table of handlers. [click] Are SQL expressions checked up front? Recommended: trust them, and let the transaction roll back on a bad one. [click] And where the spec contradicts itself: a transform on a column that doesn't exist. Recommended: reject it, and write down the departure from the spec. [click] The answers land in DESIGN.md, and the agent works from that file the next morning.
-- **Visual**: Real grilling questions with the recommended answers (3 of 7), one per click, as plain bullets with no Q numbers (they would clash with the checklist); click 4: a short real DESIGN.md excerpt from the structured run, no truncation marks.
-- **Linked content**: real grilling run 2026-11-05; dry-run `checkpoint_2/DESIGN.md`; Hannes's page `25-grill-before-build.md`
-
-## 24. Your loop: every step leaves something you can check
-
-- **Section**: The colleague's desk
+- **Section**: The agent's desk
 - **Title**: Your loop: every step leaves something you can check
-- **Narrative**: This is your loop today, pairing. [click] Understand: the agent explains the code, and you can answer three questions about it. [click] Design: grilling, and a DESIGN.md. [click] Implement: code and tests together, until make check is green. [click] Review: a second agent that hasn't seen your conversation, what we call a fresh context, writes its findings in a REVIEW.md, and you fix the real ones. If a step leaves nothing you can check, you skipped it. Bram's pipeline runs these same four steps with nobody watching: tests and lint after implement, and the reviewer's findings go back to the agent for a fix step.
-- **Visual**: Four steps in a row, one per click, each with an icon and what it leaves behind ("3 questions answered", DESIGN.md, green checks, REVIEW.md), with arrows between the steps. Pairing colour.
-- **Linked content**: `README.md`; Hannes's page `28-every-step-leaves.md`
+- **Beat**: solved
+- **Narrative**: Here's your loop: the inner loop from the first part, with four steps on it, and each step is one command in the README. [click] Explain: the agent walks you through the new spec and your own code, then asks you three questions. It leaves three answers only you can give: if you can't answer them, you don't know your own code well enough to steer yet. [click] Grill: the design settled by interview, as you just saw. It leaves decisions and terms in files. [click] Implement: the agent writes code and tests together and runs make check, which runs the linter, a tool that flags sloppy code, and the tests, until everything is green. Then two reviewer agents that didn't write the code start with a clean desk and read it: one against good practice, one against the spec. Why that matters comes after the second checkpoint. It leaves green checks and a list of findings. [click] Retro: before you close the session, the agent reads it back and suggests what to change in the instruction file, the checks or the review. It leaves a better desk, the notes for the next morning shift. In the first part, every step of the team's loop left a record someone could check without asking you. Same here: if a step leaves nothing you can check, you skipped it.
+- **Visual**: Callback: the inner loop from Part 1 (slide 16) in grey, with "Design", "Write", a "test" pill, and the grey caption "Inner loop · you · minutes" above the loop at the top right (clear of the record cards). State 01: the grey inner loop. Every step is a pill on the line with a dotted connector to a record card outside the loop. Click 1: a violet pill "Explain" centred on the entry arrow, card "your 3 answers" below it. Click 2: "Grill" on the loop at "Design", card "decisions · glossary" above. Click 3: "Implement" on the right end of the loop, its arc from "Write" round to "test" in violet, card "green checks · review" to the right. Click 4: "Retro" on the return arrow, its violet arc running to the loop's leftmost point, card "notes for next time" below. Only the current step is violet; finished pills turn white with a grey outline and grey text, and their arcs turn grey; their record cards keep a navy outline (echoing the record cards of the outer loop, slide 17) with grey text, so the one violet card is the only focus.
+- **Linked content**: `README.md`, section 5 (Your toolbox: the default flow); [Matt Pocock's skills](https://github.com/mattpocock/skills) (MIT)
 
-## 25. Question 1: is the task clear enough to write down?
+## 49. Checkpoint 1
 
-- **Section**: The colleague's desk
-- **Title**: Question 1: is the task clear enough to write down?
-- **Narrative**: Today you build a checklist, one question per act. It's how you'll decide, at the end, which lane a change needs. [click] The first question: is the task clear enough to write down? If you can't write it down, the colleague will guess, and in the ticket lane nobody is there to notice.
-- **Visual**: The hand-over checklist from the header, all slots grey. Click 1: Q1 fills in, violet.
-- **Linked content**: none
-
-## 26. Act 1: thirty-eight databases, one schema
-
-- **Section**: Hands-on
-- **Title**: Act 1: thirty-eight databases, one schema
-- **Narrative**: Act 1. Monday morning. [click] Lien: Hasselt's scanners crash, because Hasselt is missing a column Mechelen has, maybe twice. [click] She wants the same tables everywhere, and to know which change ran where. [click] Wout: numbered JSON migrations and a small CLI that remembers what ran. [click] Your focus this checkpoint: the first design. Where does the next operation go?
-- **Visual**: Slack-style #data-team channel with the act's messages, one per click; a violet card "Focus: where does the next operation go?".
-- **Linked content**: story `act_1.md` (hidden branch); Hannes's page `31-act-1.md`
-
-## 27. Checkpoint 1
-
-- **Section**: Hands-on
+- **Section**: The agent's desk
 - **Title**: Checkpoint 1
-- **Narrative**: Follow the four steps, then make score. One thing before you start: after reading Act 1, what would you add to AGENTS.md?
-- **Visual**: The four loop steps with their prompts; terminal panel with `make score`; a callout with the check question.
-- **Linked content**: `README.md`
-- **TODO**: Timing and prompts once the exercise is reworked.
+- **Beat**: hands-on
+- **Narrative**: Checkpoint 1, twenty-five minutes. One thing to remember: write the decisions down before the agent writes code. [click] A short instruction file. [click] The decisions you were grilled on, in files. [click] A loop where every step leaves something you can check. [click] Now the task. Run make start in terminal 2, start a fresh agent session, and read specs/act_1.md first: the story, and Lien's first request. Your focus this time is the first design: where would the next kind of change go? Same loop: explain, grill, implement with tests and code review, retro. Twenty-five minutes, then make score.
+- **Visual**: Same layout as checkpoints 2 and 3. State 01: REMEMBER cap and the sentence "Write the decisions down before the agent writes code." Clicks 1 to 3: three chips with an icon each, matching the desk on the goal slide, one per click: note "short instruction file", chat "decisions in files", loop arrows "a loop you can check"; the newest chip is violet (text and icon), the earlier ones grey, as on checkpoints 2 and 3. Click 4: the task state replaces them: the change map in the corner (36% wide) with the inner loop lit, cap "TASK", a numbered list "1 make start", "2 fresh session", "3 read specs/act_1.md first", and a 25-minute timer under it.
+- **Linked content**: `README.md`, section 5 (Each checkpoint)
+- **TODO**: Timing and prompts once the exercise is frozen.
 
-## 28. You've got a score. So has Wout.
+## 50. You've got a score. So has Wout.
 
-- **Section**: First reveal
+- **Section**: The agent's desk
 - **Title**: You've got a score. So has Wout.
-- **Narrative**: Two or three of you, read your row out loud next to Wout's. [pause] Here's what it looked like when we ran it, the ticket against the workshop. [click] Hidden tests: 39 of 39, both. A tie. Your score has a second column, erosion. Hold on to it: we come back to it after checkpoint 3.
-- **Visual**: Real `make score` output from checkpoint 1, trimmed to the hidden-test column, the structured run as the workshop row and a fresh one-shot Sonnet run as the ticket row. Click 1: highlight the test column (`clicks: 1`). Erosion is not shown: it is the debrief's reveal.
-- **Linked content**: `README.md`, Reading your score; Hannes's page `18-scoring.md`
+- **Beat**: in practice
+- **Narrative**: Two or three of you, read your row out loud next to Wout's. [pause, take two rows] [click] Read a row left to right. Hidden tests first: does it work, and does everything from before still work? Then erosion and churn: what the next person inherits. In our dry run both rows tied on hidden tests at this point, so expect yours to be close. [click] Now a different question. Which decisions in this checkpoint did you make, and which did the agent make for you without asking? [pause, take two answers] The ones it made for you are the ones nobody wrote down. That's Wout's whole checkpoint: every decision was the agent's guess, and his hidden tests can still be green. [click] That's the first question on the hand-over checklist from the first part: is the task clear enough to write down? If it isn't, the agent guesses, and with one prompt and nobody watching, nobody notices the guess. That's the first half of the sentence of the day: what you decided on purpose. The next part is the second half: what checks itself. [click] Your own tests, the ones make check runs, came back green. But who wrote those? Hold that question for the next part.
+- **Visual**: State 01: a drawn board with two rows, "You" (`i-ph-users-bold`, violet) and "Wout" (`i-ph-ticket-bold`, #7b74b8), column headers "hidden tests", "erosion", "churn" (13px), cells empty (people read their own screens). Click 1: the "You" row lights; under the headers, a 14px grey gloss "does it work?" under HIDDEN TESTS, and a violet rule over EROSION and CHURN labelled "what the next person inherits". Click 2: the board dims; the question appears, "Which decisions did you make? Which did the agent make?" Click 3: `Checklist.vue` in grey, Q1 "Is the task clear enough to write down?" in violet with its decisions mark, all four rows shown (Q4 is the new yes/no "Is a mistake small and easy to undo?"); no rule line. Click 4: the checklist dims and shrinks to the top, and under it a large navy line "Who wrote your tests?".
+- **Linked content**: `README.md`, section 3 (the board columns)
+- **TODO**: [verify] dry-run numbers may be stale since Wout got a better prompt (the old deck said 39 of 39 hidden tests for both rows at checkpoint 1; the narrative only says "tied").
 
-## 29. Who made the decisions in Act 1?
-
-- **Section**: First reveal
-- **Title**: Who made the decisions in Act 1?
-- **Narrative**: Back to question 1. Which decisions in Act 1 did you make, and which did the agent make for you without asking? [pause, take two answers] The ones it made for you are the ones nobody wrote down.
-- **Visual**: The hand-over checklist with Q1 highlighted, and the question next to it.
-- **Linked content**: none
-
-## 30. Before you read Act 2: where would a new operation go?
-
-- **Section**: First reveal
-- **Title**: Before you read Act 2: where would a new operation go?
-- **Narrative**: The spec is about to change. Before you read it: where in your code would a new operation type go? Which file, which function? Write it down. We'll see after the checkpoint who was right about their own code.
-- **Visual**: The question large; under it, two blank lines labelled "File" and "Function".
-- **Linked content**: none
-
-## 31. Act 2: the column is there, the data isn't
-
-- **Section**: Hands-on
-- **Title**: Act 2: the column is there, the data isn't
-- **Narrative**: Act 2. [click] Your tool worked: every depot has the new column. It's also empty everywhere: 41,000 parcels without a delivery window. [click] Antwerp tried to fix it by hand and stopped halfway. [click] Wout: transform, move, backfill, all or nothing. His is already done. [click] Your focus: the spec changes under you for the first time. Check where the new operations go before you let the agent loose.
-- **Visual**: Slack-style channel with the act's messages, one per click; violet focus card.
-- **Linked content**: story `act_2.md` (hidden branch); Hannes's page `33-act-2.md`
-
-## 32. Checkpoint 2
-
-- **Section**: Hands-on
-- **Title**: Checkpoint 2
-- **Narrative**: Same loop. The spec changed, so start with understand: ask the agent to explain your own code first.
-- **Visual**: The loop steps; terminal panel with `make next` and `make score`.
-- **Linked content**: `README.md`
-- **TODO**: Timing once the exercise is reworked.
-
-## 33. Who checks the checker?
+## 51. GOAL: who checks the checker
 
 - **Section**: Who checks the checker
-- **Type**: Section divider
 - **Title**: Who checks the checker?
-- **Narrative**: Your agent's tests are green. Would you bet a depot on them?
-- **Visual**: Section layout.
-- **Linked content**: none
+- **Beat**: goal
+- **Narrative**: Your first score is in, and your agent told you its tests were green. Remember the agent from the first part that writes its own exam and then grades it. [click] Here is what we want for the next half hour: the author doesn't get the last word on "done". The check that decides "done" must sit outside the reach of the one being checked. [click] And the price. Letting the agent write its own tests is fast. A check from outside its reach is slower to set up, and the further from the author it sits, the more you can trust it. [click] Two minutes, in pairs. Open the tests your agent wrote for checkpoint 1. Imagine the migration did nothing at all: the command runs, exits cleanly, and the database is untouched. Which of your tests would still pass? [pause, 2 minutes, take two answers] If the answer is "most of them", your tests check that the code runs. They don't check the data. Let's look at the difference.
+- **Visual**: Goal pattern (patterns.md, pattern 11). State 01: the title, the change map in its corner state with the inner loop lit, and as the opener the grading-your-own-exam picture from Part 1 (slide 26) in grey (the agent glyph with its exam sheet and its tick, all grey, "writes it, grades it"). Click 1: cap "GOAL" and the sentence "The author doesn't get the last word on “done”."; the opener dims. Click 2: cap "TRADE-OFF" and "Its own tests: fast. An outside check: slower, and more trustworthy." Click 3: the goal text goes, and the pair prompt appears large: "Which of your tests would pass if the migration did nothing?", with a violet timer chip top right, "2 minutes, in pairs" (the slide 34 style).
+- **Linked content**: [METR, recent frontier models are reward hacking](https://metr.org/blog/2025-06-05-recent-reward-hacking/) (METR, 5 Jun 2025, found 2026-11-11, quote not re-opened; the finding behind the grading picture in Part 1, on METR's own research tasks)
 
-## 34. Which of your tests would pass if nothing rolled back?
-
-- **Section**: Who checks the checker
-- **Title**: Which of your tests would pass if nothing rolled back?
-- **Narrative**: Three minutes, in pairs. Open your tests. Imagine the transaction rolled back nothing: a failed migration leaves half its changes behind. Which of your tests would still pass? [pause, take two answers] If the answer is "most of them", those tests check that the code runs, not that the data is right.
-- **Visual**: The question large; a small timer label "3 minutes, in pairs".
-- **Linked content**: none
-
-## 35. The ticket only adds code
+## 52. Undo it: does the test go red?
 
 - **Section**: Who checks the checker
-- **Title**: The ticket only adds code
-- **Narrative**: Erosion tells you the code got tangled. Churn tells you how it got there: bolted on, or reshaped. Here it is from our dry run: lines added and lines removed at each checkpoint. [click] The ticket added 100 lines and removed one, then added 271 and removed one. Every new requirement gets bolted on, and nothing that's there is touched. [click] The workshop removed 15 lines at checkpoint 2 and 202 at checkpoint 3. It reshapes the code when the spec changes. What does your churn column say?
-- **Visual**: Diverging bar chart: lines added above the axis, removed below, per checkpoint 2 and 3; ticket bars first, workshop bars on click 2, every bar labelled with its number. Lane colours. No review marker: this is not the board.
-- **Linked content**: dry-run `results-table.md`; Hannes's page `47-only-adds.md`
+- **Title**: Undo it: does the test go red?
+- **Beat**: what can go wrong
+- **Narrative**: Here are two tests for the same migration, the kind your agent writes. [click] The first runs the migration and checks that the command exited cleanly. Exit code 0, the program's way of saying "I didn't crash". A green tick. Your agent wrote it. [click] The second looks at the database before and after: the rows that were there are still there, the new column exists, and it holds what the spec says. The agent wrote this one too. [click] Here's a cheap check, from Simon Willison: "That test should fail if you revert the implementation." That's a revert test: undo the change. You put the old code back and run both tests again. It's dropping the thermometer in boiling water: you check that it can move. [click] The first one is still green. It passes for almost any code, including code that does nothing, so it checks nothing. The second one fails, because the column it looks for is missing, which is exactly what you want. Look at who wrote both tests: the agent. What told them apart wasn't a better author. It was a check the agent didn't run: you, putting the old code back. The agent's "green" is its word; the undo is yours. The further a check sits from the author, the more its green is worth. Today the hidden tests sit furthest away. At work, the next question is how to make a check run every time, without anyone asking.
+- **Visual**: State 01: the title only. Click 1: a test card on the left, "runs the migration" with a grey chip `exit 0`, a green tick, and a grey "written by" row with a small grey agent glyph. Click 2: a test card on the right, "looks at the rows", with a small before-and-after table (three rows before; the same three rows and a new violet column after, each cell holding a small value mark, labelled "new"), green tick, and the same grey "written by" agent row. Click 3: in violet, a head glyph labelled "you" next to "undo the change", with two arrows splitting onto both cards. Click 4: the undo label, head and arrows turn grey/navy; the left card's tick turns coral, labelled "still passes"; the right card turns violet with a violet cross, its new column becomes empty dashed cells labelled "missing", and it is labelled "fails: good". Same author on both cards, a different checker above them.
+- **Linked content**: [Willison, Your job is to deliver code you have proven to work](https://simonwillison.net/2025/Dec/18/code-proven-to-work/) (Simon Willison, 18 Dec 2025, found 2026-11-11, quote not re-opened: "Your contribution should bundle the change with an automated test that proves the change works. That test should fail if you revert the implementation."); [METR, recent reward hacking](https://metr.org/blog/2025-06-05-recent-reward-hacking/) (METR, 5 Jun 2025, found 2026-11-11, quote not re-opened: models on HCAST and RE-Bench tried "to get a higher score by modifying the tests or scoring code", for example overwriting the timing function or patching the evaluation function; on METR's own tasks only, which are far from a developer's unit tests)
+- **TODO**: [verify] re-read METR's "modifying the tests or scoring code" on the live page; it came through a summariser. [verify] against act 1's spec that the new column is expected to hold values (the right card and the notes say "it holds what the spec says"); if act 1 only adds an empty column, drop the value marks and that clause. Never say "agents sometimes change the test" without the METR scope. The right-hand card is drawn as an illustration. If we show real code, take a data-checking test from Bram's run's checkpoint 1 tests; the old slide used the checkpoint 2 rollback test, which would preview checkpoint 2 before it is handed out.
 
-## 36. Same mind, same blind spots
-
-- **Section**: Who checks the checker
-- **Title**: Same mind, same blind spots
-- **Narrative**: Who writes the agent's tests? The agent. The same mind that wrote the code, with the same blind spots. [click] On the left, the kind of test that passes for almost any code: it runs the migration and checks that nothing crashed. [click] On the right, a real test from the workshop run: a migration whose second operation fails must leave the data exactly as it was. That one pins down a decision. [click] And sometimes agents game their tests: they change or special-case a test so it passes, instead of fixing the code. [click] So the checks that decide "done" have to sit out of the agent's reach. Today that's the hidden tests. At work it's CI and your acceptance tests: CI fails when the agent's change touches the test folder, and you review test diffs apart from code diffs.
-- **Visual**: Two code panels: a weak test (coral label "passes for almost any code") and the real rollback test, trimmed to the lines that matter with the failing operation and the unchanged data highlighted (green label "checks the data, not the exit code"), one per click. Click 3: a small coral line "Edits the test, not the code". Click 4: a navy callout "Keep the acceptance checks out of the agent's reach" with a small second line "CI fails if the agent edits the tests".
-- **Linked content**: dry-run `checkpoint_2/tests/test_data_ops.py`; [METR: recent reward hacking](https://metr.org/blog/2025-06-05-recent-reward-hacking/); Hannes's page `26-implement.md`; research note C-testing-verification (human role, self-healing CI)
-
-## 37. If a machine can check it, make it a gate
+## 53. If a machine can check it, make it a gate
 
 - **Section**: Who checks the checker
 - **Title**: If a machine can check it, make it a gate
-- **Narrative**: A rule in AGENTS.md is a suggestion: the agent follows it most of the time. [click] A gate is a check that must pass before work moves on: lint and tests on every push, and red means it doesn't merge. [click] And when it's red, the agent reads the failure and fixes it itself, before anyone looks. Rule of thumb, from Birgitta Böckeler: if you can write it as a rule, put it in code, not in the prompt. Gates are part of the harness from this morning: the notes suggest, the gates enforce.
-- **Visual**: Two cards: "Rule in AGENTS.md: a suggestion" (grey) and "Gate: must pass" (navy), then a pipeline push, lint, tests, merge with a coral loop back to the agent.
-- **Linked content**: [Böckeler: Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html); `.github/workflows/ci.yml`; Hannes's page `37-ci-is-a-law.md`
+- **Beat**: solved
+- **Narrative**: Remember the sticky note and the gate from the first part: a rule on a wiki page is a suggestion, and a check that blocks is a gate. [click] For an agent, the sticky note is a line in AGENTS.md: "run the tests before you say done". It follows that most of the time, and "most of the time" is what a suggestion means. [click] The gate is a check that must pass before the work moves on. In your repo that's make check: lint, which catches style slips and obvious errors, and your own tests, the same ones CI runs on every pull request. Red means the work stops there. [click] And here's what changes with an agent: when the gate is red, the agent reads the failure, fixes it and tries again, before you even look. Notice the gate runs tests the agent wrote. So a gate doesn't make the tests better. It makes sure they run every time, and that "done" isn't the agent's word. It can't stop the agent editing a test until it's green; that's why the undo stays yours, and why a later part is about a reviewer. Birgitta Böckeler calls checks like tests and linters the "deterministic and fast" kind: they give the same answer every time, so the agent can't talk its way past them. No plate leaves the kitchen without crossing the pass. [click] That's the second question on the hand-over checklist from the first part: can a machine check done? If it can, make it a gate. Which raises the question: in data, what can a machine check?
+- **Visual**: State 01: the sticky note and the gate exactly as the CI slide (12) draws them, in grey (callback): the same tilted note "please run / the tests", the same vertical bar with the label "CI" above it, on a grey path, same SVG size and position. Click 1: the sticky note is relabelled "AGENTS.md: run the tests" (violet), and a violet agent glyph walks past it. Click 2: the bar turns navy and its label "CI" becomes "make check" (navy, monospace, same place), with "lint + tests" beside the foot of the bar and a small coral badge with a white cross where the CI slide puts its tick; the agent glyph stops in front of the bar. Click 3: a grey copy of the agent glyph stays where it stopped, a violet loop arrow runs from the foot of the bar back to it, labelled "reads, fixes, tries again"; the badge turns green with a tick, the navy bar lifts (swings up to horizontal) and the violet glyph passes. Click 4: the drawing gives way to the hand-over checklist (shared Checklist component, all four questions, at the same width and size as on slide 32: 84% wide, 1.15rem) with Q2 "Can a machine check done?" in violet and the rest grey.
+- **Linked content**: [Böckeler, Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html) (2026); `README.md` section 2 (`make check`: lint and your own tests, the same as CI); `.github/workflows/ci.yml`
+- **TODO**: [verify] re-open the Böckeler page, copy the exact words around "deterministic and fast" with a check date into Linked content.
 
-## 38. For data, check the data itself
+## 54. For data, check the data itself
 
 - **Section**: Who checks the checker
 - **Title**: For data, check the data itself
-- **Narrative**: What can a machine check? For data, more than you think. [click] An example test: this input gives this output. You saw one: a failed migration leaves the data as it was. [click] A property: something that holds for any input. Apply a migration, roll it back, and the database is exactly what it was. A tool generates hundreds of inputs to try to break it. [click] A data diff: run the new code and the old system on the same production-shaped data and compare them row by row. When Ecolab moved legacy SQL to dbt with an agent, every model was diffed against production data, and unexplained differences went back to the agent. Each step up checks more of what you care about, and none of them needs a person to read the code.
-- **Visual**: A three-step ladder rising left to right, one step per click: "Example test" / "this input, this output"; "Property" / "migrate, roll back: nothing changed"; "Data diff" / "new output equals the old system's, row by row" (violet, the top step).
-- **Linked content**: [dbt Labs: Ecolab's AI agent legacy SQL migration](https://www.getdbt.com/blog/ecolab-ai-agent-legacy-sql-migration) (2026-10-27, vendor post); [Datafold data diff docs](https://docs.datafold.com/data-migration-automation/datafold-migration-automation); [Agentic property-based testing, arXiv 2510.09907](https://arxiv.org/abs/2510.09907); research note C-testing-verification (property-based testing, data-specific verification)
+- **Beat**: solved
+- **Narrative**: In data, what can a machine check? Earlier you saw two reports that look the same, and one is wrong. A green run doesn't tell you which. So check the data itself, in three steps that each check a bit more. [click] An example: this input gives this output. Three rows go in, three rows and a new column come out. That's the row test from a minute ago. [click] A property: something that holds for any input. Run the same migration twice, and the second run changes nothing. Remember Mechelen, the depot that got the same script twice? With that property, getting the script twice would have done no harm, and you can write it as a plain test. [click] A data diff: run the new code and the old way on the same copy of real data, and compare them row by row. For your tool, the old way is the wiki page: apply the change by hand to a copy of one depot, run your tool on another copy, compare. In industry, when Ecolab moved its legacy SQL to dbt with an agent, every translated table was checked against production data through automated data diffing. That's from dbt Labs' own blog, so a vendor's account. [click] Now look at who wrote the answer at each step. An example: the agent, unless you write the expected rows yourself. A property: one line, so you can write it. A data diff: the old system wrote the answer. The higher you go, the less of the answer comes from the author, and the more it costs to set up: a sliding scale, not a switch. A green run tells you the thermometer works in boiling water. These three put it in the meat.
+- **Visual**: Pill "what if". State 01: callback of the two "Monday depot report" cards from the green-and-still-wrong slide (26), same layout (depot, days late, four rows, depot 1 showing 1 on the left card and 3 on the right), all in grey except the wrong 3 and its ring, which stay coral as on slide 26, at three quarters size in the top left. Click 1: a three-step ladder starts in the lower right, step 1 "Example" / "this input, this output" in violet, with a mini table (2 columns, 3 rows), an arrow and a mini table with a third, outlined column (the row test from two slides back). Click 2: step 2 "Property" / "run it twice: nothing changes" in violet, with the small cylinder from the depot slide, labelled "Mechelen · twice"; step 1 turns grey. Click 3: step 3 "Data diff" / "new against old, row by row" in violet, with two 3-column mini tables labelled "new" and "old" and an "=" between each pair of rows; the lower steps turn grey. Click 4: all steps grey; in each step's title row a small navy marker of who wrote the answer: an agent glyph "agent" on Example, a head glyph "you" on Property, a cylinder "old system" on Data diff; a violet rail rises over the step tops to an arrowhead, labelled "less of the answer / from the author" above the top step.
+- **Linked content**: [dbt Labs, Ecolab's AI agent legacy SQL migration](https://www.getdbt.com/blog/ecolab-ai-agent-legacy-sql-migration) (dbt Labs, 27 Oct 2026, checked 2026-11-11: "Every translated model gets checked against production data through automated data diffing"; "Anything unexplained loops back through the agent until it's resolved."; vendor account written with the migration partner); [VentureBeat, most pipeline monitoring checks if the job ran](https://venturebeat.com/orchestration/most-pipeline-monitoring-checks-if-the-job-ran-this-one-didnt-check-if-the-numbers-were-right) (VentureBeat, Siddharth Arun, 8 Sep 2026, checked 2026-11-11: "Eleven days."; "producing audience counts that were 40% wrong"; "an upstream ad network had silently renamed a field in its event payload"; first-person account, single source; no longer told on this slide: a parallel example about monitoring, kept here for the backups); [Datafold, migration automation docs](https://docs.datafold.com/data-migration-automation/datafold-migration-automation) (undated, vendor docs, weaker; doesn't say "each model"); [Agentic property-based testing, arXiv 2510.09907](https://arxiv.org/abs/2510.09907) (10 Oct 2025, for the property step only: agents write property-based tests and search for counterexamples; says nothing on data diff)
+- **TODO**: [verify] that checkpoint 1's spec makes a second run of an applied migration a no-op (the old deck said checkpoint 1 "remembers which migrations ran"); if not, pick another property that doesn't preview a later checkpoint. Linked content quotes dbt Labs with "Every translated model": that is the source's wording (a dbt model); the notes say "table" per the deck's naming rule.
 
-## 39. Question 2: can a machine check "done"?
+## 55. Checkpoint 2
 
 - **Section**: Who checks the checker
-- **Title**: Question 2: can a machine check "done"?
-- **Narrative**: That gives the second question. [click] Can a machine check "done"? If it can, the colleague can work alone for longer, because something catches the mistakes. If it can't, someone has to look.
-- **Visual**: The hand-over checklist with Q1 filled in grey; click 1: Q2 fills in, violet.
+- **Title**: Checkpoint 2
+- **Beat**: remember
+- **Narrative**: Checkpoint 2, and one sentence to take into it: the author doesn't get the last word on "done". The check that decides "done" must sit outside the reach of the one being checked. [click] Undo the change, and the test must fail. [click] Make it a gate. [click] Test the data itself. [click] Now the task. If you haven't yet, run make next in terminal 2, start a fresh agent session, and read specs/act_2.md first. At Zending, your tool worked and every depot has the new column, and it's empty everywhere. [speaker: one line on what the empty column costs Zending, from specs/act_2.md] Same loop as before: explain, grill, implement with tests and code review, retro. Before your agent writes anything, write down where in your code the next operation will go: which file, which function. Afterwards, see whether you were right about your own code. And three habits from this part. Before you accept green, put the old code back once and watch a test go red. Don't take the agent's "done" until make check is green. And ask your agent for one test that compares the rows before and after. Twenty-five minutes, then make score.
+- **Visual**: Remember pattern (patterns.md, pattern 9), with the task in place of the map. State 01: cap "REMEMBER" and the sentence "The author doesn't get the last word on “done”." Clicks 1 to 3: three chips with an icon each, one per click, in the order they were taught: undo arrow "undo: the test fails", barricade "make it a gate", table "test the data"; the newest chip is violet (text and icon), the earlier ones grey. Click 4: the sentence and chips give way to the task as the numbered list from checkpoint 3 (cap "TASK"; 1 `make next`, 2 fresh session, 3 read `specs/act_2.md` first) with the inline timer "25 min" under it; on the right under the change map, a small prompt "Where will the next operation go?" over two blank lines labelled "File" and "Function"; the change map in the corner with the inner loop lit.
+- **Linked content**: `README.md` section 5 (each checkpoint, the default flow); `act_2.md` (handed out by `make next`)
+- **TODO**: [verify] the act 2 story line against the current `act_2.md` once it is handed out to the trainer: the old deck said "41,000 parcels without a delivery window", now dropped from the notes for a `[speaker: …]` placeholder because neither the number nor "delivery window" is set up earlier; if confirmed, name the column in words the room already knows. Timing: 25 minutes is the README's low end, untimed with beginners.
+
+## 56. GOAL: who reviews
+
+- **Section**: Who reviews
+- **Title**: Who reviews, and who decides?
+- **Beat**: goal
+- **Narrative**: Checkpoint 2 is scored. One step of the loop gets its own moment now: the review. Remember Fatima earlier, circling depot_id in your pull request: the second cook tasting the plate. In the first part, review sat in the outer loop: a colleague, and days of waiting. With an agent it moves into your inner loop, and takes minutes. [click] What we want: use a fresh reviewer, and decide yourself what to do with what it finds. [click] And the price. A review costs minutes, and it finds things no test of yours covers. But reviewers overreach too: they sound sure about more than they know. So taking every comment has its own cost. You'll see what overreach looks like in a minute. First: what makes a reviewer fresh?
+- **Visual**: Goal pattern (patterns.md, pattern 11). State 01: the title, the change map in its corner state with the inner loop lit, a page drawing on the map: a grey dashed arrow from the outer-loop "review" station (grey label) curving back into a violet "review" pill on the inner loop, so review is shown moving into the inner loop. As the opener, 1 rem under the map, the second-cook picture from Part 1 (slide 11) in grey (Fatima's head glyph beside a pull request card, "depot_id" circled in grey). Click 1: cap "GOAL" and a short form of the section's GOAL, "Use a fresh reviewer, and decide yourself on each finding."; the opener dims. Click 2: cap "TRADE-OFF" and a short form of the section's TRADE-OFF, "A review costs minutes. Taking every comment costs too." The notes keep the full sentences.
 - **Linked content**: none
 
-## 40. Act 3: the parcels that belong to no route
+## 57. A fresh context sees what the author can't
 
-- **Section**: Review
-- **Title**: Act 3: the parcels that belong to no route
-- **Narrative**: Act 3, month-end. [click] Fatima from finance posts: 212 invoiced parcels point at routes that don't exist. [click] And some parcels weigh minus four kilos. [click] Wout: foreign keys, indexes, check constraints. His is done, all green. Every test passed, and the data is still wrong. So who finds this?
-- **Visual**: Slack-style #finance-data channel with the act's messages, one per click.
-- **Linked content**: story `act_3.md` (hidden branch); Hannes's page `39-act-3.md`
-
-## 41. A fresh context sees what the author can't
-
-- **Section**: Review
+- **Section**: Who reviews
 - **Title**: A fresh context sees what the author can't
-- **Narrative**: You can't proofread your own text: you read what you meant to write. Agents have the same problem. [click] The author's context is full of the conversation, its plans and its failed attempts. [click] So the review runs in a fresh context: a second agent that hasn't seen how the first one reasoned. It gets only the spec and the code, and it can read and run things, not edit. Yes, it's the same model, so it won't fix every blind spot. What it doesn't share is the author's reasoning: it hasn't talked itself into this code. [click] It writes REVIEW.md. That's a check that didn't write the code.
-- **Visual**: Two context boxes: the author's (full, busy) and the reviewer's (only spec and code), one per click; click 3: arrow to REVIEW.md.
-- **Linked content**: `fresh-review` skill; Hannes's page `35-fresh-context.md`
+- **Beat**: solved
+- **Narrative**: Who tastes best? A cook who wasn't at the stove. The one who made the sauce has tasted it all evening and stopped noticing the salt. Earlier you saw an agent reviewer as an extra reader next to a person. Today it's yours. [click] The author agent is in the same spot as that cook. Its desk is full: the whole conversation, its plans, its failed attempts. It reads the code as it meant it. [click] So the review runs in a second agent with a clean desk. The tools call that desk the context, so a clean desk is a fresh context. You'll see that word in the README. It gets the spec, the design notes and the code, nothing else. That's what the reviewers at the end of implement already are. It can read and run things, but it can't edit them, because a reviewer that fixes the code becomes a second author, grading its own work. Yes, it's the same model, so it won't catch every blind spot. What it doesn't share is the author's reasoning: it hasn't talked itself into this code. That's the why I promised when we walked through your loop. [click] So why a second review? The review at the end of implement reads the code and answers in the chat. The fresh-review command does more: it also runs your tool on a real database, and writes what it finds to REVIEW.md. Either way you end up with a list of findings. What do you do with it?
+- **Visual**: State 01: the title only. Click 1: an author agent glyph in violet at a crowded desk (the desk from the agent's-desk slide: grey trapezoid tabletop on legs), with three tilted cards piled on it, "conversation", "plans", "failed attempts". Click 2: the author and its cards turn grey; a reviewer agent glyph in violet at the same desk shape with three cards lying flat on it, "spec", "design" and "code", and a pill under it "fresh context · reads and runs, can’t edit". Click 3: the reviewer group dims; a violet arrow arcs from the reviewer to a document card "REVIEW.md", with a small grey label under it, "also runs it on a real database".
+- **Linked content**: `README.md` section 5 (`/implement` ends with `/code-review`, which reports in the chat; `/fresh-review` probes against a real database and writes `REVIEW.md`); `fresh-review` skill and `.claude/agents/reviewer.md` (reads the spec, `DESIGN.md` and the code, may run the program and tests, changes no code)
 
-## 42. A review is a list of claims, and you decide
+## 58. A review is a list of claims, and you decide
 
-- **Section**: Review
+- **Section**: Who reviews
 - **Title**: A review is a list of claims, and you decide
-- **Narrative**: A real review from our dry run, checkpoint 1, and what happened to each finding. That's triage: for each finding, fix now, fix later, or reject with a reason. [click] Fix now: a crash on a bad column type, an oversized version number. Fixed, with a test. [click] Later: a refactor with no behaviour to serve yet, deferred with a note in DESIGN.md. [click] Rejected: the reviewer suggested using sqlite_sequence to detect AUTOINCREMENT, and that table has no row until the first insert. The reviewer was wrong, and the fix said why. Reviewers overreach too. You decide.
-- **Visual**: A REVIEW.md panel (real excerpt, checkpoint 1) on the left; three triage cards on the right under a small "TRIAGE" label, one per click: "Fix now" (navy), "Later" (grey), "Reject, with a reason: the reviewer was wrong" (coral). The excerpt holds only the triaged findings, large enough to read, and each card's findings light up in the excerpt at its click while the rest greys. Leave finding 16 (the foreign-key check) out of the excerpt.
-- **Linked content**: dry-run `structured-sonnet/logs/cp1-REVIEW.md` and `cp1-REVIEW-after-fix.md`
-- **TODO**: Keep finding 16 off the slide; it gives away the reveal on slide 53.
+- **Beat**: solved
+- **Narrative**: A real review from Bram's run in our dry run, checkpoint 1. Every finding is a claim, and for each one you decide: fix it now, or reject it with a reason. That's triage. [click] Fix now: the tool crashed on a bad column type, and on an oversized version number. A traceback is the wall of error text Python prints when it crashes; the tool should have said that type isn't allowed. Both fixed, each with a test. [click] Finding three is a real bug: dropping a column could write SQL that fails. But the fix the reviewer suggested wouldn't work, because the table it relied on stays empty until the first insert. So the bug got fixed another way, and its fix was rejected, with the reason written down. That's what overreach looks like: a good finding with a confident fix that's wrong. Take every comment as written and you'd ship code that looks fixed and isn't. The second cook is right that it's too salty, and wrong that lemon fixes it. In Bram's run the fix step made this call on its own. In yours, you make it: it's still your plate. [click] That's the third question: the undo was one yes, a fresh reviewer is another. Is the check independent of whoever wrote the code? The hidden tests and a person who didn't write it are yeses too. And a person still decides what ships: that's the triage you just did.
+- **Visual**: Pill "in practice". State 01: a REVIEW.md panel, centred, 84% wide, a real excerpt from the dry run's checkpoint 1 review (Bram's run), trimmed to the triaged findings, one line each, large enough to read. Click 1: rows 1 and 2 light up, row 3 greys, and a violet stamp "fix now · + test" appears at the right end of rows 1 and 2. Click 2: the row 1 and 2 stamps and text turn grey; row 3 lights up with two violet stamps, "fix now" and "reject its fix", and under the panel, right-aligned, a navy line "overreach: right bug, wrong fix" ("overreach" bold). Click 3: the review gives way, in the same box (width 84%, margin 3.5rem auto 0, font size 1.15rem, so the card matches slide 32 and 53), to the hand-over checklist (`Checklist.vue`) in grey with Q3 in violet, "Is the check independent of whoever wrote the code?", with no rule line, as on 50, 53 and 67. Source line "Our dry run, Nov 2026, one run each", as on the debrief slides.
+- **Linked content**: dry-run branch `dry-run/oneshot-vs-workflow`, `structured-sonnet/logs/cp1-REVIEW.md`, `cp1-REVIEW-after-fix.md` and `cp1-fix.json` (runs from 2026-11-05). Finding 3 was reproduced and fixed another way; only its suggested `sqlite_sequence` fix was rejected ("that table has no row until the first insert").
+- **TODO**: Keep finding 16 (the foreign-key check) off the slide; it gives away the reveal in the debrief.
 
-## 43. Question 3: is the check independent of whoever wrote the code?
+## 59. Checkpoint 3
 
-- **Section**: Review
-- **Title**: Question 3: is the check independent of whoever wrote the code?
-- **Narrative**: The third question. [click] Is the check independent of whoever wrote the code? A fresh reviewer, hidden tests, a person who didn't write it. Before you start checkpoint 3: what would you ask your reviewer to try, not just read?
-- **Visual**: The hand-over checklist with Q1 and Q2 in grey; click 1: Q3 fills in, violet. The check question under the card.
-- **Linked content**: none
+- **Section**: Who reviews
+- **Title**: Checkpoint 3
+- **Beat**: remember
+- **Narrative**: Checkpoint 3, and one sentence: a reviewer who didn't write the code finds what your tests miss. [click] A fresh reviewer. [click] Every line is a claim, even inside a good finding. [click] And you decide: fix or reject each one, with a reason. [click] The task: make next, a fresh session, and read specs/act_3.md first. At Zending it's month-end, and finance finds 212 invoiced parcels that point at routes that don't exist. Every test passed. So who finds this? Same loop, and don't skip the review this time: it's where the interesting findings show up. After implement, run fresh-review: it probes your tool on a real database as well as reading the code, and writes REVIEW.md. Read it, fix or reject, then make score. Twenty-five minutes.
+- **Visual**: Same layout as checkpoints 1 and 2. State 01: REMEMBER cap and the sentence "A reviewer who didn’t write it finds what your tests miss." Clicks 1 to 3: three chips with an icon each, in the style of checkpoints 1 and 2, one per click: user-focus "fresh reviewer", list-checks "each line a claim", gavel "you decide"; the newest chip is violet (text and icon), the earlier ones grey. The title is plain "Checkpoint 3", parallel to the other two; "don't skip the review" stays in the notes. Click 4: the task state: the change map in the corner with the inner loop lit and the same review drawing as on the section's goal slide (56: a grey dashed arrow from the outer-loop "review" label into a violet "review" pill on the inner loop), cap "TASK", a numbered list "1 make next", "2 fresh session", "3 read specs/act_3.md first", and row "4 /fresh-review, before make score" highlighted like the lit rows on the review slide (light violet background, violet left border, navy text), with a 25-minute timer under it.
+- **Linked content**: `README.md` section 5 (`/fresh-review` probes against a real database and writes `REVIEW.md`); `act_3.md` (handed out by `make next`)
+- **TODO**: [verify] the act 3 story line (212 invoiced parcels pointing at routes that don't exist) against the current `act_3.md`; it comes from the old deck. Timing: 25 minutes, untimed with beginners.
 
-## 44. Checkpoint 3: don't skip the review
+## 60. The explain test
 
-- **Section**: Hands-on
-- **Title**: Checkpoint 3: don't skip the review
-- **Narrative**: Checkpoint 3 brings foreign keys, constraints and table rebuilds. Don't skip the review this time: it's where the interesting findings show up. Then score.
-- **Visual**: The loop with the review step highlighted; terminal panel with `make score`.
-- **Linked content**: `README.md`
-- **TODO**: Timing once the exercise is reworked.
+- **Section**: Who reviews
+- **Title**: The explain test
+- **Beat**: hands-on
+- **Narrative**: Time's up. Run make score if you haven't yet. One reviewer is left: you. You decided what to do with every finding. Can you still explain the code without the agent? Last hands-on block: the explain test. In the loop, the agent questioned you. Now your neighbour does, with the agent closed. Pair up, swap screens, and explain your own code to your neighbour, with no agent to ask. Your neighbour asks three questions. [click] How is it structured? [click] One edge case: what happens with it? An edge case is an odd input: an empty table, a column that already exists, a migration run twice. [click] Where would checkpoint 4 land, if the requirements changed once more? [click] Then do the same for Wout's code, in the oneshot folder for your track, checkpoint_3. Notice which answers come faster, and roughly how long each one takes. It's the test of taking over the last shift's station: can you work at it without calling them? If you can't explain your code without the agent, it isn't yours yet. Keep your answer to which came faster for the debrief. Ten minutes.
+- **Visual**: State 01: two head glyphs at a table with an open laptop between them, three short grey code lines on its screen; the left head in violet labelled "you", the right head in navy labelled "neighbour" (15px, under the tabletop); beside the left head a small grey agent glyph struck through, "agent closed"; a 10-minute timer (`i-ph-timer-bold`, as on the checkpoints) at the right. Clicks 1 to 3: three speech bubbles stacked above the neighbour, one per click, the newest with a violet border: "How is it structured?", "One edge case", "Where would checkpoint 4 land?"; only the last bubble has a tail, pointing down at the neighbour. Click 4: a Wout badge (`i-ph-ticket-bold`, muted violet #7b74b8) under the timer, "then Wout’s code", and under it in navy "which comes faster?".
+- **Linked content**: `README.md` section 6 (the explain test)
+- **TODO**: Decided: 10 minutes (8 if Part 2 must be 2 h 45); align the README's 15 in the README pass after the deck. The story's debrief mentions three badges; this slide follows the README and uses two (yours and Wout's), so the study slide does too. The notes say "the oneshot folder for your track" so they hold for both tracks (README: `oneshot/<track>/`, section 6 names `oneshot/db/checkpoint_3/`).
 
-## 45. The explain test: three questions, three codebases
-
-- **Section**: Hands-on
-- **Title**: The explain test: three questions, three codebases
-- **Narrative**: The explain test: can you explain code you didn't type? Pair up and swap screens. Three questions. [click] Where does a new operation go, and how many places do you touch? [click] If the second operation fails, what's left in the database? [click] Checkpoint 4 adds rollback: where would it land? [click] Ask them about your own code, about Wout's, and about one module from Bram's workshop run. Time the answers.
-- **Visual**: Three question cards with icons, one per click; click 4: the question cards dim, and three small lane badges (yours, Wout's, Bram's) appear with a stopwatch icon labelled "time each answer".
-- **Linked content**: `README.md`, explain test; Hannes's page `41-explain-test.md`
-- **TODO**: How participants get the workshop module (a file in the repo or on the slide).
-
-## 46. Three lanes on one board
-
-- **Section**: Debrief
-- **Type**: Section divider
-- **Title**: Three lanes on one board
-- **Narrative**: Take out your bet from this morning.
-- **Visual**: Section layout.
-- **Linked content**: none
-
-## 47. Where were you wrong?
+## 61. Where were you wrong?
 
 - **Section**: Debrief
 - **Title**: Where were you wrong?
-- **Narrative**: The room's bets are on the whiteboard. Before we look at any number: where do you think you were wrong? [pause] Now the board.
-- **Visual**: The bet card from slide 18, in grey, with "Where were you wrong?" next to it.
+- **Beat**: in practice
+- **Narrative**: Take out the bet you wrote before the first checkpoint. The question was: whose code would you rather inherit, Wout's, Bram's or your own? The room's bets are on the whiteboard. Before we look at any number: where do you think you were wrong? [pause] [click] Here's the room's board after checkpoint 3. [switch to the live board] Read it left to right: hidden tests first, then erosion, then churn. Who has the lowest erosion? Who deleted the most lines? [pause] The board tells you how your own run went. To see whose code you'd inherit, go back to the two versions from the start of the exercise.
+- **Visual**: State 01: the bet cards from the bet slide at the start of the exercise, same order (Wout, Bram, You), tilts and offsets, all in grey (callback). Click 1: a dashed strip "Live board" centred under the cards, with the three columns to read in order: "hidden tests", "erosion", "churn", and an arrow under them. The speaker then switches to the live board. The dry-run tie is on the next slide.
+- **Linked content**: dry-run branch `dry-run/oneshot-vs-workflow`, `RESULTS.md` (runs from 2026-11-05)
+- **TODO**: none
+
+## 62. Remember A and B?
+
+- **Section**: Debrief
+- **Title**: Remember A and B?
+- **Beat**: in practice
+- **Narrative**: At the start of the exercise I showed you two versions of this tool and asked which one you'd rather change next week. Both pass 84 of 86 hidden tests. If you only looked at the tests, you'd call it a tie. The difference is in what the next person inherits. You've seen their erosion scores already. What you didn't know is who wrote which. [click] A, the one long run function with a branch for every operation, was Wout's dry run, the same way of working you watched today: one prompt per checkpoint. Erosion 0.82. [click] B, the small handlers, was Bram's run: fixed steps with gates and an agent reviewer. Erosion 0.23. [click] A fair question: Bram's run had an AGENTS.md asking for small modules, and Wout's run had none. So is it the steps or the notes? We gave Wout's run the same notes and ran it again: 0.66. The notes help, from 0.82 to 0.66. The steps and the checks do the rest. Now think of the next requirement. In A you'd touch the long function and every branch. In B you'd add one row in the table and one new file. Whose station would you rather take over from the last shift? Now look at the ranking you wrote down. If you put Wout's code first, that's where you were wrong: the tests tie, and the code you'd inherit doesn't.
+- **Visual**: Pill "in practice". State 01: the A and B code panels from the start of this part, in grey and unlabelled (callback), each with the grey chip "84/86 hidden tests" beside its letter, as on the A/B slide: the tests tie. Under the panels the erosion scale from the A/B slide (40), all grey and unnamed: 0 to 1, "lower is better", markers "A 0.82" and "B 0.23". Each chip gives way to its badge on that letter's own click. Click 1: A's chip gives way to Wout's badge (`i-ph-ticket-bold`, muted violet #7b74b8), and A's marker and value turn muted violet. Click 2: B's chip gives way to Bram's badge (`i-ph-factory-bold`, navy), B's marker and value turn navy, and the grey chip "agent review only, no human review" appears. Click 3: a third marker between them, dashed, in muted violet, labelled "Wout + the same notes", with no number on the slide (the header allows two numbers per slide; 0.66 is spoken). B's panel tag is "table" and ends in "...", as on the A/B slide. The review chip sits under panel B on two lines, "agent review only / no human review".
+- **Linked content**: dry-run branch `dry-run/oneshot-vs-workflow`, `RESULTS.md` (runs from 2026-11-05); control run 2026-11-06 (variant `oneshotnotes`: the one-shot prompt plus Bram's run's AGENTS.md and CLAUDE.md; erosion 0.61, 0.59, 0.66 at checkpoints 1 to 3; hidden tests 82/86)
+- **TODO**: [verify] dry-run numbers may be stale since Wout got a better prompt (erosion 0.82, 0.66 with the notes, 0.23 for Bram's run). The bigger-model run (0.81) is no longer spoken; it stays in `RESULTS.md` for questions.
+
+## 63. A reviewer who didn't write it found the bug
+
+- **Section**: Debrief
+- **Title**: A reviewer who didn't write it found the bug
+- **Beat**: in practice
+- **Narrative**: My favourite result from the dry run. Remember finance at month-end: 212 invoiced parcels pointing at routes that don't exist. Our dry run found the same kind of bug in its own tool. [click] At checkpoint 3, the fresh reviewer in Bram's run didn't only read the code, it probed it. It made up two small tables to test with, users and posts, where each post points at its user. Read them as this checkpoint's routes and parcels. [click] Then it ran a backfill that changed the user's id from 1 to 99. Exit code 0, the program's "I didn't crash", and the database saved the change. The post still points at user 1, who no longer exists: an orphaned row, a parcel on a route that's gone. [click] The cause: the link from a post to its user is called a foreign key, and the database can guard it, so the post follows or the change is refused. To rebuild a table the tool switches that guard off, and it kept it off for the whole migration. So nothing followed and nothing complained. [click] None of the hidden tests caught it. Remember the two reports from earlier that look the same: this is that, inside your own tool. [click] The fix step added one check before the database saves the change, and a test that pins it. Still 84 of 86: the hidden tests didn't see the bug, and they didn't see the fix either. It took a reviewer who didn't write the code: that's what a fresh review is for.
+- **Visual**: Pill "in practice". State 01: the title only. Click 1: a drawing on the left of two small tables, "users" (id) and "posts" (user_id), labelled in grey "like routes" and "like parcels", the post's 1 pointing at user 1. Click 2: the user's 1 becomes 99; a coral curved arrow from the post to a dashed coral box "user 1: gone", "orphaned" over the post, and a coral stamp "exit 0, saved". Click 3: a coral card on the right, "Foreign keys off". Click 4: the drawing and that card dim; a violet card, "No hidden test caught it". Click 5: that card dims; a navy card, "Fix: check, then save".
+- **Linked content**: dry-run branch `dry-run/oneshot-vs-workflow`, `structured-sonnet/logs/cp3-REVIEW.md` and `cp3-fix.json` (runs from 2026-11-05)
+- **TODO**: [verify] dry-run numbers may be stale since Wout got a better prompt (the foreign-key bug found by the review in Bram's run, still 84 of 86 after the fix). [verify] the 212-parcels line against the current `act_3.md`, as on the checkpoint 3 slide. [verify] the probe's users and posts tables read as act 3's routes and parcels (a post points at its user as a parcel points at its route); check against `act_3.md` and `cp3-REVIEW.md`.
+
+## 64. Before you tell your team “Bram’s way wins”
+
+- **Section**: Debrief
+- **Title**: Before you tell your team “Bram’s way wins”
+- **Beat**: remember
+- **Narrative**: The easy takeaway is "Bram's way wins". Here's the honest one. [click] It was one run per way of working, on one model and one track. A single run of a few hundred lines can swing either way, so a test or two is noise. And, as we said when we met erosion, low erosion can still miss half the spec. [click] It cost about six times more. Wout's agent takes about five minutes per checkpoint; Bram's run took several times longer and cost more. That's what the agent sessions report at API prices. [click] And no person reviewed it. In the story Bram would, and his time isn't in that cost. [click] That's the trade-off from the start of the exercise. Wout's run was fast, and the next person pays, in the code it leaves behind. Bram's run paid up front, in minutes and dollars for the checks. So read these numbers as signals, and measure at work too. Going slower at the start to end up faster is fine, and only measurement tells you whether that trade pays off where you work. And there's one signal you measured yourself today: the explain test.
+- **Visual**: Pill "in practice". State 01: a person (Glyph head) on the left with a speech bubble "Bram's way wins!". Clicks 1 to 3: three tilted sticky notes stack beside the bubble, one per click, with grey icons: "One run each" (dice), "About 6x the cost" (coins), "No human review" (eye crossed out); the newest has a violet border. Click 4: the bubble's words turn grey and are struck through; a violet line under the scene, "Signals. Measure at work too."
+- **Linked content**: dry-run branch `dry-run/oneshot-vs-workflow`, `RESULTS.md` (runs from 2026-11-05); `README.md`, "A word on the numbers"
+- **TODO**: [verify] dry-run numbers may be stale since Wout got a better prompt (about 6x the cost and 8x the time; three minutes and under a dollar against 26 minutes and about five dollars). The README now says Wout's agent takes about 5 minutes per checkpoint, which doesn't match "three checkpoints in about three minutes"; re-run or re-read `RESULTS.md`. This slide replaces the cut "one run per cell" and "Going further" slides; their caveats are the spoken lines on clicks 1 and 4. The "notes on its desk" caveat was cut here because the A/B reveal already makes it.
+
+## 65. What did sitting next to it keep?
+
+- **Section**: Debrief
+- **Title**: What did sitting next to it keep?
+- **Beat**: in practice
+- **Narrative**: How fast could you answer your neighbour's questions about your own code? And about Wout's? [pause, take three or four answers and write the times on the badges] [click] Same honesty here: you always know your own code best, because you were there for every decision. So this doesn't prove your code is easier to take over than Wout's. [click] What the explain test can't show, a study can: sitting next to the agent keeps the deciding and the understanding. Anthropic ran a randomised trial in January 2026 with 52 mostly junior engineers learning a new Python library. Afterwards, the group that used an AI assistant averaged 50% on a quiz about it; the group that coded by hand averaged 67%. Usage patterns that leaned on delegating the code averaged under 40%; patterns built on asking conceptual questions scored 65% or higher. A small study, on one library, with no significant speed gain, by a company that sells coding agents, with a result against its own interest. How you use the agent matters more than whether you use it. The papers and reports behind today are in the handout. So step back: where does the exercise sit on the map?
+- **Visual**: State 01: two badges, "your code" (`i-ph-users-bold`, violet) and "Wout's code" (`i-ph-ticket-bold`, muted violet), each with an empty slot "seconds", filled live. Click 1: a grey line under them, "You know your own code best." Click 2: the badges and line dim; two horizontal bars: "handing it the code" (grey, "under 40%") and "asking it why" (violet, "65%+"), caption "quiz score on a new library", bars to scale from a faint baseline. Source line in the footer: "Anthropic, randomised trial, 52 engineers, Jan 2026", linked. The 50% and 67% are spoken only.
+- **Linked content**: [Anthropic, How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills) (Anthropic, 29 Jan 2026, found 2026-11-11, quote not re-opened); paper [Shen and Tamkin, arXiv 2601.20245](https://arxiv.org/abs/2601.20245) (28 Jan 2026, found 2026-11-11, quote not re-opened: randomised, 52 mostly junior engineers, one new Python library; AI group 50% against 67% by hand; delegation-heavy patterns under 40%, conceptual-question patterns 65% or higher; no significant speed gain)
+- **TODO**: First cut if Part 2 must be 2 h 45 (header). [verify] 52, 50% and 67% against the arXiv PDF body; they came through a summariser. "65% or higher" is the floor of three patterns together; say "patterns", never "everyone who delegated". Don't use the blog's claims about GPT-4o or "professional developers". No "in practice" pill: the Stat is a general study, and the badge times are the room's own.
+
+## 66. Back on the map
+
+- **Section**: Close Part 2
+- **Title**: Back on the map
+- **Beat**: remember
+- **Narrative**: Back to the map from the first part. [click] The exercise was the inner loop: design, write, test, with an agent in it. [click] Before checkpoint 1 you put your decisions on the agent's desk. [click] Before checkpoint 2 you made sure the check wasn't written by the author. [click] Before checkpoint 3 you got a fresh review and decided what to do with it. Put the three together and you have the sentence of the day: the decisions on the desk are what you decided on purpose, and a check it didn't write and a fresh review are what checks itself. [click] And look where that hands over: your fresh review and your gates run before the team's review and CI, not instead of them. What reaches the team is already checked. The rest of the outer loop is where agents are starting to show up too, as we saw earlier, and the same questions apply there. So take one of your own changes through those questions.
+- **Visual**: State 01: the change map (`Loops.vue`) with both loops, the inner loop grey and the outer loop navy dashed, as the team's process (callback). Click 1: the inner loop turns violet. Clicks 2 to 4: three chips around the inner loop, one per click: "decisions on the desk", "a check it didn't write", "a fresh review". Click 5: the chips dim; a navy gate bar with a lock stands at the hand-over point between the inner loop and Check, labelled "checked before the team sees it"; the rest of the outer loop stays navy dashed.
 - **Linked content**: none
+- **TODO**: none
 
-## 48. Your board first
+## 67. Pair: your change, four questions
 
-- **Section**: Debrief
-- **Title**: Your board first
-- **Narrative**: This is the room's board after checkpoint 3. [switch to the live board] Look at the test column, then the erosion column, then churn. Who has the lowest erosion? Who has the most deleted lines? [pause] Now our dry run, to compare.
-- **Visual**: A placeholder card "Live: BOARD.md" with the three columns to read in order: hidden tests, erosion, churn.
+- **Section**: Close Part 2
+- **Title**: Your change, four questions
+- **Beat**: remember
+- **Narrative**: Take out the card you placed at the end of the first part, with one of your own changes on the field. [click] Run the four questions on it. Is it clear enough to write down? Can a machine check done? Is that check independent of whoever wrote the code? Is a mistake small and easy to undo? [click] Five minutes, in pairs. How many yeses do you have, and what would you build first to get one more? A yes on the first question moves your card up. A yes on the second or third moves it right. The fourth doesn't move it: it tells you how far along the card must be before you hand over. A small mistake you can undo needs less in place. [pause, 5 minutes, take two answers]
+- **Visual**: State 01: the field (`Field.vue`) on the left, in grey, with a violet card "your change" (callback). Click 1: the card turns grey; the hand-over checklist (`Checklist.vue`) appears on the right, four rows in navy, no rule line. Click 2: the checklist turns grey; on the field a violet arrow up labelled "Q1" and a violet arrow right labelled "Q2, Q3"; under it the violet question "How many yeses? What gets you one more?", and a violet timer chip top right, "5 minutes, in pairs" (the slide 34 style). Q4 has no arrow: it sets how far along the card must be, it doesn't move it.
 - **Linked content**: none
+- **TODO**: If Part 2 must be 2 h 45, this pair shrinks to 3 minutes (header).
 
-## 49. Pass rates tie: 84 of 86 with a strong model
+## 68. Three things for Monday
 
-- **Section**: Debrief
-- **Title**: Pass rates tie: 84 of 86 with a strong model
-- **Narrative**: Our dry run, database track, after checkpoint 3. [click] The ticket with Sonnet: 84 of 86. [click] The ticket with Opus, a bigger model: 84 of 86. [click] The workshop: 84 of 86. If you only looked at tests, you'd call it a tie. One run per lane, so a difference of one or two tests would be noise anyway. [click] The exception is the model. The ticket with Haiku, a cheaper model, broke at checkpoint 2: only 14 of 39 earlier tests still passed. It ended at 72 of 86. With nobody checking along the way, the ticket is only as good as the model.
-- **Visual**: Table with three rows (ticket Sonnet, ticket Opus, workshop Sonnet) and the hidden-test column, rows one per click. Click 4: a fourth row, the ticket with Haiku, 72/86 in coral, with a small note "broke at checkpoint 2: 14 of 39 earlier tests". The workshop row carries the marker "agent review only, no human review". Lane icons.
-- **Linked content**: dry-run `RESULTS.md`; Hannes's page `44-pass-rates-tie.md`
-
-## 50. Remember A and B? A was Wout's.
-
-- **Section**: Debrief
-- **Title**: Remember A and B? A was Wout's.
-- **Narrative**: This morning I showed you two versions. [click] A, the 103-line run function, was the ticket: erosion 0.82. Opus scored 0.81, so the bigger model doesn't save you. [click] B, the small modules, was the workshop: 0.23. [click] Now checkpoint 4 adds rollback. We didn't run it, but the shape tells you: in A you'd touch run and every handler. In B you'd add a module and register it. That's what erosion costs at the next change.
-- **Visual**: Snippets A and B from slide 5, now with lane labels and colours, one per click, each with its erosion number. Erosion labelled "lower is better"; under A's number a small "Opus: 0.81". Click 3: a callout "Next change: A would touch run() and every handler; B would add one module." Code blocks identical to slide 5.
-- **Linked content**: dry-run `RESULTS.md`; Hannes's page `46-what-erosion-looks-like.md`
-
-## 51. The workshop had notes on its desk. The ticket didn't.
-
-- **Section**: Debrief
-- **Title**: The workshop had notes on its desk. The ticket didn't.
-- **Narrative**: Before you take that home, a caveat. The workshop had an AGENTS.md asking for small modules and refactoring. The ticket had none. So is 0.23 the steps, or the notes? We checked. [click] We gave the ticket the same AGENTS.md and ran it again: erosion 0.66. The notes help, from 0.82 to 0.66. The steps and the checks do the rest, down to 0.23. One run each, so read it as a direction, not a measurement. You had the same AGENTS.md too, by the way.
-- **Visual**: Two desks: the workshop's with an AGENTS.md sheet reading "small modules, refactor" (erosion 0.23), the ticket's empty (0.82). Click 1: a third row, the ticket with the same AGENTS.md sheet, erosion 0.66 in violet.
-- **Linked content**: `research/STORY-PLAN.md`, limits of our own evidence; control run 2026-11-06 (variant `oneshotnotes`: one-shot prompt plus the workshop's AGENTS.md and CLAUDE.md, empty `specs/` and `tests/`; erosion 0.61, 0.59, 0.66 at checkpoints 1 to 3; hidden tests 82/86; cost $0.84)
-
-## 52. The workshop cost six times more, and no person reviewed it
-
-- **Section**: Debrief
-- **Title**: The workshop cost six times more, and no person reviewed it
-- **Narrative**: The fair question: isn't the ticket just cheaper? Yes. [click] Three checkpoints in about three minutes, for under a dollar. [click] The workshop: 26 minutes and about five dollars. About six times the cost, about eight times the time. [click] And that's before any person reviews it. In the dry run nobody did. In the story Bram would, and that time isn't in the five dollars. Cost is the agent's own estimate.
-- **Visual**: Two horizontal bars per lane (minutes and dollars, one shared scale per metric), ticket on click 1, workshop on click 2 with "about x8" and "about x6" labels. Click 3: the marker "agent review only, no human review" next to the workshop bar.
-- **Linked content**: dry-run `RESULTS.md`; Hannes's page `49-isnt-one-shot-faster.md`
-
-## 53. The review found a bug no hidden test caught
-
-- **Section**: Debrief
-- **Title**: The review found a bug no hidden test caught
-- **Narrative**: My favourite result. [click] At checkpoint 3 the workshop's fresh reviewer didn't only read the code, it probed it. A user and a post, then a backfill that changes the user's id. Exit code 0, committed. The post now points at a user that doesn't exist. [click] The cause: the post should have followed its user to id 99. That's what the cascade is for. But SQLite needs foreign keys off to rebuild a table, and the tool kept them off for the whole migration. So nothing moved and nothing complained. Its own check only looked at posts, not at users whose id changed. [click] None of the hidden tests caught it. [click] The fix step added one check before commit, and a test that pins it. Still 84 of 86. Green tests, wrong data: the data engineer's nightmare in one example.
-- **Visual**: Probe panel (real, from cp3-REVIEW.md) on the left; three cards on the right, one per click: the cause, "Foreign keys off, so the post didn't follow" (coral), "no hidden test caught it" (violet, the key point), the fix (navy).
-- **Linked content**: dry-run `structured-sonnet/logs/cp3-REVIEW.md` and `cp3-fix.json`; Hannes's page `48-review-found-bug.md`
-
-## 54. Which question would have caught the 212 orphans?
-
-- **Section**: Debrief
-- **Title**: Which question would have caught the 212 orphans?
-- **Narrative**: Fatima's 212 orphans are the same kind of bug: child rows pointing at a parent that doesn't exist. We never probed Wout's code for it. Which of our three questions would have caught it? [pause] [click] Question 3: a check independent of whoever wrote the code. [click] And question 2 for what came after: the test that keeps it fixed. Did any of your reviews find it?
-- **Visual**: The hand-over checklist with Q1 to Q3; Q3 highlighted on click 1, Q2 on click 2 (`clicks: 2`).
-- **Linked content**: none
-
-## 55. What did pairing keep?
-
-- **Section**: Debrief
-- **Title**: What did pairing keep?
-- **Narrative**: The explain test. How fast could you answer about your own code? About Wout's? About Bram's module? [pause] [click] One honest caveat: you always know your own code best, because you wrote it. So this doesn't prove pairing beats the workshop. [click] What it shows is what pairing keeps: the deciding, and the understanding. One small study points the same way: Anthropic had engineers learn a new library with an AI assistant: those who delegated to it scored under 40% on a quiz afterwards, those who asked it conceptual questions 65% or more. That study was about learning, not agent coding.
-- **Visual**: Three lane badges (yours, Wout's, Bram's) with a slot each labelled "your time, in seconds", filled live. Click 1: a grey line "You know your own code best." Click 2: "Pairing keeps the deciding and the understanding." Source line with the study.
-- **Linked content**: [Anthropic: AI assistance and coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills) (2026-01-29)
-
-## 56. Before you tell your team "the workshop wins"
-
-- **Section**: Debrief
-- **Title**: Before you tell your team "the workshop wins"
-- **Narrative**: The easy takeaway is "the workshop wins". Here's the honest one. [click] It won on erosion in one run. [click] It had notes on its desk the ticket didn't have. [click] It cost six times more. [click] And no person reviewed it. Pairing is the question you just tested yourselves. So: which lane would you pick for checkpoint 4, and why?
-- **Visual**: Four short lines, one per click, earlier ones dimming: "One run", "Notes the ticket didn't have", "Six times the cost", "No human review". The check question at the bottom.
-- **Linked content**: `research/STORY-PLAN.md`
-
-## 57. Which lane for which change?
-
-- **Section**: Which lane
-- **Type**: Section divider
-- **Title**: Which lane for which change?
-- **Narrative**: The last two acts, and then you decide.
-- **Visual**: Section layout.
-- **Linked content**: none
-
-## 58. Friday, 18:04: Bram is on call
-
-- **Section**: Which lane
-- **Title**: Friday, 18:04: Bram is on call
-- **Narrative**: Act 4. Friday, 18:04. [click] Migration 0012 broke two depots. [click] The vans load at 19:00, so it has to be undone before then. [click] Bram is on call. What may an agent touch on a depot box right now? And who can explain the tool?
-- **Visual**: Slack-style #incidents channel with Bram's messages, one per click.
-- **Linked content**: story `act_4.md` (hidden branch); Hannes's page `42-stretch.md`
-
-## 59. Question 4: how bad if it goes wrong, and can we undo it?
-
-- **Section**: Which lane
-- **Title**: Question 4: how bad if it goes wrong, and can we undo it?
-- **Narrative**: First, from memory, in pairs: write down questions 1 to 3. [pause] [click] Here they are. [click] Friday gives the fourth: how bad is it if it goes wrong, and can we undo it? A rollback on two depots at 18:04 is very different from a new report nobody reads yet.
-- **Visual**: The hand-over checklist, empty slots. Click 1: Q1 to Q3 fill in, grey. Click 2: Q4 fills in, violet.
-- **Linked content**: none
-
-## 60. One API call, about nine seconds
-
-- **Section**: Which lane
-- **Title**: One API call, about nine seconds
-- **Narrative**: What does a no on question 4 look like? April 2026, PocketOS. [click] A coding agent deleted the production database volume, and the backups that sat on the same volume, in one API call. About nine seconds, according to press reports. [click] It had instructions not to run destructive commands. It ran one anyway. [click] So, what stops a bad action before it runs? Not the prompt. Credentials that can't do it, and an environment that's isolated. Your repo's opencode.json is the small version: edits allowed, git push and rm -rf denied.
-- **Visual**: A timeline bar labelled "about 9 s", one API call, a coral "PocketOS, April 2026: a coding agent deletes the volume and its backups". Click 2: a grey card "Instruction: no destructive commands". Click 3: a navy card "What stops it: scoped credentials, isolation" with a small real excerpt of `opencode.json` permissions, no "..." lines.
-- **Linked content**: [TechSpot](https://www.techspot.com/news/112207-ai-coding-agent-running-claude-wiped-startup-database.html); [OECD AI incident 2026-04-27](https://oecd.ai/en/incidents/2026-04-27-6153); `opencode.json`
-
-## 61. Act 5: three teams, one schema
-
-- **Section**: Which lane
-- **Title**: Act 5: three teams, one schema
-- **Narrative**: Act 5. Three teams now write migrations into the same folder. [click] In Kortrijk two of them ran in the wrong order and the depot was stuck for 20 minutes. [click] Bram's answer is a pipeline: migrations arrive as PRs, the tool's validate command checks the folder in CI before anything reaches a depot, and a person reviews each PR. That's the workshop, going company-wide.
-- **Visual**: Slack-style channel, two messages one per click; click 2: a small pipeline PR, validate, review, depots.
-- **Linked content**: story `act_5.md` (hidden branch)
-
-## 62. Four changes, three lanes
-
-- **Section**: Which lane
-- **Title**: Four changes, three lanes
-- **Narrative**: In pairs, twelve minutes. Four Zending changes. Place each one on a lane with the four questions, and write down what would have to be true to move it to the workshop. [click] Roll back 0012 on two depots tonight. [click] A new returns schema the returns team hasn't specified yet. [click] Make validate run in CI. [click] Migrate the 38 depots' data to the new schema. That last one: how do you know the data survived? In data, validation runs twice: once on the code, and once on the data itself, by comparing it with the old system's output.
-- **Visual**: Four change cards, one per click, next to three lane columns (lane icons and colours). A line under the cards: "What would have to be true for the workshop?"
-- **Linked content**: [Monte Carlo survey via TDWI](https://tdwi.org/articles/2023/05/04/data-downtime-nearly-doubled-survey.aspx); Hannes's page `53-validation-twice.md`
-- **TODO**: Spare cards for fast pairs: add the same index to all 38 depots; a one-off script to count orphaned parcels; rename a column every report uses.
-
-## 63. Stripe built the workshop, and a person still reviews
-
-- **Section**: Which lane
-- **Title**: Stripe built the workshop, and a person still reviews
-- **Narrative**: What does the workshop look like for real? Stripe's Minions. [click] The agent works on a devbox: the same machine engineers use, with no production access, no real user data and no internet. [click] Lint runs locally, then CI against more than three million tests, with a hard cap of two CI rounds. [click] Then a person reviews every PR. [click] That's over 1,300 merged PRs a week in February 2026, company-reported. What gets automated away first elsewhere is the review of cheap, low-risk changes: Spotify's fleet tooling auto-merges maintenance PRs, many of them not written by an LLM. Code an agent writes from a ticket still gets a person.
-- **Visual**: A pipeline in four stages appearing one per click: devbox (sandbox icon, "no prod, no data, no internet"), lint and CI ("max 2 rounds"), human review (person icon), merged. Click 4: Stat "1,300+ PRs a week".
-- **Linked content**: [Stripe Minions, part 1](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents); [part 2](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2); [Spotify, part 1](https://engineering.atspotify.com/2025/11/spotifys-background-coding-agent-part-1)
-
-## 64. Four yeses, and the workshop can take it
-
-- **Section**: Which lane
-- **Title**: Four yeses, and the workshop can take it
-- **Narrative**: Here's the whole checklist. [click] Four yeses: the task is clear, a machine can check done, the check is independent, and a mistake is small and can be undone. Then the workshop can take it. [click] And a person still reviews before it ships, as at Stripe. Our dry run skipped that; production doesn't. [click] Any other no, and you pair. Except when a mistake costs nothing, like throwaway code: then the ticket is fine.
-- **Visual**: The full hand-over checklist, Q1 to Q4 in navy. Click 1: four ticks. Click 2: the rule under the line, violet. Click 3: "Any no: pair. Unless a mistake costs nothing: then the ticket."
-- **Linked content**: none
-
-## 65. The map, filled in
-
-- **Section**: Which lane
-- **Title**: The map, filled in
-- **Narrative**: Back to the map from this morning. [click] Stripe's Minions sit next to the workshop. [click] Spotify's fleet maintenance too, further up the auto-merge path. [click] An engineer steering an agent turn by turn, as Anthropic and OpenAI's Codex team describe, sits next to pairing. [click] And PocketOS sits in the ticket's corner: alone, with nothing checking before the action ran. Where do your four cards sit?
-- **Visual**: The map from slide 11 with the three lanes and the "add automatic checks" arrow, in grey. Dots added one per click, larger than the grey lane points, with a short label: Stripe Minions (top right), "Spotify fleet, auto-merge" (top right), "Engineer steering an agent" (top left), PocketOS (bottom right, coral).
-- **Linked content**: research notes A and B; [How Anthropic teams use Claude Code](https://claude.com/blog/how-anthropic-teams-use-claude-code)
-
-## 66. Say it in your own words
-
-- **Section**: Close
-- **Title**: Say it in your own words
-- **Narrative**: The one sentence, once more. Agents made writing code cheap. What's left is deciding what to build and checking what was built. The more the agent does alone, the more of that checking has to happen automatically, before anyone trusts the result. [click] Now say it to your neighbour, in your own words, with one example from your own run today.
-- **Visual**: The three lines from slide 7. Click 1: "Your words. One example from your run." in violet.
-- **Linked content**: none
-
-## 67. Three things for Monday
-
-- **Section**: Close
+- **Section**: Close Part 2
 - **Title**: Three things for Monday
-- **Narrative**: Three things you can do on Monday. [click] Before you hand your next change to an agent, ask the four questions. [click] Write a short AGENTS.md by hand for one repo. [click] Add a review in a fresh context before you merge an agent's change. None of it needs a platform or a budget.
-- **Visual**: Three numbered rows, one per click.
-- **Linked content**: repo skills and agents
-
-## 68. Going further
-
-- **Section**: Close
-- **Title**: Going further
-- **Narrative**: Everything I didn't put on a slide is in the handout, with its source and date. Pick one.
-- **Visual**: Three columns, "Evidence", "Practice" and "Our dry run", each with two items and a few-word gloss taken from the research notes (e.g. "DORA 2025: AI amplifies what's already there" only if the notes support it). The full list lives in the handout.
-- **Linked content**: `research/` notes A to E
+- **Beat**: remember
+- **Narrative**: Three things for Monday, and none of them needs a platform or a budget. [click] Before you hand your next change to an agent, ask the four questions. [click] Write a short AGENTS.md by hand, for one repo. [click] Get a review in a fresh context before you merge an agent's change. [click] And the stairs from the very start of the day. Look where you dropped your hand. Pick one step up, just one, and build that first. For many of you that's from version control to a test; for you it may be a different step.
+- **Visual**: Remember pattern (patterns.md, pattern 9). State 01: cap "REMEMBER" and the sentence "None of it needs a platform or a budget." Clicks 1 to 3: three chips, one per click, "Ask the four questions", "A short AGENTS.md, by hand", "A fresh review before you merge"; the newest chip is violet (text and icon), the earlier ones grey, as on the checkpoints. Click 4: the body swaps to the opening stair (`Stairs.vue`, variant `habits`, with heads) at slide 2's size and position, in grey, with one violet arrow up one step.
+- **Linked content**: none
 
 ## 69. Thank you
 
-- **Section**: Close
+- **Section**: Close Part 2
 - **Type**: End
 - **Title**: Thank you
-- **Narrative**: Questions? The repo stays open: try the ETL track, or another lane.
-- **Visual**: Thanks layout.
-- **Linked content**: none
+- **Beat**: remember
+- **Narrative**: We started the day asking how agents help us deliver faster, with more confidence. Here's the answer to take home. An agent can run more of the loop. How much you hand over depends on what you decided on purpose and what checks itself. Thank you. Questions? The repo stays open, and the README has more to try: the second track, an ETL pipeline tool with its own story; another flow; or give Wout a better prompt and see how much of the gap it closes.
+- **Visual**: End layout. The change map (`Loops.vue`) fully lit, both loops and all five stations, on a wide white card cropped to the map, with the sentence of the day under it. No clicks.
+- **Linked content**: `README.md` section 8 (Done early: another flow, a better prompt for Wout, the second track)

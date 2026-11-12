@@ -1,13 +1,16 @@
 ---
 layout: cover
 outline: 1
+tag: 'Opening'
 date: AI Academy
 ---
 
 # Agentic SDLC
 
-Three ways to work with a coding agent, and how to choose
+Part 1 · Foundations
+
+<p style="margin-top: 2.2rem; max-width: 30rem; font-size: 1.35rem; line-height: 1.45; color: #fff">How agents help us deliver faster, with more confidence</p>
 
 <!--
-Welcome. Today you build one tool with a coding agent, against a spec that keeps changing. Two others build the same tool their own way; you meet them in a moment. At the end we compare all three, and not only on whether the tests pass.
+Welcome to Agentic SDLC. We have one block of four hours together: first we build the picture, then you practise one part of it with an agent. The question for today: how can agents help us deliver faster, and with more confidence at the same time? Faster is the easy half. Confidence is where we start. Before anything else, think of the last change you made to a query, a table or a pipeline. How did it reach the people who use it? Keep that change in your head; we need it in a second.
 -->
