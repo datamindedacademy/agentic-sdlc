@@ -58,3 +58,84 @@ def test_without_a_key_the_harness_login_is_used(monkeypatch):
     assert "ANTHROPIC_BASE_URL" not in course.agent_env("claude") or course.agent_env("claude")["ANTHROPIC_BASE_URL"] != "https://openrouter.ai/api"
     assert "sonnet" in course.agent_cmd("claude", "sonnet", "hi")
     assert course.default_model("opencode") == ""
+
+
+def test_claude_code_is_the_default_harness_when_installed(monkeypatch):
+    monkeypatch.delenv("HARNESS", raising=False)
+    monkeypatch.setattr(course.shutil, "which", lambda name: "/usr/bin/claude" if name == "claude" else None)
+    assert course.default_harness() == "claude"
+    monkeypatch.setattr(course.shutil, "which", lambda name: None)
+    assert course.default_harness() == "opencode"
+    monkeypatch.setenv("HARNESS", "opencode")
+    assert course.default_harness() == "opencode"
+
+
+def test_leaks_finds_later_checkpoint_text_in_the_session_logs(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    repo = tmp_path / "repo"
+    logs = tmp_path / "claude" / "projects" / course.re.sub(r"[^A-Za-z0-9]", "-", str(repo.resolve()) + "/exercise")
+    logs.mkdir(parents=True)
+    (logs / "s.jsonl").write_text('{"tool_result": "# Checkpoint 2: Data Migrations"}\n'
+                                  '{"tool_result": "Blocked by the course guard: Friday, 18:04"}\n')
+    assert course.leaks(repo, ["Checkpoint 2: Data Migrations", "Friday, 18:04"], 0) == [
+        "Checkpoint 2: Data Migrations", "agent started outside the repo root, without the guard"]
+    assert course.leaks(repo, ["Checkpoint 3: Constraints"], 0) == ["agent started outside the repo root, without the guard"]
+    root_logs = logs.parent / course.re.sub(r"[^A-Za-z0-9]", "-", str(repo.resolve()))
+    root_logs.mkdir()
+    (logs / "s.jsonl").rename(root_logs / "s.jsonl")
+    assert course.leaks(repo, ["Checkpoint 3: Constraints"], 0) == []
+
+
+def test_session_models_reads_the_model_that_actually_answered(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    repo = tmp_path / "repo"
+    logs = tmp_path / "claude" / "projects" / course.re.sub(r"[^A-Za-z0-9]", "-", str(repo.resolve()))
+    logs.mkdir(parents=True)
+    (logs / "s.jsonl").write_text('{"type":"assistant","message":{"model":"claude-opus-5-5"}}\n' * 3
+                                  + '{"type":"assistant","message":{"model":"claude-haiku-5-5"}}\n'
+                                  + '{"type":"api-request-shape","shape":{"text":"\\"model\\":\\"claude-fable-5-1\\""}}\n')
+    assert course.session_models(repo, 0) == ["opus-5-5", "haiku-5-5"]
+
+
+def test_sessions_from_opencode_and_copilot_count_for_model_and_leaks(tmp_path, monkeypatch):
+    repo = (tmp_path / "repo").resolve()
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    db = tmp_path / "opencode.db"
+    monkeypatch.setenv("OPENCODE_DB", str(db))
+    con = course.sqlite3.connect(db)
+    con.execute("CREATE TABLE session (id TEXT, directory TEXT, time_updated INTEGER)")
+    con.execute("CREATE TABLE message (session_id TEXT, data TEXT)")
+    con.execute("CREATE TABLE part (session_id TEXT, data TEXT)")
+    con.execute("INSERT INTO session VALUES ('s1', ?, 9999999999999)", (str(repo),))
+    con.execute("INSERT INTO session VALUES ('s2', '/elsewhere', 9999999999999)")
+    con.execute("""INSERT INTO message VALUES ('s1', '{"role":"assistant","providerID":"openrouter","modelID":"gpt-5"}')""")
+    con.execute("""INSERT INTO part VALUES ('s1', '{"text":"# Checkpoint 2: Data Migrations"}')""")
+    con.execute("""INSERT INTO message VALUES ('s2', '{"role":"assistant","providerID":"x","modelID":"not-mine"}')""")
+    con.commit()
+    con.close()
+    home = tmp_path / "copilot"
+    monkeypatch.setenv("COPILOT_HOME", str(home))
+    (home / "session-state" / "a").mkdir(parents=True)
+    (home / "session-state" / "a" / "events.jsonl").write_text(
+        course.json.dumps({"type": "session.start", "data": {"context": {"cwd": str(repo / "exercise")}}}) + "\n"
+        + course.json.dumps({"type": "assistant.message", "data": {"model": "claude-sonnet-5.5"}}) + "\n")
+    assert course.session_models(repo, 0) == ["openrouter/gpt-5", "sonnet-5.5"]
+    assert course.leaks(repo, ["Checkpoint 2: Data Migrations"], 0) == ["Checkpoint 2: Data Migrations"]
+
+
+def test_session_cost_takes_each_claude_sessions_last_total(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
+    monkeypatch.setenv("OPENCODE_DB", str(tmp_path / "none.db"))
+    repo = tmp_path / "repo"
+    logs = tmp_path / "claude" / "projects" / course.re.sub(r"[^A-Za-z0-9]", "-", str(repo.resolve()))
+    logs.mkdir(parents=True)
+    (logs / "a.jsonl").write_text('{"type":"cost-state","totalCostUSD":0.5}\n{"type":"cost-state","totalCostUSD":1.25}\n')
+    (logs / "b.jsonl").write_text('{"type":"cost-state","totalCostUSD":0.5}\n')
+    assert course.session_cost(repo, 0) == 1.75
+    assert course.session_cost(tmp_path / "elsewhere", 0) is None
+
+
+def test_every_oneshot_prompt_formats():
+    for name, text in course.ONESHOT_PROMPTS.items():
+        out = text.format(cont=course.ANTI_SLOP_CONT, entry="migration_tool", spec="SPEC")
+        assert "python3 migration_tool.py" in out and out.rstrip().endswith("SPEC"), name

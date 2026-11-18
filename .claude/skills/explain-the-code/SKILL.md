@@ -11,4 +11,4 @@ The user is about to work on a checkpoint of a problem they didn't write and may
    - how the current code is structured (modules, main data flow) and where the change will land;
    - the 2-3 places where the new requirements will hurt the current structure.
 3. Ask the user 3 short questions that check understanding: one about the spec, one about the code, one about a likely edge case. Wait for the answers. Correct misunderstandings briefly.
-4. Finish with one line: "Ready to design? Use the grilling skill to settle the open decisions."
+4. Finish with one line: "Ready to design? Run /grill-with-docs to settle the open decisions."

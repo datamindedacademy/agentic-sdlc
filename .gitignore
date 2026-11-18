@@ -6,3 +6,5 @@ __pycache__/
 *.db
 BOARD.md
 board.jsonl
+learn/
+.rework/
