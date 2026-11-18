@@ -28,6 +28,7 @@ clicks: 3
   <!-- 1: the commit timeline -->
   <g v-click="1">
     <text x="300" y="56" :style="{ fontSize: '19px', fontWeight: 700, fill: $clicks === 1 ? '#543edc' : '#8a88a3', transition: 'fill 0.3s' }">commit = snapshot + who + when + why</text>
+    <path d="M60 92 V190" style="stroke: #b4b2c6; stroke-width: 1.5"/>
     <path d="M60 190 H800" style="stroke: #080635; stroke-width: 2"/>
     <g v-for="(c, i) in [[150, 'add days_late', 'Fri'], [400, 'add depot filter', 'Fri']]" :key="i">
       <circle :cx="c[0]" cy="190" r="11" style="fill: #080635"/>
@@ -50,7 +51,7 @@ clicks: 3
 <!--
 Version control answers that. It keeps every saved version of the code,
 
-[click] and each save is a commit: a snapshot with who made it, when, and one line saying why. In the kitchen, version control is a box of dated recipe cards: every time the recipe changes, you write a new card and keep the old one.
+[click] and each save is a commit: a snapshot with who made it, when, and one line saying why.
 
 [click] Now Tuesday's question has an answer: this commit, Monday afternoon. Fatima, who builds the finance export on the same shared table, changed the date column, and nobody told you.
 

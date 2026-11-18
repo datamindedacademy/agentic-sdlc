@@ -4,7 +4,7 @@ outline: 13
 tag: 'What a change needs'
 whatif: true
 clicks: 3
-source: '<a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/">GitLab, postmortem of database outage of January 31</a>, 2017'
+source: '<a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/">GitLab, postmortem of a database outage</a>, 2017'
 ---
 
 # Ship it, then watch it
@@ -48,11 +48,11 @@ source: '<a href="https://about.gitlab.com/blog/postmortem-of-database-outage-of
 </svg>
 
 <!--
-Merging isn't the end. The change has to go live, and that step is a deploy. When a machine does it the same way every time, nobody copies a half-finished file to production by hand. In the kitchen, it's the plate going out to the table, carried the same way every time.
+Merging isn't the end. The change has to go live, and that step is a deploy. When a machine does it the same way every time, nobody copies a half-finished file to production by hand.
 
 [click] Then it runs, every night, with nobody watching: the nightly load fills the warehouse, the shared table computes days_late, and Monday's report reads it. At Zending, that nightly load once failed for a whole week,
 
 [click] and nobody noticed until Lien asked why her report hadn't moved since last Monday. Zending is invented, but this happens for real: in 2017 GitLab's nightly database backup job failed silently, and the team only found out while trying to restore a backup.
 
-[click] Monitoring watches the thing while it runs, and an alert is the message it sends when something is off: no new rows by seven in the morning, so the team gets a ping, before Lien does. It's a smoke alarm: you don't stand in the kitchen all night, the alarm stands there for you. The cost: deciding what "off" means, and someone who answers the alarm. So the change runs, every night. Two weeks later, running it teaches us something.
+[click] Monitoring watches the thing while it runs, and an alert is the message it sends when something is off: no new rows by seven in the morning, so the team gets a ping, before Lien does. The cost: deciding what "off" means, and someone who answers the alert. So the change runs, every night. Two weeks later, running it teaches us something.
 -->

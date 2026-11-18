@@ -38,5 +38,5 @@ Before anyone writes a line of SQL, the first step is to decide what we want, an
 
 [click] What to keep: the existing columns, because three readers depend on them.
 
-[click] And the line that matters most: done when a parcel promised on Friday and delivered on Monday shows 1. This step is called decide. Picture a kitchen, because we'll stay in it all day: this is the order ticket. "Chocolate cake" gets you a cake; "chocolate, no nuts, for twelve, by Saturday" gets you the cake you wanted. The cost: a ten-minute conversation. So now we know what late means. Where does that rule live?
+[click] And the line that matters most: done when a parcel promised on Friday and delivered on Monday shows 1. This step is called decide. A ticket like this is the smallest kind of spec: the written-down part of a change. We'll come back to that word. The cost: a ten-minute conversation. So now we know what late means. Where does that rule live?
 -->

@@ -3,7 +3,7 @@ layout: default
 outline: 5
 tag: 'What a change needs'
 whatif: true
-clicks: 4
+clicks: 5
 ---
 
 # Every Monday, the same argument
@@ -44,17 +44,23 @@ clicks: 4
     <text x="433" y="179" :style="{ fontSize: '12.5px', fontWeight: 700, fill: $clicks === 3 ? '#543edc' : '#8a88a3' }">reached depot</text>
     <text x="600" y="220" :style="{ fill: $clicks === 3 ? '#543edc' : '#8a88a3', transition: 'fill 0.3s' }"><tspan style="font-size: 26px; font-weight: 700; fill: inherit">on time</tspan><tspan dx="8" style="font-size: 15px; fill: #8a88a3">· Lien’s report</tspan></text>
   </g>
-  <!-- 4: what Lien wants, and the one number nobody has yet -->
+  <!-- 4: what Lien wants -->
   <g v-click="4">
-    <path d="M594 96 H586 V228 H594 M586 228 V284 H600" style="fill: none; stroke: #543edc; stroke-width: 2"/>
-    <rect x="600" y="266" width="176" height="36" rx="18" style="fill: #fff; stroke: #543edc; stroke-width: 2; stroke-dasharray: 6 4"/>
-    <text x="688" y="290" text-anchor="middle" style="font-size: 17px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; fill: #543edc">days_late = ?</text>
     <Glyph kind="head" :x="40" :y="290" :s="1.6" />
     <text x="40" y="328" text-anchor="middle" style="font-size: 15px; font-weight: 700">Lien</text>
-    <rect x="90" y="268" width="390" height="46" rx="16" style="fill: #f3f1fd; stroke: #543edc; stroke-width: 2"/>
-    <path d="M92 284 L76 292 L93 298" style="fill: #f3f1fd; stroke: #543edc; stroke-width: 2; stroke-linejoin: round"/>
-    <path d="M93 286 V296" style="stroke: #f3f1fd; stroke-width: 3"/>
-    <text x="285" y="298" text-anchor="middle" style="font-size: 19px; font-weight: 700; fill: #543edc">Which depots are really late?</text>
+    <g :style="{ '--b': $clicks === 4 ? '#543edc' : '#b4b2c6', '--f': $clicks === 4 ? '#f3f1fd' : '#f7f7fa' }">
+      <rect x="90" y="268" width="390" height="46" rx="16" style="fill: var(--f); stroke: var(--b); stroke-width: 2; transition: all 0.3s"/>
+      <path d="M92 284 L76 292 L93 298" style="fill: var(--f); stroke: var(--b); stroke-width: 2; stroke-linejoin: round"/>
+      <path d="M93 286 V296" style="stroke: var(--f); stroke-width: 3"/>
+      <text x="285" y="298" text-anchor="middle" :style="{ fontSize: '19px', fontWeight: 700, fill: $clicks === 4 ? '#543edc' : '#8a88a3', transition: 'fill 0.3s' }">Which depots are really late?</text>
+    </g>
+  </g>
+  <!-- 5: the three answers gathered into the one number nobody has yet -->
+  <g v-click="5">
+    <path d="M600 232 Q600 242 610 242 H678 Q688 242 688 252 Q688 242 698 242 H780 Q790 242 790 232" style="fill: none; stroke: #543edc; stroke-width: 2"/>
+    <path d="M688 254 V270" style="stroke: #543edc; stroke-width: 2" marker-end="url(#arr-05v)"/>
+    <rect x="600" y="280" width="176" height="36" rx="18" style="fill: #fff; stroke: #543edc; stroke-width: 2; stroke-dasharray: 6 4"/>
+    <text x="688" y="304" text-anchor="middle" style="font-size: 17px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; fill: #543edc">days_late = ?</text>
   </g>
 </svg>
 
@@ -65,7 +71,9 @@ Here's what Zending realised. Take one parcel: promised on Friday, delivered on 
 
 [click] The depot dashboard says one day: depots don't deliver at the weekend, so it counts working days and skips Saturday and Sunday.
 
-[click] And Lien's Monday report says on time, because its query counts from the day the parcel reached the depot. This one only reached the depot on Monday, so it looks on time. So in her own report a slow depot looks fine. Three readers, three answers, and every Monday the meeting starts with whose number is right.
+[click] And Lien's Monday report says on time, because its query counts from the day the parcel reached the depot. This one only reached the depot on Monday, so it looks on time. So the customer waited three days, and her own report says nothing went wrong. Three readers, three answers, and every Monday the meeting starts with whose number is right.
 
-[click] Lien wants one thing: which depots are really late? With one answer she can see which depots slip, and send them an extra van. Answering that question once, as one number every report reads, is the change we follow for the rest of this part. We'll call it days_late. What it should count is the next step.
+[click] Lien wants one thing: which depots are really late? With one answer she can see which depots slip, and send them an extra van.
+
+[click] Answering that question once, as one number every report reads, is the change we follow for the rest of this part. We'll call it days_late. What it should count is the next step.
 -->

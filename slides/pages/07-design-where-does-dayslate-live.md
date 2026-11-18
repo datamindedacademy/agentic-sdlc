@@ -4,14 +4,13 @@ outline: 7
 tag: 'What a change needs'
 whatif: true
 clicks: 3
-source: '<a href="https://www.getdbt.com/blog/semantic-layer-introduction">dbt Labs, semantic layer</a>, 2024'
 ---
 
 # Design: where does days_late live?
 
 <script setup>
 const shapes = [
-  'M20 206 c 10 -16, 18 16, 28 0 s 18 16, 28 0 s 18 16, 28 0 s 12 12, 20 0',
+  'M20 206 c 10 -16, 18 16, 28 0 s 18 16, 28 0 s 18 16, 28 0',
   'M20 206 l 10 -11 l 10 22 l 10 -22 l 10 22 l 10 -22 l 10 22 l 10 -22 l 10 22 l 4 -5',
   'M20 212 c 4 -22, 24 -22, 18 -2 c -4 12, 14 12, 18 -6 c 4 -18, 24 -18, 18 2 c -4 12, 14 12, 18 -6 c 2 -8, 8 -10, 12 -8',
   'M20 214 h 12 v -16 h 14 v 16 h 14 v -16 h 14 v 16 h 14 v -16 h 14 v 16 h 8',
@@ -24,7 +23,7 @@ const shapes = [
   </defs>
   <!-- today, then option 1: a formula inside each report -->
   <g :class="$clicks >= 3 ? 'dg-dim' : ''">
-    <text x="186" y="34" text-anchor="middle" :style="{ fontSize: '19px', fontWeight: 700, fill: $clicks === 1 ? '#543edc' : '#8a88a3', transition: 'fill 0.3s' }">{{ $clicks >= 1 ? 'Option 1 · in each report' : 'today · a formula in each report' }}</text>
+    <text x="0" y="146" text-anchor="start" :style="{ fontSize: '19px', fontWeight: 700, fill: $clicks === 1 ? '#543edc' : '#8a88a3', transition: 'fill 0.3s' }">{{ $clicks >= 1 ? 'Option 1 · in each report' : 'today · a formula in each report' }}</text>
     <g v-for="(c, i) in [['Lien’s', 'Monday report', 'from depot'], ['depot', 'dashboard', 'working days'], ['finance', 'export', 'calendar']]" :key="i">
       <rect :x="i * 136" y="166" width="124" height="114" rx="6" style="fill: #fff; stroke: #b4b2c6; stroke-width: 2"/>
       <text :x="i * 136 + 62" y="190" text-anchor="middle" style="font-size: 15px; font-weight: 700; fill: #8a88a3">{{ c[0] }}</text>
@@ -81,5 +80,5 @@ Where does the rule live? Today every reader works out lateness in its own query
 
 [click] Option 2: one shared table that sits before all three readers. The shared table reads the promised and delivered dates from the delivery table and adds days_late once. Every report just reads it, with no formula of its own.
 
-[click] We pick option 2. Deciding where a calculation lives and how the pieces fit, before you write the code, is design. In the kitchen it's one stock pot for three dishes, instead of three cooks each making their own stock, each tasting a little different. The trade-off: one shared table means everyone edits the same table, and that brings its own trouble. The cost: thinking before typing. Now you write it.
+[click] We pick option 2. Deciding where a calculation lives and how the pieces fit, before you write the code, is design. The trade-off: one shared table means everyone edits the same table, and that brings its own trouble. The cost: thinking before typing. Now you write it.
 -->

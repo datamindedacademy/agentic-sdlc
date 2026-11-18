@@ -81,7 +81,7 @@ const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: 'opacity 0.3s'
 
     <!-- the three ticks of Check; test slides into the inner loop when inner = 2 -->
     <g v-if="!blank" :style="fade(show >= 4)">
-      <g v-for="(t, i) in TICKS" :key="t.l" :style="{ transform: i === 0 && inner >= 2 ? 'translate(312px, 200px)' : `translate(${t.x}px, 170px)`, transition: 'transform 0.6s' }">
+      <g v-for="(t, i) in TICKS" :key="t.l" :style="{ transform: i === 0 && inner >= 2 ? 'translate(312px, 200px)' : `translate(${t.x - (i > 0 && inner >= 2 ? 22 : 0)}px, 170px)`, transition: 'transform 0.6s' }">
         <rect v-if="i === 0" x="-7" y="-15" width="50" height="21" rx="10" :style="{ fill: '#fff', stroke: ic, strokeWidth: 1.5, opacity: inner >= 2 ? 1 : 0 }" />
         <g :style="{ stroke: 'none', fill: i === 0 && inner >= 2 ? ic : solid(ss('check')) ? '#fff' : ink(ss('check')) }">
           <path d="M0 -5 L3 -2 L8 -9" :style="{ fill: 'none', stroke: i === 0 && inner >= 2 ? ic : solid(ss('check')) ? '#fff' : ink(ss('check')), strokeWidth: 2 }" />
@@ -125,7 +125,7 @@ const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: 'opacity 0.3s'
     </g>
 
     <!-- captions -->
-    <g v-if="!blank && inner >= 1" :style="{ fontSize: '15px', fontWeight: 700, fill: ink(st('inner')) === GT ? GT : V, ...fade(!quiet) }">
+    <g v-if="!blank && inner >= 1" :style="{ fontSize: '15px', fontWeight: 700, fill: ink(st('inner')) === GT ? GT : V }">
       <text v-if="!agent" x="330" y="226" text-anchor="middle" style="fill:inherit">Inner loop · you · minutes</text>
       <g v-else>
         <text x="288" y="226" text-anchor="end" style="fill:inherit">Inner loop ·</text>

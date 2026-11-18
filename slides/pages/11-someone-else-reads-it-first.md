@@ -55,14 +55,13 @@ clicks: 3
     <text x="424" y="220" style="font-size: 15px; font-family: ui-monospace, Menlo, monospace">depot → depot_id</text>
     <path d="M652 190 H730 C 756 190, 760 214, 760 242" :style="{ fill: 'none', stroke: $clicks >= 3 ? '#b4b2c6' : '#543edc', strokeWidth: 3, strokeDasharray: '6 5' }" :marker-end="$clicks >= 3 ? 'url(#arr-10g)' : 'url(#arr-10)'"/>
   </g>
-  <!-- Fatima, who moves over the card to review it -->
-  <g :style="{ transform: $clicks >= 3 ? 'translate(190px, 50px)' : 'none', transition: 'transform 0.6s' }">
-    <Glyph kind="head" :x="300" :y="40" :s="1.6" />
-    <text x="326" y="48" style="font-size: 16px; font-weight: 700">Fatima</text>
-  </g>
+  <!-- Fatima stays on her branch and reads your pull request -->
+  <Glyph kind="head" :x="300" :y="40" :s="1.6" />
+  <text x="326" y="48" style="font-size: 16px; font-weight: 700">Fatima</text>
   <g v-click="3">
+    <path d="M394 42 C 480 42, 530 76, 530 140" style="fill: none; stroke: #543edc; stroke-width: 2.5; stroke-dasharray: 6 5" marker-end="url(#arr-10)"/>
+    <text x="544" y="100" style="font-size: 17px; font-weight: 700; fill: #543edc">review</text>
     <ellipse cx="497" cy="215" rx="84" ry="15" style="fill: none; stroke: #fc6b51; stroke-width: 2.5"/>
-    <text x="516" y="124" style="font-size: 17px; font-weight: 700; fill: #543edc">review</text>
   </g>
   <!-- the danger before branches -->
   <text v-if="$clicks < 1" x="836" y="236" text-anchor="end" style="font-size: 15px; font-weight: 700; fill: #fc6b51">last save wins</text>
@@ -77,5 +76,5 @@ That same week Fatima is still editing the shared table's SQL for her finance ex
 
 [click] When your change is ready, you open a pull request: a proposal to merge your branch back into the main line, showing exactly which lines changed. On the way you also tidied a column name, depot to depot_id.
 
-[click] And before it goes in, someone else reads it: that's a review. Fatima reads yours and circles that rename: her finance export still reads depot. Branches stop you overwriting each other; review stops you breaking each other. Remember Tuesday: Fatima's date-column change went straight onto the main line, and nobody read it. On a branch, with a pull request, you would have read it first. It's a second cook tasting the plate before it leaves the kitchen: the cook who made it has tasted it so often they no longer taste the salt. The cost is someone else's time, and waiting for it. A person catches what a person can see. Running every test on every change is a job for something that never gets bored.
+[click] And before it goes in, someone else reads it: that's a review. Fatima reads yours and circles that rename: her finance export still reads depot. Branches stop you overwriting each other; review stops you breaking each other. Remember Tuesday: Fatima's date-column change went straight onto the main line, and nobody read it. On a branch, with a pull request, you would have read it first. The cost is someone else's time, and waiting for it. A person catches what a person can see. Running every test on every change is a job for something that never gets bored.
 -->

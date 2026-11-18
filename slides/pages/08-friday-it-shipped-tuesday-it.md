@@ -10,9 +10,10 @@ clicks: 2
 
 <svg class="dg" viewBox="0 0 860 300" style="margin-top: 0.6rem">
   <defs>
-    <marker id="arr-08" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#543edc"/></marker>
+    <marker id="arr-08" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#080635"/></marker>
     <marker id="arr-08g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b4b2c6"/></marker>
   </defs>
+  <g transform="translate(0 40)">
   <!-- you -->
   <Glyph kind="head" :x="44" :y="96" :s="1.6" />
   <text x="44" y="136" text-anchor="middle" style="font-size: 16px; font-weight: 700">you</text>
@@ -33,7 +34,7 @@ clicks: 2
   </g>
   <rect x="100" y="128" width="240" height="64" rx="4" style="fill: #f7f7fa; stroke: #b4b2c6; stroke-width: 1.5"/>
   <text x="114" y="153" style="font-size: 14px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; fill: #543edc">+ days_late: working days</text>
-  <path d="M340 80 H428" :style="{ stroke: $clicks >= 1 ? '#b4b2c6' : '#543edc', strokeWidth: 2.5 }" :marker-end="$clicks >= 1 ? 'url(#arr-08g)' : 'url(#arr-08)'"/>
+  <path d="M340 80 H428" :style="{ stroke: $clicks >= 1 ? '#b4b2c6' : '#080635', strokeWidth: 2.5 }" :marker-end="$clicks >= 1 ? 'url(#arr-08g)' : 'url(#arr-08)'"/>
   <!-- the report -->
   <rect x="440" y="20" width="220" height="122" rx="6" style="fill: #fff; stroke: #080635; stroke-width: 2"/>
   <text x="550" y="42" text-anchor="middle" style="font-size: 14px; font-weight: 700">Lien’s Monday report</text>
@@ -55,6 +56,7 @@ clicks: 2
     <path d="M348 136 H356 V184 H348" style="fill: none; stroke: #543edc; stroke-width: 2"/>
     <text x="364" y="172" style="font-size: 28px; font-weight: 700; fill: #543edc">?</text>
     <text x="220" y="226" text-anchor="middle" style="font-size: 18px; font-weight: 700; fill: #543edc">yours or someone else’s?</text>
+  </g>
   </g>
 </svg>
 

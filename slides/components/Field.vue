@@ -1,7 +1,7 @@
 <!-- The field: how far you can hand over depends on two dials. Props and card tones in patterns.md ("The field"). -->
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-type Card = { label: string, x: number, y: number, tone?: 'violet' | 'navy' | 'grey' | 'wout', icon?: string, note?: string, chip?: string }
+type Card = { label: string, x: number, y: number, tone?: 'violet' | 'navy' | 'grey' | 'wout', dashed?: boolean, icon?: string, note?: string, chip?: string }
 const p = withDefaults(defineProps<{ axes?: number, shade?: boolean, grey?: boolean, stair?: boolean, ends?: boolean, thumb?: boolean, lit?: string[], cardW?: string, cards?: Card[] }>(), { axes: 2, shade: true, cards: () => [], lit: () => [] })
 // plot area in viewBox units: full 860 x 400, thumb 300 x 240 with its own type sizes
 const G = computed(() => p.thumb
@@ -26,7 +26,6 @@ const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: 'opacity 0.4s'
       <rect :x="G.X0" :y="G.Y1" :width="G.X1 - G.X0" :height="G.Y0 - G.Y1" style="fill:#f7f7fb" />
       <rect :x="G.X0" :y="G.Y1" :width="G.X1 - G.X0" :height="G.Y0 - G.Y1" :fill="`url(#${gid})`" :style="fade(shade)" />
       <g v-if="!thumb" :style="fade(stair)">
-        <rect v-for="i in 6" :key="i" :x="G.X0 + 30 + (i - 1) * 112" :y="G.Y0 - 8 * i" width="104" :height="8 * i" rx="2" style="fill:#dcdbe8" />
         <text v-for="(l, i) in STEPS" :key="l" :x="G.X0 + 82 + i * 112" :y="G.Y0 + 19" text-anchor="middle" style="font-size:16px;fill:#8a88a3">{{ l }}</text>
       </g>
       <g v-if="!thumb" :style="fade(ends)">
@@ -39,13 +38,13 @@ const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: 'opacity 0.4s'
       </g>
       <g :style="{ stroke: ink('y'), fill: ink('y'), ...fade(axes >= 2) }">
         <path :d="`M${G.X0} ${G.Y0} V${G.Y1 - 4}`" style="stroke-width:2;fill:none" /><path :d="`M${G.X0 - 6} ${G.Y1} L${G.X0} ${G.Y1 - 10} L${G.X0 + 6} ${G.Y1} Z`" style="stroke:none" />
-        <text :transform="`translate(${G.X0 - G.ox} ${(G.Y0 + G.Y1) / 2}) rotate(-90)`" text-anchor="middle" :style="{ stroke: 'none', fontSize: `${G.fs}px`, fontWeight: 700, fill: ink('y') }">decisions made on purpose</text>
+        <text :transform="`translate(${G.X0 - G.ox} ${(G.Y0 + G.Y1) / 2}) rotate(-90)`" text-anchor="middle" :style="{ stroke: 'none', fontSize: `${G.fs}px`, fontWeight: 700, fill: ink('y') }">how well it's written down</text>
       </g>
       <slot />
     </svg>
-    <div v-for="c in cards" :key="c.label" class="fd-card" :class="{ dashed: c.tone === 'wout' }"
+    <div v-for="c in cards" :key="c.label || c.note" class="fd-card" :class="{ dashed: c.dashed || c.tone === 'wout' }"
       :style="{ left: `${(G.X0 + c.x * (G.X1 - G.X0)) / G.W * 100}%`, top: `${(G.Y0 - c.y * (G.Y0 - G.Y1)) / G.H * 100}%`, width: cardW, color: C[c.tone ?? 'violet'], borderColor: c.tone === 'grey' ? '#b4b2c6' : C[c.tone ?? 'violet'] }">
-      <div class="fd-l"><span v-if="c.icon" :class="c.icon" />{{ c.label }}</div>
+      <div v-if="c.label" class="fd-l"><span v-if="c.icon" :class="c.icon" />{{ c.label }}</div>
       <div v-if="c.note" class="fd-n">{{ c.note }}</div>
       <div v-if="c.chip" class="fd-chip">{{ c.chip }}</div>
     </div>
@@ -57,7 +56,8 @@ const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: 'opacity 0.4s'
 .fd-card { position: absolute; transform: translate(-50%, -50%); background: #fff; border: 2px solid; border-radius: 8px; padding: 0.35rem 0.75rem; text-align: center; max-width: 15rem; width: max-content; transition: all 0.4s; }
 .fd-card.dashed { border-style: dashed; }
 .fd-l { font-weight: 700; font-size: 1.05rem; line-height: 1.25; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
-.fd-n { font-size: 0.85rem; line-height: 1.25; margin-top: 0.1rem; }
+.fd-n { font-size: 0.85rem; line-height: 1.25; margin-top: 0.1rem; white-space: pre-line; }
+.fd-n:first-child { margin-top: 0; }
 .fd-chip { display: inline-block; margin-top: 0.3rem; font-size: 0.78rem; background: #ececf0; color: var(--dm-muted); border-radius: 999px; padding: 0.1rem 0.55rem; }
 .thumb .fd-card { padding: 0.15rem 0.45rem; border-radius: 6px; }
 .thumb .fd-l { font-size: 0.75rem; }
