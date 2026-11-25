@@ -56,6 +56,8 @@ The hidden tests are the depots' acceptance tests. Erosion, verbosity and churn 
 
 ### One act at a time
 
+The repo has no exercise code yet: `make start` creates `exercise/db/` and hands out act 1.
+
 The tool grows over five checkpoints, and you only ever see the current one. `make start` hands out act 1; `make next` hands out the next act once you've scored the current one. Every hand-out drops two files in `exercise/db/specs/`:
 
 - **`act_N.md`, the story.** What went wrong at Zending, who asks for what, and which step deserves most of your attention this time. Every act ends with a "Done when" checklist. **Read it first.**
@@ -336,8 +338,8 @@ make arete                                (terminal 2, once)
 
 | Path | What |
 |---|---|
-| `exercise/<track>/` | Your code, specs and tests. CI lints it and runs your tests |
-| `oneshot/<track>/` | Wout's version: code per checkpoint, logs, scores |
+| `exercise/<track>/` (created by `make start`) | Your code, specs and tests. CI lints it and runs your tests |
+| `oneshot/<track>/` (created by `make oneshot`) | Wout's version: code per checkpoint, logs, scores |
 | `AGENTS.md`, `.claude/`, `.opencode/`, `opencode.json` | What your agent reads: the agent guide, the skills, the reviewer agent and the permissions (edits allowed, `git push` and `rm -rf` denied) |
 | `course/course.py` | What the `make` commands run |
 | branch `hidden` | Specs, hidden tests and reference solutions, unpacked into `~/.cache/agentic-sdlc/`, outside your working tree |
