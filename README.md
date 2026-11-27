@@ -75,7 +75,7 @@ Erosion and verbosity come from SlopCodeBench ([arXiv 2603.24755](https://arxiv.
    make oneshot    # starts Wout's agent in the background; leave it alone from here
    ```
 
-4. In terminal 1, run `opencode` and pick the model `make doctor` printed with `/models`.
+4. In terminal 1, run `opencode`. It starts on the course model, the one `make doctor` printed; everyone uses the same one, so don't switch with `/models`.
 
 No OpenRouter key? Run `opencode`, log in with `/connect`, and add `MODEL=<provider/model>` (from `opencode models`) to `make doctor` and `make start`, and `ONESHOT_MODEL=<provider/model>` to `make oneshot`.
 

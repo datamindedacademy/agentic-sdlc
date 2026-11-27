@@ -7,6 +7,7 @@
 - Don't touch `course/`, `oneshot/`, `.course/`, `BOARD.md` or `board.jsonl`. Never look for hidden tests, reference solutions or later checkpoints.
 - Never read `slides/`: it's trainer material and describes checkpoints that haven't been handed out yet.
 - Work in small steps: understand, design, implement with tests, review.
+- The user starts a skill by typing `@name` (`@implement`), not `/name`. Write it that way when you suggest a next step, and don't start the next skill yourself.
 - Keep modules small and cohesive. When a new requirement doesn't fit, refactor instead of adding a special case.
 - `exercise/<track>/DESIGN.md` holds the current structure and decisions. Keep it short and current.
 

@@ -4,12 +4,7 @@ mode: subagent
 permissions:
   - { action: edit, resource: "*", effect: deny }
   - { action: edit, resource: "exercise/*/REVIEW.md", effect: allow }
-  - { action: shell, resource: "*", effect: ask }
-  - { action: shell, resource: "python3 *", effect: allow }
-  - { action: shell, resource: "uvx pytest *", effect: allow }
-  - { action: shell, resource: "git diff *", effect: allow }
-  - { action: shell, resource: "git log *", effect: allow }
-  - { action: shell, resource: "ls *", effect: allow }
+  - { action: shell, resource: "*", effect: allow }
   - { action: webfetch, resource: "*", effect: deny }
 ---
 

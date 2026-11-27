@@ -29,7 +29,7 @@ Four layers, from soft to hard.
    - the course commands themselves: the agent can't run `make next`, `make score`, `make start`, `make oneshot` or `make reset`;
    - `git push`, `gh pr` and git worktrees, so nothing leaves the Codespace and the code stays in `exercise/` where `make score` looks.
 
-   It allows what the work needs: everything under `exercise/`, `AGENTS.md`, the skills, normal git history (`git diff checkpoint-start...HEAD` for `/code-review`), this project's own session logs (for `/retro`), and installed plugins' own files.
+   It allows what the work needs: everything under `exercise/`, `AGENTS.md`, the skills, normal git history (`git diff checkpoint-start...HEAD` for `@code-review`), this project's own session logs (for `@retro`), and installed plugins' own files.
 
 **Wout's agent** (`make oneshot`) runs in a fresh temporary folder outside the repo and outside the cache, with the same guard: a copy of the plugin in that folder for OpenCode (with the guard's path written into it, because OpenCode's plugins run in a shared background server that doesn't see the run's environment), the hook file for Copilot, and `--settings` for Claude Code. The runner also sets `PWD` to that folder: OpenCode takes its working directory from `PWD`, and with the inherited one it would work in the repo, read `AGENTS.md` and write into `exercise/`. It gets each spec in its prompt, one checkpoint at a time.
 
@@ -61,7 +61,7 @@ Tested with Claude Code 2.1.319, OpenCode 1.19.5 and Copilot CLI 1.0.107. The Op
 - OpenCode 2 doesn't run OpenCode 1 plugins, so the guard plugin only works on 2.x.
 - Copilot CLI only loads repo hooks in a trusted folder. Interactive sessions ask once; the one-shot passes `--trust-folder`.
 - Only Claude Code needs to start from the repo root to load the guard. The flag for a session that didn't is Claude Code only.
-- `/retro` reads this project's session logs through the guard only for Claude Code; OpenCode's sessions sit in its database, outside the project.
+- `@retro` reads this project's session logs through the guard only for Claude Code; OpenCode's sessions sit in its database, outside the project.
 
 ## Limits
 
