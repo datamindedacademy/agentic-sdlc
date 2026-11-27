@@ -45,7 +45,7 @@ Part 1 is the foundations, with no exercise: one hands-up (slide 2) and one pair
 | 1:31 | Break | | 10 | Codespaces build |
 | 1:41 | **E · The exercise** | 43–48 | 13.5 | Back on the map, the migration tool, A and B, erosion, the board and the hidden tests, three colleagues and the bet |
 | 1:55 | **Setup** | 49 | 12 | `make doctor`, `make start`, `make oneshot`, the agent in a second terminal |
-| 2:07 | **Your loop** | 50 | 3 | Explain, grill, implement, retro; the test-first option |
+| 2:07 | **Your loop** | 50 | 3 | Explain, grill, implement, retro; what each step asks of you |
 | 2:10 | **F · Checkpoint 1** | 51 | 22 | 1 brief, 21 hands-on |
 | 2:32 | **The first score** | 52 | 3 | Two or three rows read out next to Wout's |
 | 2:35 | **Checkpoint 2** | 53 | 22 | 1 brief, 21 hands-on |
@@ -128,11 +128,11 @@ The day adds up to 91 + 10 + 121 = 222 minutes, about 18 under the four hours.
 
 ### The exercise (slides 43–48)
 - 43 zooms the change map into the inner loop. The outer loop stays grey today.
-- 44 pays off the plant from 13: the failed load came from 38 depot databases changed by hand from a wiki page.
+- 44 pays off the plant from 13: the failed load came from 38 depot databases changed by hand from a wiki page. Click 5 is for people who have never written a migration: keep the two words apart (the migration is the file, the migration tool is what they build) and show the same file skipping Mechelen and fixing Hasselt.
 - On 45, A and B are shown without saying who wrote which. Keep it that way until 57. They come from our dry run, one run each: examples, not statistics.
 - On 46, erosion comes from SlopCodeBench (measured, 2026). The 77% is spoken only. It's a signal, never read alone: low erosion can still miss half the spec. Say "too large to work on", never "too tangled to change safely". Confirm who wrote `scb-check` before you say it.
 - On 47, the board, hidden tests and churn. Give churn its one-line definition only (lines added and removed since the last checkpoint); the rule comes on 52 and the full reading on 56. Farley's held-back tests are paraphrased, never "in his own practice".
-- On 48, Wout, Bram and You are three points on the field, not lanes. Bram's card carries the grey chip "agent review only / no human review". Write the room's bets on the whiteboard; the debrief opens with them.
+- On 48, read the table row by row: what each one types, who decides the design, what checks it, where you see it. The line people miss: Wout runs live next to them, Bram is a recording from our dry run that only shows up in the debrief. The field comes last as the summary; Wout, Bram and You are three points on it, not lanes. Bram's row carries the grey chip "no human review". Write the room's bets on the whiteboard; the debrief opens with them.
 - Tell the story, don't read it. Wout is the friendly antagonist: he's not wrong that the ticket is fast, and the debrief should be fair to him.
 
 ### Setup and your loop (slides 49–50)
@@ -140,20 +140,14 @@ The day adds up to 91 + 10 + 121 = 222 minutes, about 18 under the four hours.
 - Walk the room. Two terminals, both at the repo root: the course skills and the guard only load from there. `make doctor` is the gate: nobody runs `make start` until it says *Model access works*. Make sure everyone starts `make oneshot` right after `make start`, so Wout's results are ready when they score.
 - One habit for the whole exercise: a fresh agent session for every checkpoint.
 - On 50, the loop has four steps, and each leaves something to check: explain (three answers), grill (decisions in `docs/adr` and a glossary), implement (green `make check`, then reviewers with a clean desk), retro (a better desk). If a step leaves nothing, it was skipped.
-
-### Test first: an option inside "You"
-- Test first is a variant of the "You" way of working. It is not a fourth way of working, and it gets no row on the board.
-- Slide 50 sets it up: before you prompt, turn the checkpoint's done-when bullets into examples as data (an input and its expected output) in a folder of their own, and lock that folder with a hook, so the agent can run the examples and can't change them.
-- Each checkpoint slide has one line on it. Checkpoint 1: write the examples, lock them, then prompt. Checkpoint 2: update the examples first, watch the right ones go red, then let the agent follow; the diff shows whether the agent touched them. Checkpoint 3: add this checkpoint's examples, lock them, then prompt.
-- The debrief asks what the agent did when the lock fired (56, click 2). Skip that click if nobody took the option.
-- Trainer note: the repo doesn't support this yet. There is no examples folder and no hook that locks it; only `.claude/hooks/guard.py` exists. Check before the session whether that support has landed.
+- Click 5 adds what each step asks of you, and the line that matters most: said yes to everything? Then the agent made every decision. A tester did exactly that, so say it out loud.
 
 ### Checkpoints 1–3 (slides 51, 53, 54)
-Each checkpoint opens with its slide: a REMEMBER line, one question from the checklist (Q1, Q2, Q3), the task and the test-first line. `make start` and `make next` also drop the act into `exercise/db/specs/act_N.md` next to the spec; tell people to read the act first.
+Each checkpoint opens with its slide: a REMEMBER line, one question from the checklist (Q1, Q2, Q3), the task as the routine in terminal 1, with your part next to each command. Short on time? Skip `@retro`, never the grilling. `make start` and `make next` also drop the act into `exercise/db/specs/act_N.md` next to the spec; tell people to read the act first.
 
 | Act | What participants feel | What to watch for while walking around |
 |---|---|---|
-| **1** · Thirty-eight databases | Easy, the agent gets there fast | People skipping grilling. Ask: "where does the next operation go?" If the answer is "in `run()`", they'll feel it in act 2. |
+| **1** · Thirty-eight databases | Easy, the agent gets there fast | People skipping grilling, or saying yes to every recommendation. Ask which one they changed, then: "where does the next operation go?" If the answer is "in `run()`", they'll feel it in act 2. |
 | **2** · The column is there, the data isn't | The spec changes under them | Agents bolting three new branches onto checkpoint 1's structure. Nudge: ask the agent to explain your own code first. Check that people revert once before they accept green: slide 53 asks for it. |
 | **3** · Parcels that belong to no route | Constraints, table rebuilds | People skipping the review because they're short on time. This is the checkpoint where the review finds things: push them to let the reviewer *probe* a real database. |
 
@@ -164,13 +158,13 @@ Each checkpoint opens with its slide: a REMEMBER line, one question from the che
 If someone falls far behind, let them skip to `make score` and `make next` with whatever they have: the board still works, and the debrief is about the comparison, not completion.
 
 ### The first score (slide 52)
-Two or three people read their row next to Wout's, left to right: hidden tests first, then erosion and churn, which is what the next person inherits. In our dry run both rows tied on hidden tests here; confirm that still holds. The question that matters: which decisions did you make, and which did the agent make for you without asking? Take two answers. Then the second half of the sentence: "checks itself" means a check that runs without you, not the agent's say-so. End on "Could your tests ever fail?": checkpoint 2 answers it.
+Two or three people read their row next to Wout's, left to right: hidden tests first, then erosion and churn, which is what the next person inherits. In our dry run both rows tied on hidden tests here; confirm that still holds. The question that matters: which decisions did you make, and which did the agent make for you without asking? Take two answers, then ask for hands: who changed at least one grilling recommendation? Click 2 shows why it matters. Then the second half of the sentence: "checks itself" means a check that runs without you, not the agent's say-so. End on "Could your tests ever fail?": checkpoint 2 answers it.
 
 ### The explain test (slide 55)
 Eight minutes. Pairs: each person turns their screen to their neighbour and explains their own code with the agent closed. The neighbour asks three questions: how is it structured, what happens with one edge case, where would checkpoint 4 land. Then the same for Wout's code, in the oneshot folder for their track (`oneshot/db/checkpoint_3/` on the db track). Ask them to note roughly how many seconds each answer takes: you ask for the times on 56.
 
 ### Debrief (slides 56–59)
-1. **Start with the room** (56, about 3 minutes). The bets on the whiteboard, and "where do you think you were wrong?". Then the explain-test times for their own code and Wout's. Be honest: you always know your own code best, so this shows how much you still carry in your head, not that your code is easier to take over. Then the test-first question, if anyone took the option. Then the live board, left to right: hidden tests, erosion, churn. Churn isn't lower-is-better: a big rewrite with low erosion means the code bent to fit the new requirement, a small diff with rising erosion means it was bolted on. Read it next to erosion.
+1. **Start with the room** (56, about 3 minutes). The bets on the whiteboard, and "where do you think you were wrong?". Then the explain-test times for their own code and Wout's. Be honest: you always know your own code best, so this shows how much you still carry in your head, not that your code is easier to take over. Then the live board, left to right: hidden tests, erosion, churn. Churn isn't lower-is-better: a big rewrite with low erosion means the code bent to fit the new requirement, a small diff with rising erosion means it was bolted on. Read it next to erosion.
 2. **Who wrote A and B** (57). Both pass 84 of 86 hidden tests: a tie on the tests. A was Wout's dry run, erosion 0.82. B was Bram's run, erosion 0.23. Then the fair question: is it the steps or the instruction file? Wout's run with Bram's AGENTS.md scored 0.66. The instruction file helps; the steps and the checks do the rest. The 0.66 is spoken, not on the slide.
 3. **The bug only the reviewer found** (58). The fresh reviewer in Bram's run probed the tool and found foreign keys switched off for the whole migration: an orphaned row, exit code 0, and no hidden test caught it. The Swiss cheese comes back at 18's size: two thin slices between write and check, the hidden tests let it through, the fresh review stopped it, and the team's review and CI still sit behind both. Still 84 of 86 after the fix.
 4. **Be fair to Wout** (59). One run per way of working, on one model and one track: a test or two is noise. Bram's run cost about six times more and took about eight times as long, at API prices. No person reviewed it, and Bram's own time isn't in that cost. Wout's run was fast and the next person pays; Bram's paid up front. Read the numbers as signals, and measure at work too.

@@ -3,7 +3,7 @@ layout: default
 outline: 44
 tag: 'The exercise'
 whatif: true
-clicks: 4
+clicks: 5
 ---
 
 # 38 depots, 38 databases, one wiki page
@@ -13,6 +13,7 @@ clicks: 4
   <defs>
     <marker id="arr-51" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a88a3"/></marker>
   </defs>
+  <g :style="{ opacity: $clicks >= 5 ? 0 : 1, transition: 'opacity 0.4s' }">
   <g :class="{ 'dg-dim': $clicks >= 4 }">
   <g v-click="1">
     <text x="412" y="30" text-anchor="middle" style="font-size:17px;font-weight:700">38 depots · one database each</text>
@@ -59,6 +60,45 @@ clicks: 4
     <text x="654" y="298" style="font-size:15px">everywhere, and a record</text>
     <text x="654" y="318" style="font-size:15px">of what ran where.”</text>
   </g>
+  </g>
+  <!-- 5 the same migration file on the story's two depots: Mechelen already ran it (skipped), Hasselt never did (applied) -->
+  <g v-click="5" style="font-family: ui-monospace, Menlo, monospace">
+    <rect x="30" y="96" width="244" height="120" rx="6" style="fill:#fff;stroke:#080635;stroke-width:2"/>
+    <rect x="30" y="96" width="244" height="28" rx="6" style="fill:#080635"/>
+    <text x="46" y="116" style="font-size:15px;fill:#fff">003.json</text>
+    <text x="46" y="150" style="font-size:14px;fill:#080635">"version": <tspan style="fill:#543edc;font-weight:700">3</tspan>,</text>
+    <text x="46" y="174" style="font-size:14px;fill:#080635">"type": "add_column",</text>
+    <text x="46" y="198" style="font-size:14px;fill:#080635">"name": "delivery_window"</text>
+    <text x="152" y="244" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#080635;font-family:'DM Sans', sans-serif">migration = the file</text>
+    <path d="M280 156 H318" style="stroke:#080635;stroke-width:2.5" marker-end="url(#arr-51)"/>
+    <rect x="326" y="128" width="172" height="56" rx="6" style="fill:#080635"/>
+    <text x="412" y="161" text-anchor="middle" style="font-size:15px;fill:#fff">migration_tool.py</text>
+    <text x="412" y="244" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#543edc;font-family:'DM Sans', sans-serif">migration tool = what you build</text>
+    <path d="M504 148 C 530 120, 536 72, 556 68" style="fill:none;stroke:#080635;stroke-width:2" marker-end="url(#arr-51)"/>
+    <path d="M504 164 C 530 192, 536 208, 556 210" style="fill:none;stroke:#080635;stroke-width:2" marker-end="url(#arr-51)"/>
+    <path d="M566 44 V84 A24 8 0 0 0 614 84 V44" style="fill:#fff;stroke:#080635;stroke-width:2"/>
+    <ellipse cx="590" cy="44" rx="24" ry="8" style="fill:#fff;stroke:#080635;stroke-width:2"/>
+    <text x="590" y="110" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#080635;font-family:'DM Sans', sans-serif">Mechelen</text>
+    <rect x="636" y="24" width="120" height="84" rx="6" style="fill:#fff;stroke:#b4b2c6;stroke-width:1.5"/>
+    <text x="646" y="42" style="font-size:12px;font-weight:700;fill:#080635">_migrations</text>
+    <text x="656" y="62" style="font-size:14px;fill:#8a88a3">1 ✓</text>
+    <text x="656" y="80" style="font-size:14px;fill:#8a88a3">2 ✓</text>
+    <text x="656" y="98" style="font-size:14px;fill:#8a88a3">3 ✓</text>
+    <rect x="566" y="118" width="284" height="30" rx="15" style="fill:#f7f7fa;stroke:#b4b2c6;stroke-width:1.5"/>
+    <text x="708" y="138" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#4a4868;font-family:'DM Sans', sans-serif">version 3 already ran · skipped</text>
+    <path d="M566 186 V226 A24 8 0 0 0 614 226 V186" style="fill:#fff;stroke:#080635;stroke-width:2"/>
+    <ellipse cx="590" cy="186" rx="24" ry="8" style="fill:#fff;stroke:#080635;stroke-width:2"/>
+    <text x="590" y="252" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#080635;font-family:'DM Sans', sans-serif">Hasselt</text>
+    <rect x="636" y="166" width="120" height="84" rx="6" style="fill:#fff;stroke:#b4b2c6;stroke-width:1.5"/>
+    <text x="646" y="184" style="font-size:12px;font-weight:700;fill:#080635">_migrations</text>
+    <text x="656" y="204" style="font-size:14px;fill:#8a88a3">1 ✓</text>
+    <text x="656" y="222" style="font-size:14px;fill:#8a88a3">2 ✓</text>
+    <rect x="644" y="227" width="104" height="19" rx="4" style="fill:#ece9fc"/>
+    <text x="656" y="241" style="font-size:14px;font-weight:700;fill:#543edc">3 ✓ <tspan style="font-weight:400;font-size:12px">new</tspan></text>
+    <rect x="566" y="262" width="284" height="30" rx="15" style="fill:#ece9fc;stroke:#543edc;stroke-width:1.5"/>
+    <text x="708" y="282" text-anchor="middle" style="font-size:15px;font-weight:700;fill:#543edc;font-family:'DM Sans', sans-serif">version 3 missing · applied</text>
+    <text x="430" y="336" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#080635;font-family:'DM Sans', sans-serif">Same file on every depot. Each database remembers what ran.</text>
+  </g>
 </svg>
 
 <!--
@@ -70,7 +110,7 @@ Earlier I told you Zending's warehouse load once failed for a week before anyone
 
 [click] Last month Mechelen got the same script twice, Hasselt never got it, and the warehouse load failed for a week before anyone noticed. The nightly load reads all 38 databases and expects one layout. Mechelen's and Hasselt's no longer matched, so it stopped.
 
-[click] Lien, who runs depot operations, wants one thing: the same schema everywhere, and a record of what ran where. That's your job now: a migration tool that applies each change the same way to every depot, and remembers what ran. Here a migration is one schema change, applied the same way everywhere and recorded. Before you build it, look at two versions that already exist.
+[click] Lien, who runs depot operations, wants one thing: the same schema everywhere, and a record of what ran where. That's your job now: a migration tool that applies each change the same way to every depot, and remembers what ran. [click] Two words to keep apart. A migration is the file: one numbered schema change, here version 3, add a column delivery_window. The migration tool is what you build: it takes that file and one depot database, and every database keeps a small table, _migrations, with the versions that ran there. Now run the same file on every depot. Mechelen already has version 3, so the tool skips it: no second copy. Hasselt doesn't, so the tool applies it and writes 3 down. Same file everywhere, and each database remembers what ran. That fixes both of last month's mistakes. Before you build it, look at two versions that already exist.
 
 TODO: "Applied the same way everywhere" is our reading of how a migration tool works (the same script file, and a history table that tells each database whether it has run it); neither the Flyway docs (https://documentation.red-gate.com/fd/migrations-271585107.html) nor the Alembic tutorial (https://alembic.sqlalchemy.org/en/latest/tutorial.html) say it. Background if asked: Redgate's drift page (https://documentation.red-gate.com/flyway/flyway-blog/older-posts/launching-today-database-drift-checks-in-flyway-pipelines) is vendor documentation of a common problem, not an incident.
 -->

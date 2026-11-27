@@ -2,7 +2,7 @@
 layout: default
 outline: 53
 tag: 'Checkpoints'
-clicks: 4
+clicks: 3
 ---
 
 # Checkpoint 2
@@ -20,18 +20,20 @@ clicks: 4
 
 <div v-else>
   <div style="position: absolute; top: 1.2rem; right: 3.2rem; width: 36%"><Loops corner :lit="['inner']" /></div>
-  <div style="margin-top: 3.2rem; max-width: 60%">
-    <div class="cap53">TASK</div>
-    <div class="tk"><span class="n">1</span><code>make next</code></div>
-    <div class="tk"><span class="n">2</span>fresh session</div>
-    <div class="tk"><span class="n">3</span><span>read <code>specs/act_2.md</code> first</span></div>
+  <div style="margin-top: 1.2rem; width: 56%">
+    <div class="st53" style="color: #8a88a3"><span class="i-ph-terminal-window-bold"></span><code>make next</code> · terminal 2</div>
+    <div class="st53" style="margin-top: 0.5rem"><span class="i-ph-file-text-bold"></span>read <code>specs/act_2.md</code> first</div>
+    <div><span class="gl53"><span class="i-ph-book-open-bold"></span><b>transaction</b> all or nothing</span></div>
+    <Routine style="margin-top: 0.7rem" />
+    <div class="st53" style="margin-top: 0.6rem; color: #8a88a3"><span class="i-ph-flag-checkered-bold"></span>then <code>make score</code></div>
   </div>
   <div class="side53">
     <div class="flex items-center gap-3" style="color: var(--dm-purple)">
-      <span class="i-ph-timer-bold" style="display: inline-block; font-size: 3rem"></span>
-      <span class="font-bold" style="font-size: 1.8rem">21 minutes</span>
+      <span class="i-ph-timer-bold" style="display: inline-block; font-size: 2.4rem"></span>
+      <span class="font-bold" style="font-size: 1.5rem">21 minutes</span>
     </div>
-    <div v-click="4" class="tf53">Test first? Update the examples, watch them go red, then prompt.</div>
+    <div class="sn53"><div class="sn53-h">Your note</div>From checkpoint 1: were you right?</div>
+    <div class="sn53"><div class="sn53-h">Revert once</div>Rollback test green? Break the rollback, watch it go red.</div>
   </div>
 </div>
 
@@ -41,11 +43,14 @@ clicks: 4
 .chip53 span { font-size: 1.3rem; }
 .chip53.today { border-color: #543edc; }
 .ck53 { flex: 1; font-size: 15px; }
-.tk { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; font-size: 1.6rem; font-weight: 700; color: var(--dm-navy); }
-.tk .n { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; border-radius: 999px; background: var(--dm-authentic); color: var(--dm-purple); font-size: 1.1rem; }
-.tk code { font-size: 0.95em; }
-.side53 { position: absolute; top: 10rem; right: 3.2rem; width: 33%; }
-.tf53 { display: inline-block; margin-top: 1.4rem; padding: 0.5rem 1.1rem; border: 2px dashed #543edc; border-radius: 1.2rem; color: #543edc; font-weight: 700; font-size: 1.1rem; line-height: 1.35; }
+.st53 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 700; color: var(--dm-navy); }
+.st53 code { font-size: 0.95em; }
+.gl53 { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0.5rem 0 2rem; padding: 0.25rem 0.8rem; border: 1.5px solid #cacdf9; border-radius: 999px; font-size: 0.95rem; color: #8a88a3; }
+.gl53 b { color: var(--dm-purple); }
+.side53 { position: absolute; top: 9.6rem; right: 3.2rem; width: 33%; }
+.sn53 { margin-top: 1rem; padding: 0.8rem 1rem 0.9rem; background: #fff3b0; box-shadow: 0 3px 8px rgba(8,6,53,0.15); transform: rotate(-1.5deg); font-size: 1.15rem; font-weight: 700; line-height: 1.35; color: var(--dm-navy); }
+.sn53 + .sn53 { transform: rotate(1deg); }
+.sn53-h { font-family: ui-monospace, Menlo, monospace; font-size: 0.75rem; letter-spacing: 0.14em; font-weight: 400; text-transform: uppercase; margin-bottom: 0.3rem; color: #8a6d00; }
 </style>
 
 <!--
@@ -55,9 +60,7 @@ I asked whether your tests could fail. You don't know until you've seen one go r
 
 [click] That's the second question on the checklist: can a machine check done? Only if the check can fail. Reverting once shows you it can; the hook then runs it every time, without you.
 
-[click] The task. Run make next in terminal two, which hands out the next checkpoint, start a fresh agent session, and read specs/act_2.md first. At Zending, your tool worked and every depot has the new column, and it's empty everywhere. [speaker: one line on what the empty column costs Zending, from specs/act_2.md] Same loop. Before your agent writes anything, write down where in your code the next operation will go: which file, which function. Afterwards, see whether you were right about your own code.
+[click] The task. Run make next in terminal two, which hands out the next checkpoint, and read specs/act_2.md first. At Zending, your tool worked and every depot has the new column, and it's empty everywhere. [speaker: one line on what the empty column costs Zending, from specs/act_2.md] A transaction means all of it or none of it: if one operation fails, the whole migration rolls back. Same routine in terminal one, starting with /new. First take out your note from checkpoint 1: where did you say the next operation would go? See whether you were right about your own code. And once your rollback test is green, revert once: break the rollback and watch the test go red. Twenty-one minutes of work, then make score.
 
-[click] Taking the test-first option? That's the stronger version: update your examples first and watch the right ones go red before the agent writes anything. Twenty-one minutes of work, then make score.
-
-TODO: VERIFY repo support for the examples folder and the lock hook. VERIFY the act 2 story line against the current act_2.md once it is handed out to the trainer.
+TODO: VERIFY the act 2 story line against the current act_2.md once it is handed out to the trainer.
 -->
