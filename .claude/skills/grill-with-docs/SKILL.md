@@ -5,3 +5,5 @@ disable-model-invocation: true
 ---
 
 Call the Skill tool twice, for "grilling" and "domain-modeling".
+
+When the frontier is empty, stop: write no code, even if the user says yes to everything. End with one line: "Ready to build? Run @implement."

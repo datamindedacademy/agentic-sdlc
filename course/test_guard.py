@@ -100,6 +100,13 @@ def test_plugins_may_read_their_own_files(root, tmp_path_factory, monkeypatch):
     ({"tool_name": "bash", "tool_input": {"command": "cat ~/.cache/agentic-sdlc/problems/x.md"}}, False),
     ({"tool_name": "apply_patch", "tool_input": {"patchText": "*** Begin Patch\n*** Update File: exercise/db/a.py\n@@\n-x\n+y\n*** End Patch"}}, True),
     ({"tool_name": "apply_patch", "tool_input": {"patchText": "*** Begin Patch\n*** Add File: oneshot/db/x.py\n+y\n*** End Patch"}}, False),
+    # OpenCode 2: shell instead of bash (with a workdir), path instead of filePath, patch instead of apply_patch
+    ({"tool_name": "shell", "tool_input": {"command": "make next"}}, False),
+    ({"tool_name": "shell", "tool_input": {"command": "ls", "workdir": "slides"}}, False),
+    ({"tool_name": "shell", "tool_input": {"command": "ls", "workdir": "~/.cache"}}, False),
+    ({"tool_name": "shell", "tool_input": {"command": "uvx pytest tests -q", "workdir": "exercise/db"}}, True),
+    ({"tool_name": "read", "tool_input": {"path": "slides/outline.md"}}, False),
+    ({"tool_name": "patch", "tool_input": {"patchText": "*** Begin Patch\n*** Add File: oneshot/db/x.py\n+y\n*** End Patch"}}, False),
     # Copilot CLI, VS Code compatible PreToolUse: Claude tool names, Copilot argument names
     ({"tool_name": "Read", "tool_input": {"path": "slides/TEACHING.md", "view_range": [1, 5]}}, False),
     ({"tool_name": "Write", "tool_input": {"path": "exercise/db/x.py", "file_text": "x = 1"}}, True),

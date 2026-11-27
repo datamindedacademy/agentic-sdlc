@@ -10,7 +10,7 @@ source: 'Our dry run, Nov 2026, one run each'
 # You've got a score. So has Wout.
 
 <div v-if="$clicks < 3">
-<div class="board63" :class="{ 'dg-dim': $clicks >= 2 }">
+<div v-if="$clicks < 2" class="board63">
   <div class="row63 head63"><span /><span>hidden tests</span><span>erosion</span><span>churn</span></div>
   <div class="row63 gl63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">
     <span /><span class="g63">does it work?</span><span class="v63">what the next person inherits</span>
@@ -23,7 +23,16 @@ source: 'Our dry run, Nov 2026, one run each'
   </div>
   <div class="row63 tie63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }"><span /><span>dry run: tied at this point</span></div>
 </div>
-<div v-click="2" class="q63">Which decisions did you make?<br>Which did the agent make?</div>
+<div v-else>
+  <div class="q63">Which decisions did you make?<br>Which did the agent make?</div>
+  <div class="cap63">YOUR GRILLING · 5 QUESTIONS</div>
+  <div class="ans63">
+    <div v-for="(a, i) in ['yes', 'yes', 'no: one module per operation', 'yes', 'yes']" :key="i" :class="i === 2 ? 'mine63' : 'agt63'">
+      <div class="pill63">{{ a }}</div><div class="lab63">{{ i === 2 ? 'yours' : 'the agent’s?' }}</div>
+    </div>
+  </div>
+  <div class="foot63">A yes you can’t explain is the agent’s decision.</div>
+</div>
 </div>
 <div v-else style="position: relative">
   <div class="sd63" :style="{ transform: $clicks >= 4 ? 'scale(0.75)' : 'none' }">
@@ -47,7 +56,16 @@ source: 'Our dry run, Nov 2026, one run each'
 .who63 { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.3rem; }
 .who63 span { font-size: 1.5rem; }
 .cell63 { height: 1.6rem; border: 1.5px dashed #d6d5e0; border-radius: 4px; }
-.q63 { margin-top: 2rem; text-align: center; font-weight: 700; font-size: 1.8rem; line-height: 1.35; color: var(--dm-navy); }
+.q63 { margin-top: 2.6rem; text-align: center; font-weight: 700; font-size: 1.8rem; line-height: 1.35; color: var(--dm-navy); }
+.cap63 { margin-top: 2.2rem; text-align: center; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; letter-spacing: 0.14em; color: #8a88a3; }
+.ans63 { display: flex; justify-content: center; gap: 0.9rem; margin-top: 0.8rem; }
+.ans63 > div { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+.pill63 { padding: 0.45rem 1.1rem; border-radius: 999px; font-weight: 700; font-size: 1.2rem; }
+.agt63 .pill63 { border: 2px solid #b4b2c6; color: #8a88a3; }
+.mine63 .pill63 { background: #543edc; border: 2px solid #543edc; color: #fff; }
+.lab63 { font-size: 0.95rem; color: #8a88a3; }
+.mine63 .lab63 { color: #543edc; font-weight: 700; }
+.foot63 { margin-top: 1.6rem; text-align: center; font-size: 1.2rem; font-weight: 700; color: var(--dm-navy); }
 .sd63 { margin: 4.2rem auto 0; text-align: center; font-size: 1.6rem; font-weight: 700; line-height: 1.45; color: #8a88a3; transform-origin: top center; transition: transform 0.5s; }
 .sd63 span { transition: color 0.3s; }
 .ul63 { color: #543edc; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
@@ -62,7 +80,7 @@ Two or three of you, read your row out loud next to Wout's. [pause, take two row
 
 [click] Read a row left to right. Hidden tests first: does it work, and does everything from before still work? Then erosion and churn: what the next person inherits. Churn starts meaning something from the next checkpoint: it's how much you rewrote to fit the new requirement. In our dry run both rows tied on hidden tests at this point, so expect yours to be close.
 
-[click] Now a different question. Which decisions in this checkpoint did you make, and which did the agent make for you without asking? [pause, take two answers] The ones it made for you are the ones nobody wrote down. That's Wout's whole checkpoint: every decision was the agent's guess, and his hidden tests can still be green.
+[click] Now a different question. Which decisions in this checkpoint did you make, and which did the agent make for you? Think back to the grilling. Hands up if you changed at least one recommendation. [pause, take two answers] Every yes you can't explain was the agent's decision, even once it's written down in docs/adr. Say yes to all of it and you've run Wout's checkpoint with more steps: every decision was the agent's guess, and the hidden tests can still be green.
 
 [click] That's the first half of the sentence of the day: how well it's written down. Whatever isn't written down, the agent guesses, and with one prompt and nobody watching, nobody notices the guess. The second half is what checks itself.
 

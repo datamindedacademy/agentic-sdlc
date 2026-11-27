@@ -29,9 +29,9 @@ Four layers, from soft to hard.
    - the course commands themselves: the agent can't run `make next`, `make score`, `make start`, `make oneshot` or `make reset`;
    - `git push`, `gh pr` and git worktrees, so nothing leaves the Codespace and the code stays in `exercise/` where `make score` looks.
 
-   It allows what the work needs: everything under `exercise/`, `AGENTS.md`, the skills, normal git history (`git diff checkpoint-start...HEAD` for `/code-review`), this project's own session logs (for `/retro`), and installed plugins' own files.
+   It allows what the work needs: everything under `exercise/`, `AGENTS.md`, the skills, normal git history (`git diff checkpoint-start...HEAD` for `@code-review`), this project's own session logs (for `@retro`), and installed plugins' own files.
 
-**Wout's agent** (`make oneshot`) runs in a fresh temporary folder outside the repo and outside the cache, with the same guard: through `--settings` for Claude Code, and a copy of the plugin and the hook file in that folder for OpenCode and Copilot. It gets each spec in its prompt, one checkpoint at a time.
+**Wout's agent** (`make oneshot`) runs in a fresh temporary folder outside the repo and outside the cache, with the same guard: a copy of the plugin in that folder for OpenCode (with the guard's path written into it, because OpenCode's plugins run in a shared background server that doesn't see the run's environment), the hook file for Copilot, and `--settings` for Claude Code. The runner also sets `PWD` to that folder: OpenCode takes its working directory from `PWD`, and with the inherited one it would work in the repo, read `AGENTS.md` and write into `exercise/`. It gets each spec in its prompt, one checkpoint at a time.
 
 ## The check afterwards
 
@@ -43,23 +43,25 @@ The one-shot runs get the same check after each checkpoint.
 
 ## Which harness is covered
 
-All three harnesses run the same `guard.py`. Each has its own small adapter, because each names its tools and arguments differently; `normalise()` in the guard maps them onto Claude Code's names.
+The course hands out OpenCode, and the Codespace pins it to 2.4.2 (`.devcontainer/setup.sh`). Claude Code and Copilot CLI run the same `guard.py`. Each has its own small adapter, because each names its tools and arguments differently; `normalise()` in the guard maps them onto Claude Code's names.
 
-| | Claude Code | OpenCode | GitHub Copilot CLI |
+| | OpenCode 2 (the default) | Claude Code | GitHub Copilot CLI |
 |---|---|---|---|
-| How the guard runs | `PreToolUse` hook in `.claude/settings.json` | plugin `.opencode/plugins/guard.js` (`tool.execute.before`, throws to block) | hook file `.github/hooks/guard.json` (`PreToolUse`, exit 2 blocks) |
-| Tested live: blocks a read of `slides/` and the cache | yes | yes | yes |
-| Tested live: normal work goes through | yes | yes | yes (`AGENTS.md` read, `make check` ran) |
-| Wout's one-shot guarded | yes, `--settings` | yes, plugin copied into its folder | yes, hook file copied into its folder |
-| Reads `AGENTS.md` | yes (through `CLAUDE.md`) | yes | yes |
-| Course skills from `.claude/skills/` | yes | yes | yes (all 22) |
-| Reviewer agent | `.claude/agents/` | `.opencode/agents/` | `.claude/agents/` |
-| Model and leak check in `make score` | session logs in `~/.claude/projects/` | `~/.local/share/opencode/opencode.db` | `~/.copilot/session-state/*/events.jsonl` |
+| How the guard runs | plugin `.opencode/plugins/guard.js` (`ctx.tool.hook("execute.before")`, throws to block) | `PreToolUse` hook in `.claude/settings.json` | hook file `.github/hooks/guard.json` (`PreToolUse`, exit 2 blocks) |
+| Tested live: blocks a read of `slides/` and the cache | not yet on 2.x (yes on 1.19.5) | yes | yes |
+| Tested live: normal work goes through | not yet on 2.x (yes on 1.19.5) | yes | yes (`AGENTS.md` read, `make check` ran) |
+| Wout's one-shot guarded | yes, plugin copied into its folder | yes, `--settings` | yes, hook file copied into its folder |
+| Reads `AGENTS.md` | yes | yes (through `CLAUDE.md`) | yes |
+| Course skills from `.claude/skills/` | yes, loaded with `@name` | yes | yes (all 22) |
+| Reviewer agent | `.opencode/agents/` | `.claude/agents/` | `.claude/agents/` |
+| Model and leak check in `make score` | `~/.local/share/opencode/opencode.db` | session logs in `~/.claude/projects/` | `~/.copilot/session-state/*/events.jsonl` |
 
-Tested with Claude Code 2.1.319, OpenCode 1.19.5 and Copilot CLI 1.0.107. Notes:
-- OpenCode edits through `apply_patch` on GPT models; the guard checks the file paths inside the patch.
+Tested with Claude Code 2.1.319, OpenCode 1.19.5 and Copilot CLI 1.0.107. The OpenCode 2 port (plugin, `opencode.json`, reviewer agent) follows the [OpenCode 2 docs](https://opencode.ai/docs/migrate-v1) and is covered by `course/test_guard.py`, but hasn't run live yet. Notes:
+- OpenCode 2 renamed its tools and arguments: `shell` (with a `workdir`) for `bash`, `path` for `filePath`, `patch` for `apply_patch`. The guard accepts both generations and checks the file paths inside a patch.
+- OpenCode 2 doesn't run OpenCode 1 plugins, so the guard plugin only works on 2.x.
 - Copilot CLI only loads repo hooks in a trusted folder. Interactive sessions ask once; the one-shot passes `--trust-folder`.
 - Only Claude Code needs to start from the repo root to load the guard. The flag for a session that didn't is Claude Code only.
+- `@retro` reads this project's session logs through the guard only for Claude Code; OpenCode's sessions sit in its database, outside the project.
 
 ## Limits
 

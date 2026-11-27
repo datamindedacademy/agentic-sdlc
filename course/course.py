@@ -171,8 +171,8 @@ def hand_out(cfg: dict, track: str, n: int) -> None:
         print(f"Read the story first: exercise/{track}/specs/act_{n}.md")
     print(f"Checkpoint {n} spec: exercise/{track}/specs/checkpoint_{n}.md")
     mark_start(track, n)
-    print(f"\nNow: read act {n}. In terminal 1 start a fresh session (`claude`, or /clear) and run /explain-the-code, "
-          f"/grill-with-docs, /implement, /retro (README, section 5). Then here: `make score` and `make next`.")
+    print(f"\nNow: read act {n}. In terminal 1 start a fresh session (`opencode`, or /new) and run @explain-the-code, "
+          f"@grill-with-docs, @implement, @retro (see the README). Then here: `make score` and `make next`.")
 
 
 def program_files(root: Path) -> dict[str, list[str]]:
@@ -273,6 +273,12 @@ def _inside(path: str, folder: Path) -> bool:
     return any(path == str(f) or path.startswith(str(f) + "/") for f in {folder, folder.resolve()})
 
 
+def _opencode_tables(con: sqlite3.Connection) -> tuple[str, str, str]:
+    """The session, message and part tables of OpenCode's database: OpenCode 2 renamed all three."""
+    v2 = con.execute("SELECT 1 FROM sqlite_master WHERE name = 'session_v2'").fetchone()
+    return ("session_v2", "session_message", "session_part") if v2 else ("session", "message", "part")
+
+
 def sessions(folder: Path, since: float):
     """Agent sessions run in `folder` (or below it) since `since`, from Claude Code, OpenCode and Copilot CLI.
 
@@ -295,11 +301,12 @@ def sessions(folder: Path, since: float):
     db = Path(os.environ.get("OPENCODE_DB") or Path.home() / ".local" / "share" / "opencode" / "opencode.db")
     if db.exists():
         with contextlib.suppress(sqlite3.Error), contextlib.closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as con:
-            for sid, directory in con.execute("SELECT id, directory FROM session WHERE time_updated >= ?", (since * 1000,)):
+            session, message, part = _opencode_tables(con)
+            for sid, directory in con.execute(f"SELECT id, directory FROM {session} WHERE time_updated >= ?", (since * 1000,)):
                 if not _inside(directory, folder):
                     continue
-                msgs = [m for (m,) in con.execute("SELECT data FROM message WHERE session_id = ?", (sid,))]
-                parts = [p for (p,) in con.execute("SELECT data FROM part WHERE session_id = ?", (sid,))]
+                msgs = [m for (m,) in con.execute(f"SELECT data FROM {message} WHERE session_id = ?", (sid,))]
+                parts = [p for (p,) in con.execute(f"SELECT data FROM {part} WHERE session_id = ?", (sid,))]
                 models = []
                 for m in msgs:
                     with contextlib.suppress(json.JSONDecodeError):
@@ -348,7 +355,8 @@ def session_cost(folder: Path, since: float) -> float | None:
     db = Path(os.environ.get("OPENCODE_DB") or Path.home() / ".local" / "share" / "opencode" / "opencode.db")
     if db.exists():
         with contextlib.suppress(sqlite3.Error), contextlib.closing(sqlite3.connect(f"file:{db}?mode=ro", uri=True)) as con:
-            for directory, cost in con.execute("SELECT directory, cost FROM session WHERE time_updated >= ?", (since * 1000,)):
+            session = _opencode_tables(con)[0]
+            for directory, cost in con.execute(f"SELECT directory, cost FROM {session} WHERE time_updated >= ?", (since * 1000,)):
                 if _inside(directory, folder):
                     total, seen = total + (cost or 0), True
     return round(total, 2) if seen else None
@@ -530,7 +538,7 @@ OPENROUTER_DEFAULT = "openrouter/anthropic/claude-sonnet-5.5"
 
 def agent_env(harness: str) -> dict:
     """Environment for a harness run; routes Claude Code through OpenRouter when a key is set."""
-    env = dict(os.environ, COURSE_GUARD=str(REPO / ".claude" / "hooks" / "guard.py"))
+    env = dict(os.environ)
     key = env.get("OPENROUTER_API_KEY")
     if harness == "claude" and key:
         env.update(ANTHROPIC_BASE_URL="https://openrouter.ai/api", ANTHROPIC_AUTH_TOKEN=key, ANTHROPIC_API_KEY="")
@@ -538,8 +546,8 @@ def agent_env(harness: str) -> dict:
 
 
 def default_harness() -> str:
-    """HARNESS if set, else Claude Code when installed, else OpenCode. Every command uses this."""
-    return os.environ.get("HARNESS") or ("claude" if shutil.which("claude") else "opencode")
+    """HARNESS if set, else OpenCode: the harness the course hands out. Every command uses this."""
+    return os.environ.get("HARNESS") or "opencode"
 
 
 def default_model(harness: str) -> str:
@@ -563,7 +571,10 @@ def guard_workspace(ws: Path) -> None:
     run(["git", "init", "-q"], ws)  # both harnesses find their project config through the git root
     plugin = ws / ".opencode" / "plugins" / "guard.js"
     plugin.parent.mkdir(parents=True, exist_ok=True)
-    plugin.write_text((REPO / ".opencode" / "plugins" / "guard.js").read_text())
+    # OpenCode's plugins run in a shared background server, which doesn't see this run's environment: write the
+    # guard's path into the copy instead of passing it in a variable.
+    plugin.write_text((REPO / ".opencode" / "plugins" / "guard.js").read_text()
+                      .replace('const GUARD = ""', f"const GUARD = {json.dumps(str(guard))}"))
     hook = ws / ".github" / "hooks" / "guard.json"
     hook.parent.mkdir(parents=True, exist_ok=True)
     hook.write_text(json.dumps({"version": 1, "hooks": {"PreToolUse": [{"type": "command", "timeoutSec": 20,
@@ -578,7 +589,7 @@ def agent_cmd(harness: str, model: str, prompt: str) -> list[str]:
                 "--setting-sources", "project,local", "--strict-mcp-config", "--settings", GUARD_SETTINGS,
                 "--allowedTools", *CLAUDE_TOOLS]
     if harness == "opencode":
-        return ["opencode", "run", "-m", model, "--auto", prompt]
+        return ["opencode", "run", "--model", model, "--auto", prompt]
     if harness == "copilot":
         return ["copilot", "-p", prompt, "--model", model, "--allow-all-tools", "--trust-folder", "-s"]
     die(f"unknown ONESHOT_HARNESS '{harness}' (claude, opencode or copilot)")
@@ -595,8 +606,8 @@ def cmd_oneshot(track: str) -> None:
     same = known and started.get("harness") == harness
     model = os.environ.get("ONESHOT_MODEL") or (started["model"] if same else default_model(harness))
     if not model:
-        die(f"no model for {harness}: set ONESHOT_MODEL (OpenCode: a provider/model from `opencode models`), "
-            "set OPENROUTER_API_KEY, or use Claude Code: ONESHOT_HARNESS=claude")
+        die(f"no model for {harness}: set ONESHOT_MODEL (a provider/model from `opencode models`) "
+            "or set OPENROUTER_API_KEY")
     if not shutil.which(harness):
         die(f"'{harness}' is not installed")
     if (os.environ.get("ONESHOT_PROMPT") or "just-solve") not in ONESHOT_PROMPTS:
@@ -615,7 +626,7 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
     cfg = track_cfg(track)
     safe = model.replace("/", "_")
     # A fresh temp folder: outside the repo (no AGENTS.md, no skills) and away from the cache with the hidden
-    # material. GUARD_SETTINGS keeps it there.
+    # material. The guard (guard_workspace, or GUARD_SETTINGS for Claude Code) keeps it there.
     ws = Path(tempfile.mkdtemp(prefix=f"oneshot-{track}-{harness}-{safe}-"))
     guard_workspace(ws)
     out = REPO / "oneshot" / track
@@ -633,7 +644,9 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
             cont = "Extend the existing code in this directory; it solves the previous version of this specification.\n"
         prompt = ONESHOT_PROMPTS[variant].format(cont=cont, entry=cfg["entry"], spec=spec_text(cfg, n))
         t0 = now()
-        r = run(agent_cmd(harness, model, prompt), ws, timeout=3600, env={**agent_env(harness), "COURSE_ROOT": str(ws)},
+        # PWD too: OpenCode takes its working directory from PWD, and the inherited one is the repo root, where it
+        # would load AGENTS.md and write into exercise/.
+        r = run(agent_cmd(harness, model, prompt), ws, timeout=3600, env={**agent_env(harness), "PWD": str(ws)},
                 stdin=subprocess.DEVNULL)
         wall = now() - t0
         (out / "logs" / f"cp{n}.out").write_text(r.stdout[-200000:] + "\n--- stderr ---\n" + r.stderr[-20000:])
@@ -696,7 +709,7 @@ def cmd_flow(name: str) -> None:
             die(f"installing {name} failed (see above)")
     STATE_DIR.mkdir(exist_ok=True)
     (STATE_DIR / "flow").write_text(name)
-    print(f"\n{name} is installed. In terminal 1, exit claude and start it again, then follow section 7 of the README. "
+    print(f"\n{name} is installed for Claude Code. Exit claude and start it again. "
           "Your next `make score` rows show the flow.")
 
 
@@ -730,15 +743,16 @@ def cmd_doctor() -> None:
     ok = "Reply with the single word OK."
     cmd = {"claude": ["claude", "-p", ok, "--model", OPENROUTER_CLAUDE.get(model, model)
                       if os.environ.get("OPENROUTER_API_KEY") else model, "--setting-sources", "project,local"],
-           "opencode": ["opencode", "run", "-m", model, ok],
+           "opencode": ["opencode", "run", "--model", model, ok],
            "copilot": ["copilot", "-p", ok, "--model", model, "-s"]}.get(harness) or die(f"unknown HARNESS '{harness}'")
     r = run(cmd, REPO, timeout=180, env=agent_env(harness), stdin=subprocess.DEVNULL)
     out = (r.stdout + r.stderr).strip()
     if r.returncode == 0 and "OK" in out.upper():
         print("Model access works. You're ready: make start")
     else:
-        die("No answer from the model.\n" + out[-800:] + "\nLog in (Claude Code: /login, OpenCode: /connect, "
-            "Copilot: /login) or set OPENROUTER_API_KEY, then run make doctor again.")
+        die("No answer from the model.\n" + out[-800:] + "\nRun `opencode` and log in with /connect, or set "
+            "OPENROUTER_API_KEY, then run make doctor again. OpenCode's background server keeps the environment it "
+            'started with: for a key you set later, run `opencode service set env OPENROUTER_API_KEY "$OPENROUTER_API_KEY"`.')
 
 
 def cmd_status() -> None:
