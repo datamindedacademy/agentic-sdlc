@@ -1,5 +1,7 @@
 """Checks for the scoring helpers that don't need the hidden branch. Run: uvx pytest course -q"""
 
+import pytest
+
 import course
 
 
@@ -60,14 +62,41 @@ def test_without_a_key_the_harness_login_is_used(monkeypatch):
     assert course.default_model("opencode") == ""
 
 
-def test_claude_code_is_the_default_harness_when_installed(monkeypatch):
+def test_opencode_is_the_default_harness_even_with_claude_code_installed(monkeypatch):
     monkeypatch.delenv("HARNESS", raising=False)
     monkeypatch.setattr(course.shutil, "which", lambda name: "/usr/bin/claude" if name == "claude" else None)
+    assert course.default_harness() == "opencode"
+    monkeypatch.setenv("HARNESS", "claude")
     assert course.default_harness() == "claude"
-    monkeypatch.setattr(course.shutil, "which", lambda name: None)
-    assert course.default_harness() == "opencode"
-    monkeypatch.setenv("HARNESS", "opencode")
-    assert course.default_harness() == "opencode"
+
+
+def test_the_oneshot_agent_gets_its_own_folder_as_pwd(tmp_path, monkeypatch):
+    """OpenCode works in PWD, not in the process's cwd: left inherited, the one-shot writes into the repo."""
+    seen = {}
+
+    def fake_run(cmd, cwd=None, **kw):
+        if cmd[0] == "opencode":
+            seen.update(cwd=str(cwd), pwd=kw["env"]["PWD"])
+        return course.subprocess.CompletedProcess(cmd, 0, "", "")
+
+    empty = {k: [0, 0] for k in ("core", "functionality", "error", "regression")}
+    for name, fake in {"run": fake_run, "REPO": tmp_path, "BOARD_JSON": tmp_path / "board.jsonl",
+                       "BOARD_MD": tmp_path / "BOARD.md", "guard_workspace": lambda ws: None,
+                       "spec_text": lambda cfg, n: "SPEC", "score_dir": lambda *a: {"tests": empty},
+                       "future_markers": lambda cfg, n: [], "leaks": lambda *a: []}.items():
+        monkeypatch.setattr(course, name, fake)
+    (tmp_path / "ws").mkdir()
+    monkeypatch.setattr(course.tempfile, "mkdtemp", lambda **kw: str(tmp_path / "ws"))
+    course.cmd_oneshot_run("db", "opencode", "x/y", 1)
+    assert seen["pwd"] == seen["cwd"] == str(tmp_path / "ws")
+
+
+def test_the_oneshot_folder_gets_the_guards_path_written_into_its_plugin(tmp_path, monkeypatch):
+    """OpenCode's plugins can't read this run's environment, so the copy has to carry the path itself."""
+    monkeypatch.setattr(course, "run", lambda *a, **kw: None)
+    course.guard_workspace(tmp_path)
+    plugin = (tmp_path / ".opencode" / "plugins" / "guard.js").read_text()
+    assert f'const GUARD = "{course.REPO / ".claude" / "hooks" / "guard.py"}"' in plugin
 
 
 def test_leaks_finds_later_checkpoint_text_in_the_session_logs(tmp_path, monkeypatch):
@@ -97,22 +126,27 @@ def test_session_models_reads_the_model_that_actually_answered(tmp_path, monkeyp
     assert course.session_models(repo, 0) == ["opus-5-5", "haiku-5-5"]
 
 
-def test_sessions_from_opencode_and_copilot_count_for_model_and_leaks(tmp_path, monkeypatch):
+@pytest.mark.parametrize("session,message,part", [
+    ("session", "message", "part"),  # OpenCode 1
+    ("session_v2", "session_message", "session_part"),  # OpenCode 2
+])
+def test_sessions_from_opencode_and_copilot_count_for_model_and_leaks(tmp_path, monkeypatch, session, message, part):
     repo = (tmp_path / "repo").resolve()
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
     db = tmp_path / "opencode.db"
     monkeypatch.setenv("OPENCODE_DB", str(db))
     con = course.sqlite3.connect(db)
-    con.execute("CREATE TABLE session (id TEXT, directory TEXT, time_updated INTEGER)")
-    con.execute("CREATE TABLE message (session_id TEXT, data TEXT)")
-    con.execute("CREATE TABLE part (session_id TEXT, data TEXT)")
-    con.execute("INSERT INTO session VALUES ('s1', ?, 9999999999999)", (str(repo),))
-    con.execute("INSERT INTO session VALUES ('s2', '/elsewhere', 9999999999999)")
-    con.execute("""INSERT INTO message VALUES ('s1', '{"role":"assistant","providerID":"openrouter","modelID":"gpt-5"}')""")
-    con.execute("""INSERT INTO part VALUES ('s1', '{"text":"# Checkpoint 2: Data Migrations"}')""")
-    con.execute("""INSERT INTO message VALUES ('s2', '{"role":"assistant","providerID":"x","modelID":"not-mine"}')""")
+    con.execute(f"CREATE TABLE {session} (id TEXT, directory TEXT, time_updated INTEGER, cost REAL)")
+    con.execute(f"CREATE TABLE {message} (session_id TEXT, data TEXT)")
+    con.execute(f"CREATE TABLE {part} (session_id TEXT, data TEXT)")
+    con.execute(f"INSERT INTO {session} VALUES ('s1', ?, 9999999999999, 0.4)", (str(repo),))
+    con.execute(f"INSERT INTO {session} VALUES ('s2', '/elsewhere', 9999999999999, 9)")
+    con.execute(f"""INSERT INTO {message} VALUES ('s1', '{{"role":"assistant","providerID":"openrouter","modelID":"gpt-5"}}')""")
+    con.execute(f"""INSERT INTO {part} VALUES ('s1', '{{"text":"# Checkpoint 2: Data Migrations"}}')""")
+    con.execute(f"""INSERT INTO {message} VALUES ('s2', '{{"role":"assistant","providerID":"x","modelID":"not-mine"}}')""")
     con.commit()
     con.close()
+    assert course.session_cost(repo, 0) == 0.4
     home = tmp_path / "copilot"
     monkeypatch.setenv("COPILOT_HOME", str(home))
     (home / "session-state" / "a").mkdir(parents=True)

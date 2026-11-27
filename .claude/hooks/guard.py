@@ -70,9 +70,9 @@ def check_path(root: Path, raw: str) -> None:
 
 
 # OpenCode and GitHub Copilot CLI name their tools differently; map them onto Claude Code's names.
-TOOL_NAMES = {"bash": "Bash", "read": "Read", "view": "Read", "write": "Write", "create": "Write", "edit": "Edit",
-              "apply_patch": "Edit", "glob": "Glob", "grep": "Grep", "webfetch": "WebFetch", "web_fetch": "WebFetch",
-              "websearch": "WebSearch", "web_search": "WebSearch"}
+TOOL_NAMES = {"bash": "Bash", "shell": "Bash", "read": "Read", "view": "Read", "write": "Write", "create": "Write",
+              "edit": "Edit", "apply_patch": "Edit", "patch": "Edit", "glob": "Glob", "grep": "Grep",
+              "webfetch": "WebFetch", "web_fetch": "WebFetch", "websearch": "WebSearch", "web_search": "WebSearch"}
 
 
 def normalise(event: dict) -> tuple[str, dict]:
@@ -122,6 +122,9 @@ def check(event: dict) -> None:
             if re.search(pat, cmd):
                 deny("this command reaches outside exercise/ or into another git ref.")
         cwd = Path(event.get("cwd") or root)
+        if inp.get("workdir"):  # OpenCode's shell tool names the folder to run in
+            cwd = cwd / Path(inp["workdir"].replace("${HOME}", "~").replace("$HOME", "~")).expanduser()
+            check_path(root, str(cwd))
         for tok in re.findall(r"[^\s'\"=;&|()<>]+", cmd):
             if tok.startswith("/") and tok.startswith(SYSTEM):
                 continue

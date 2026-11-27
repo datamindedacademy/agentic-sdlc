@@ -8,15 +8,11 @@
     "ghcr.io/devcontainers/features/node:1": { "version": "22" }
   },
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
-  // Codespaces asks for these when the codespace is created. Both are optional: without them,
-  // you log in inside the codespace (README, section 4).
+  // Codespaces asks for this when the codespace is created. It's optional: without it,
+  // you log in inside the codespace with OpenCode's /connect (README, section 4).
   "secrets": {
-    "CLAUDE_CODE_OAUTH_TOKEN": {
-      "description": "Optional. Leave empty to log in inside the Codespace (README, section 4). Or run `claude setup-token` on your own laptop and paste the token here to skip that login.",
-      "documentationUrl": "https://code.claude.com/docs/en/authentication#generate-a-long-lived-token"
-    },
     "OPENROUTER_API_KEY": {
-      "description": "Optional. An OpenRouter key from your trainer. Leave empty to log in with your Claude subscription inside the Codespace (README, section 4).",
+      "description": "The OpenRouter key from your trainer. Leave empty to log in with /connect inside OpenCode instead (README, section 4).",
       "documentationUrl": "https://openrouter.ai/settings/keys"
     }
   },

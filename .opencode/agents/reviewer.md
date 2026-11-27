@@ -1,18 +1,16 @@
 ---
 description: Fresh-context reviewer for a finished checkpoint. Read-only apart from REVIEW.md.
 mode: subagent
-permission:
-  edit:
-    "*": deny
-    "exercise/*/REVIEW.md": allow
-  bash:
-    "*": ask
-    "python3 *": allow
-    "uvx pytest*": allow
-    "git diff*": allow
-    "git log*": allow
-    "ls*": allow
-  webfetch: deny
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: edit, resource: "exercise/*/REVIEW.md", effect: allow }
+  - { action: shell, resource: "*", effect: ask }
+  - { action: shell, resource: "python3 *", effect: allow }
+  - { action: shell, resource: "uvx pytest *", effect: allow }
+  - { action: shell, resource: "git diff *", effect: allow }
+  - { action: shell, resource: "git log *", effect: allow }
+  - { action: shell, resource: "ls *", effect: allow }
+  - { action: webfetch, resource: "*", effect: deny }
 ---
 
 You review one checkpoint of `exercise/<track>/`. You did not write this code and you change none of it.

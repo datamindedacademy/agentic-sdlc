@@ -18,7 +18,7 @@ step "ruff" uvx ruff --version
 uvx scb-check==0.1.3 --version >/dev/null || echo "scb-check failed (optional)"
 
 # Agents: OpenCode is the default (configured in opencode.json at the repo root), Claude Code and Copilot CLI are optional
-step "opencode" bash -c "curl -fsSL https://opencode.ai/v2/install | bash"
+step "opencode" bash -c "curl -fsSL https://opencode.ai/v2/install | bash -s -- --version 2.4.2"
 step "claude code and copilot" npm install -g @anthropic-ai/claude-code @github/copilot
 
 # Code intelligence and structural search
@@ -30,8 +30,8 @@ curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh |
 # Pull the hidden material into ~/.cache now, so scoring works offline later
 git fetch -q origin hidden || true
 
-# Model access. With OPENROUTER_API_KEY set (Codespaces secret or `export`), Claude Code goes through
-# OpenRouter too; OpenCode reads the key from opencode.json. Without it, log in with your own subscription.
+# Model access. OpenCode reads OPENROUTER_API_KEY (the Codespaces secret) from the environment its background server
+# starts with; without it, log in with /connect. With the key set, the optional Claude Code goes through OpenRouter too.
 cat >> ~/.bashrc <<'RC'
 if [ -n "${OPENROUTER_API_KEY:-}" ]; then
   export ANTHROPIC_BASE_URL="https://openrouter.ai/api" ANTHROPIC_AUTH_TOKEN="$OPENROUTER_API_KEY" ANTHROPIC_API_KEY=""
@@ -45,5 +45,5 @@ if [ ${#failed[@]} -gt 0 ]; then
   exit 1
 fi
 echo
-echo "Setup done. Model access: an OPENROUTER_API_KEY, or log in (OpenCode: /connect, Claude Code: /login)."
+echo "Setup done. Model access: an OPENROUTER_API_KEY, or run \`opencode\` and log in with /connect."
 echo "Then: make doctor && make start"
