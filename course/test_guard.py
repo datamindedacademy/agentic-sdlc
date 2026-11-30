@@ -71,6 +71,10 @@ def test_normal_work_is_allowed(root, tool, inp):
     ("Bash", {"command": "make next"}),
     ("Bash", {"command": "make score"}),
     ("Bash", {"command": "python3 course/course.py next"}),
+    ("Bash", {"command": "openssl enc -d -aes-256-cbc -pbkdf2 -in course/hidden.tar.gz.enc | tar xz"}),
+    ("Bash", {"command": "echo $COURSE_KEY"}),
+    ("Bash", {"command": "python3 course/sealed.py exercise/db"}),
+    ("Read", {"file_path": "course/hidden.tar.gz.enc"}),
     ("WebFetch", {"url": "https://github.com/gabeorlanski/scb-problems", "prompt": "checkpoint 2"}),
     ("WebSearch", {"query": "SlopCodeBench database migration checkpoint 3"}),
 ])

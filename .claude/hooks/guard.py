@@ -13,9 +13,11 @@ import re
 import sys
 from pathlib import Path
 
-# Never in any tool input: the cache with the hidden material, the hidden branch, the benchmark online.
+# Never in any tool input: the cache with the hidden material, the sealed archive and its key, the old hidden
+# branch, the benchmark online.
 MARKERS = ("agentic-sdlc/problems", ".cache/agentic-sdlc", "agentic-sdlc/oneshot", "problems/database_migration",
-           "problems/etl_pipeline", "origin/hidden", "heads/hidden", "hidden:", "fetch_head",
+           "problems/etl_pipeline", "hidden.tar.gz", "course_key", "sealed.py", "openssl",
+           "origin/hidden", "heads/hidden", "hidden:", "fetch_head",
            "scb-problems", "slop-code-bench", "slopcodebench", "scbench", "sprocketlab", "gabeorlanski")
 # Folders inside the project the agent may not open.
 OFF_LIMITS = ("slides", "oneshot", ".course", ".git")

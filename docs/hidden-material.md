@@ -13,7 +13,16 @@ For trainers and maintainers. The score on the board only means something if no 
 | Wout's one-shot code in `oneshot/` | People, for the explain test after checkpoint 3. Not the participant's agent: Wout's agent runs ahead, so his folder can hold checkpoint 2 and 3 code while you're still on checkpoint 1 |
 | `slides/`, including TEACHING.md | Trainers. The deck shows the later acts |
 
-All hidden material lives on the git branch `hidden`. The first `make start` fetches that branch and unpacks it into `~/.cache/agentic-sdlc/problems/`, outside the working tree. It has to be on the participant's machine because `make score` runs the hidden tests there. `make start` and `make next` copy only the current checkpoint's spec and act into `exercise/<track>/specs/`.
+All hidden material lives in `course/hidden.tar.gz.enc`, encrypted (see *The sealed archive* below). The first `make start` decrypts the archive and unpacks it into `~/.cache/agentic-sdlc/problems/`, outside the working tree. It has to be on the participant's machine because `make score` runs the hidden tests there. `make start` and `make next` copy only the current checkpoint's spec and act into `exercise/<track>/specs/`.
+
+## The sealed archive
+
+The repo is public, so the hidden material is in it only encrypted: `course/hidden.tar.gz.enc`, AES-256 with a key derived from `KEY` in `course/sealed.py` (PBKDF2, 600,000 rounds). The key is public on purpose. The encryption is there for bots, not people: crawlers that collect training data don't decrypt files, and the benchmark asks that its problems stay out of training corpora and public copies. It doesn't keep the material from people, and not from the agent either: once unsealed, it sits on the participant's machine as before, and the layers below keep the agent away.
+
+- **On the day.** `make start` unpacks everything, all checkpoints at once, without asking anything. `make next` hands out one checkpoint at a time from the cache, as before. The agent can't run `make start`, and the guard blocks the archive, `sealed.py` and `openssl`.
+- **After the course.** The specs, hidden tests and reference solutions are in `~/.cache/agentic-sdlc/problems/`, and anyone can open the archive by hand (below).
+- **Changing the material.** The encrypted file is the only copy. Open it by hand (below) into a folder outside the repo, change what you need, re-seal it with `python3 course/sealed.py <that folder>/problems`, and commit the new `course/hidden.tar.gz.enc`. Never commit the opened folder. Delete `~/.cache/agentic-sdlc/problems` to test it.
+- **By hand.** `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -pass pass:<KEY> -in course/hidden.tar.gz.enc | tar xz`, with `KEY` from `course/sealed.py`.
 
 ## What keeps the agents away
 
@@ -23,7 +32,7 @@ Four layers, from soft to hard.
 2. **`AGENTS.md`.** Tells the agent never to look for hidden tests, reference solutions or later checkpoints, and never to read `slides/`. It only works if the agent listens.
 3. **Permission rules** in `.claude/settings.json` deny Claude Code's file tools on `slides/`, `oneshot/` and the cache.
 4. **The guard**, `.claude/hooks/guard.py`. Claude Code, OpenCode and Copilot CLI run it before every tool call (see the harness table below), whatever permission mode the session is in. It blocks:
-   - any tool input that mentions the cache, the hidden branch (`origin/hidden`, `hidden:`, `FETCH_HEAD`), the benchmark's problem paths, or the benchmark online (`scb-problems`, `slop-code-bench`, `scbench`, its authors' GitHub);
+   - any tool input that mentions the cache, the sealed archive or its key (`hidden.tar.gz`, `sealed.py`, `openssl`), the old hidden branch (`origin/hidden`, `hidden:`, `FETCH_HEAD`), the benchmark's problem paths, or the benchmark online (`scb-problems`, `slop-code-bench`, `scbench`, its authors' GitHub);
    - reading, writing or searching `slides/`, `oneshot/`, `.course/` or `.git/`, and any path outside the project;
    - shell commands that leave the project (`~`, `$HOME`, absolute paths outside it, `../` out of it, a bare `cd`), recursive searches that don't name a folder under `exercise/`, and git commands that read other refs (`fetch`, `pull`, `log --all`, `branch -a`, `cat-file`, `ls-tree`, `worktree` and more);
    - the course commands themselves: the agent can't run `make next`, `make score`, `make start`, `make oneshot` or `make reset`;
@@ -67,6 +76,7 @@ Tested with Claude Code 2.1.319, OpenCode 1.19.5 and Copilot CLI 1.0.107. The Op
 
 - An agent that deliberately disguises a path, for example by assembling it inside a Python script, can get past the guard. The check afterwards would still flag the row, because the later checkpoint's text ends up in the session log as soon as the agent reads it.
 - A person can read anything on their own machine. The course measures agents, not people.
+- The encryption only stops bots that don't decrypt. The key is public, so any person, or any crawler that bothers to run `openssl` with it, can read the material. The benchmark's canary string asks model builders to leave copies out of training data, but that is a request, not a lock.
 - The only full guarantee would be scoring on a server, so the hidden material never reaches the Codespace. We chose not to: the guard plus the check make any leak visible, which is what a fair board needs.
 
 ## How we know it works

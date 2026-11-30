@@ -11,8 +11,8 @@
     board                           print the scoreboard
     status                          where you are per track
 
-Hidden material (specs, tests, reference solutions) lives on the `hidden` branch and is
-unpacked into ~/.cache/agentic-sdlc/ so it is never in your working tree.
+Hidden material (specs, tests, reference solutions) is sealed in course/hidden.tar.gz.enc. The first `start`
+unpacks it into ~/.cache/agentic-sdlc/, so it is never in your working tree.
 """
 
 from __future__ import annotations
@@ -31,6 +31,8 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime
 from pathlib import Path
+
+import sealed
 
 REPO = Path(__file__).resolve().parent.parent
 STATE_DIR = REPO / ".course"
@@ -113,27 +115,20 @@ def run(cmd: list[str], cwd: Path | None = None, **kw) -> subprocess.CompletedPr
 
 
 def problems() -> Path:
-    """Unpack the `hidden` branch into the cache (once) and return its problems/ dir."""
+    """Unseal the hidden material into the cache (once) and return its problems/ dir."""
     if env := os.environ.get("COURSE_PROBLEMS"):
         return Path(env)
     dest = CACHE / "problems"
     if dest.exists():
         return dest
-    ref = None
-    if run(["git", "fetch", "-q", "origin", "hidden"], REPO).returncode == 0:
-        ref = "FETCH_HEAD"
-    elif run(["git", "rev-parse", "--verify", "-q", "hidden"], REPO).returncode == 0:
-        ref = "hidden"
-    if not ref:
-        die("can't find the `hidden` branch (no network? ask your trainer)")
-    CACHE.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=CACHE) as tmp:
-        tar = Path(tmp) / "h.tar"
-        r = run(["git", "archive", "-o", str(tar), ref, "problems"], REPO)
-        if r.returncode != 0:
-            die(f"git archive failed: {r.stderr.strip()}")
-        shutil.unpack_archive(tar, tmp)
-        shutil.move(str(Path(tmp) / "problems"), dest)
+    try:
+        sealed.unseal(sealed.KEY, dest)
+    except sealed.WrongKey:
+        die("course/hidden.tar.gz.enc doesn't open with the key in course/sealed.py. Did someone re-seal it "
+            "with another key? `git pull` and try again.")
+    except RuntimeError as e:
+        die(str(e))
+    print(f"Unsealed the hidden material into {dest} (outside your working tree).")
     return dest
 
 
@@ -161,7 +156,7 @@ def mark_start(track: str, n: int) -> None:
 
 
 def hand_out(cfg: dict, track: str, n: int) -> None:
-    """Write checkpoint n's spec, and its story act when the hidden branch has one."""
+    """Write checkpoint n's spec, and its story act when the hidden material has one."""
     specs = workdir(track) / "specs"
     (specs / f"checkpoint_{n}.md").write_text(spec_text(cfg, n))
     act = problems() / cfg["problem"] / "story" / f"act_{n}.md"
@@ -445,6 +440,7 @@ def cmd_start(track: str) -> None:
     if track in state and wd.exists():
         die(f"track '{track}' already started (checkpoint {state[track]['checkpoint']}). "
             "Use `make next`, or delete exercise/{track} and .course/ to restart.")
+    problems()  # unseal first, so a failure leaves nothing half set up
     (wd / "specs").mkdir(parents=True, exist_ok=True)
     (wd / "tests").mkdir(exist_ok=True)
     (wd / "tests" / "__init__.py").touch()
@@ -612,12 +608,14 @@ def cmd_oneshot(track: str) -> None:
         die(f"'{harness}' is not installed")
     if (os.environ.get("ONESHOT_PROMPT") or "just-solve") not in ONESHOT_PROMPTS:
         die(f"unknown ONESHOT_PROMPT, pick one of: {', '.join(ONESHOT_PROMPTS)}")
+    problems()  # unseal here, so a failure shows in the terminal instead of the background log
     STATE_DIR.mkdir(exist_ok=True)
     log = STATE_DIR / f"oneshot-{track}.log"
     cps = os.environ.get("CHECKPOINTS") or "3"
     with log.open("w") as f:
         subprocess.Popen([sys.executable, __file__, "oneshot-run", track, harness, model, cps],
-                         stdout=f, stderr=subprocess.STDOUT, cwd=REPO, start_new_session=True)
+                         stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, cwd=REPO,
+                         start_new_session=True)
     print(f"One-shot baseline started in the background: {harness} / {model}, checkpoints 1..{cps}.")
     print(f"Progress: tail -f {log.relative_to(REPO)}   Results land in oneshot/{track}/")
 

@@ -191,7 +191,7 @@ The board only means something if no agent saw a later checkpoint or a hidden te
 | `make doctor` says no answer | Without a key: log in again (OpenCode `/connect`, Claude Code `/login`). With a key: check `echo $OPENROUTER_API_KEY` in that terminal; a key added after the Codespace started needs a new terminal. Still stuck: give them a spare OpenRouter key. |
 | Claude Code ignores the OpenRouter key | A personal `~/.claude/settings.json` with its own `ANTHROPIC_BASE_URL` overrides it. Only happens outside the Codespace. Use OpenCode, or remove that setting. |
 | Codespace won't start | Run locally: Python 3.12, `uv`, `npm i -g opencode-ai`, clone the repo, same `make` commands. Or pair the person up. |
-| `make start`: can't find the `hidden` branch | `git fetch origin hidden`, then try again. Offline: copy `~/.cache/agentic-sdlc/problems` from a working machine and set `COURSE_PROBLEMS` to it. |
+| `make start`: `openssl` is not installed | Only outside the Codespace: install OpenSSL, or copy `~/.cache/agentic-sdlc/problems` from a working machine. |
 | An old cache has no story acts | `rm -rf ~/.cache/agentic-sdlc/problems` and rerun `make next`. |
 | The one-shot fails or hangs | `tail .course/oneshot-db.log`. Restart with `make oneshot`. If model access is the problem, skip it for that person: the debrief uses the room's board and our dry run. |
 | Someone wants to start over | `make reset TRACK=db` (the board keeps its rows). |

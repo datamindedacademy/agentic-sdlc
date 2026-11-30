@@ -150,10 +150,10 @@ Pair up and swap screens. Ask each other three questions about your code: how it
 | `oneshot/<track>/` (created by `make oneshot`) | Wout's version: code per checkpoint, logs, scores |
 | `AGENTS.md`, `opencode.json`, `.opencode/`, `.claude/skills/` | What your agent reads: the agent guide, the permissions, the guard plugin and the reviewer subagent, and the skills |
 | `course/course.py` | What the `make` commands run |
-| branch `hidden` | Specs, hidden tests and reference solutions, unpacked into `~/.cache/agentic-sdlc/`, outside your working tree |
+| `course/hidden.tar.gz.enc` | Specs, hidden tests and reference solutions, encrypted. only to keep bots and crawlers out: the key is public, in `course/sealed.py`. `make start` unpacks it into `~/.cache/agentic-sdlc/`, outside your working tree. After the course, open it there to see the solutions |
 | `slides/` | The theory deck and the trainer guide ([slides/TEACHING.md](slides/TEACHING.md)) |
 
-The problems come from [SlopCodeBench](https://www.scbench.ai/) by Gabe Orlanski and colleagues ([problems](https://github.com/gabeorlanski/scb-problems), Apache-2.0). The benchmark data must never end up in training corpora, so keep this repository private.
+The problems come from [SlopCodeBench](https://www.scbench.ai/) by Gabe Orlanski and colleagues ([problems](https://github.com/gabeorlanski/scb-problems), Apache-2.0). The benchmark data must never end up in training corpora, which is why the hidden material is only in the repo encrypted. Don't publish it unencrypted.
 
-Outside the Codespace you need Python 3.12, [uv](https://docs.astral.sh/uv/) and [OpenCode 2](https://opencode.ai/docs).
+Outside the Codespace you need Python 3.12, [uv](https://docs.astral.sh/uv/), `openssl` (already on macOS and Linux) and [OpenCode 2](https://opencode.ai/docs).
 </details>

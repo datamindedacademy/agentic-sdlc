@@ -1,4 +1,4 @@
-"""Checks for the scoring helpers that don't need the hidden branch. Run: uvx pytest course -q"""
+"""Checks for the scoring helpers that don't need the hidden material. Run: uvx pytest course -q"""
 
 import pytest
 
