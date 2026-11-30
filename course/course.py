@@ -440,6 +440,7 @@ def cmd_start(track: str) -> None:
     if track in state and wd.exists():
         die(f"track '{track}' already started (checkpoint {state[track]['checkpoint']}). "
             "Use `make next`, or delete exercise/{track} and .course/ to restart.")
+    problems()  # asks for the course key the first time, before anything is created
     (wd / "specs").mkdir(parents=True, exist_ok=True)
     (wd / "tests").mkdir(exist_ok=True)
     (wd / "tests" / "__init__.py").touch()
