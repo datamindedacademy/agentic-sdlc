@@ -614,7 +614,8 @@ def cmd_oneshot(track: str) -> None:
     cps = os.environ.get("CHECKPOINTS") or "3"
     with log.open("w") as f:
         subprocess.Popen([sys.executable, __file__, "oneshot-run", track, harness, model, cps],
-                         stdout=f, stderr=subprocess.STDOUT, cwd=REPO, start_new_session=True)
+                         stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, cwd=REPO,
+                         start_new_session=True)
     print(f"One-shot baseline started in the background: {harness} / {model}, checkpoints 1..{cps}.")
     print(f"Progress: tail -f {log.relative_to(REPO)}   Results land in oneshot/{track}/")
 
