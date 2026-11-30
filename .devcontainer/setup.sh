@@ -27,9 +27,6 @@ step "pyright and ast-grep" npm install -g pyright @ast-grep/cli
 # Optional context tools for the "Measure, don't believe" stretch
 curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh || echo "rtk install failed (optional)"
 
-# Pull the hidden material into ~/.cache now, so scoring works offline later
-git fetch -q origin hidden || true
-
 # Model access. OpenCode reads OPENROUTER_API_KEY (the Codespaces secret) from the environment its background server
 # starts with; without it, log in with /connect. With the key set, the optional Claude Code goes through OpenRouter too.
 cat >> ~/.bashrc <<'RC'
