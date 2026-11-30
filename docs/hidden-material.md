@@ -21,7 +21,7 @@ The repo is public, so the hidden material is in it only encrypted: `course/hidd
 
 - **On the day.** The trainer gives out the course key. `make start` asks for it once (typed, not echoed, never written to disk) and unpacks everything, all checkpoints at once. `make next` hands out one checkpoint at a time from the cache, as before. The agent can't run `make start`, and the background one-shot never asks: `make oneshot` unpacks first if needed.
 - **After the course.** Participants keep the key, so they can open the specs, hidden tests and reference solutions whenever they like.
-- **Changing the material.** The plain version lives in the private repo for the hidden material. Change it there, then re-seal from a checkout of it: `python3 course/sealed.py <path/to/problems>` (asks for the key twice; `COURSE_KEY=...` skips the prompt), and commit the new `course/hidden.tar.gz.enc`. Delete `~/.cache/agentic-sdlc/problems` to test it. A new key for a new cohort works the same way; old keys then stop working on the new archive.
+- **Changing the material.** The encrypted file is the only copy. Open it by hand (below) into a folder outside the repo, change what you need, re-seal it with `python3 course/sealed.py <that folder>/problems` (asks for the key twice; `COURSE_KEY=...` skips the prompt), and commit the new `course/hidden.tar.gz.enc`. Never commit the opened folder. Delete `~/.cache/agentic-sdlc/problems` to test it. A new key for a new cohort works the same way; old keys then stop working on the new archive.
 - **By hand.** `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -in course/hidden.tar.gz.enc | tar xz`
 
 ## What keeps the agents away
