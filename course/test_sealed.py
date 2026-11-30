@@ -1,7 +1,5 @@
 """The sealed hidden material (course/sealed.py) and how `make start` opens it. Run: uvx pytest course -q"""
 
-import io
-
 import pytest
 
 import course
@@ -55,36 +53,40 @@ def test_seal_refuses_a_folder_that_isnt_the_problems(tmp_path):
         sealed.seal(tmp_path, "k", tmp_path / "x.enc")
 
 
-def test_the_key_comes_from_the_environment_or_the_terminal(monkeypatch):
-    monkeypatch.setenv("COURSE_KEY", "from env")
-    assert sealed.ask_key() == "from env"
-    monkeypatch.delenv("COURSE_KEY")
-    monkeypatch.setattr("sys.stdin", io.StringIO(""))  # no terminal: the agent, a pipe, CI
-    with pytest.raises(RuntimeError, match="course key"):
-        sealed.ask_key()
-
-
 def test_problems_unseals_once_and_then_uses_the_cache(tmp_path, archive, monkeypatch, capsys):
     monkeypatch.delenv("COURSE_PROBLEMS", raising=False)
     monkeypatch.setattr(course, "CACHE", tmp_path / "cache")
-    monkeypatch.setenv("COURSE_KEY", "right key")
+    monkeypatch.setattr(sealed, "KEY", "right key")
     p = course.problems()
     assert (p / "database_migration" / "checkpoint_2.md").exists()
     assert "Unsealed" in capsys.readouterr().out
-    monkeypatch.setenv("COURSE_KEY", "wrong key")  # not asked again: the cache is there
+    monkeypatch.setattr(sealed, "KEY", "wrong key")  # not opened again: the cache is there
     assert course.problems() == p
 
 
 def test_problems_with_a_wrong_key_stops_with_a_clear_message(tmp_path, archive, monkeypatch):
     monkeypatch.delenv("COURSE_PROBLEMS", raising=False)
     monkeypatch.setattr(course, "CACHE", tmp_path / "cache")
-    monkeypatch.setenv("COURSE_KEY", "wrong key")
+    monkeypatch.setattr(sealed, "KEY", "wrong key")
     with pytest.raises(SystemExit, match="doesn't open"):
         course.problems()
     assert not (tmp_path / "cache" / "problems").exists()
 
 
-def test_the_committed_archive_is_encrypted():
+def test_the_committed_archive_is_encrypted_and_opens_with_the_public_key(tmp_path):
     data = sealed.SEALED.read_bytes()
     assert data.startswith(b"Salted__"), "course/hidden.tar.gz.enc must be the encrypted archive"
     assert b"checkpoint_" not in data and b"def test_" not in data
+    dest = sealed.unseal(sealed.KEY, tmp_path / "problems")
+    for track in course.TRACKS.values():
+        for n in range(1, track["max"] + 1):
+            assert (dest / track["problem"] / f"checkpoint_{n}.md").exists()
+            assert (dest / track["problem"] / "tests" / f"test_checkpoint_{n}.py").exists()
+
+
+def test_without_openssl_make_start_says_what_is_missing(tmp_path, archive, monkeypatch):
+    monkeypatch.delenv("COURSE_PROBLEMS", raising=False)
+    monkeypatch.setattr(course, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(sealed.shutil, "which", lambda name: None)
+    with pytest.raises(SystemExit, match="openssl"):
+        course.problems()

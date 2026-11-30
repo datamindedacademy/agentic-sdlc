@@ -1,19 +1,20 @@
-"""The hidden material, sealed: one encrypted archive in the repo, opened with the course key.
+"""The hidden material, sealed: one encrypted archive in the repo.
 
-The repo is public, but the specs of later checkpoints, the hidden tests and the reference solutions must not be
-readable by anyone who didn't take the course, and must stay out of training corpora (the benchmark asks for that).
-So they live in `course/hidden.tar.gz.enc`, encrypted with AES-256 and a key derived from the course key with
-PBKDF2. The trainer hands the key out on the day; participants keep it.
+The repo is public, but the specs of later checkpoints, the hidden tests and the reference solutions must not sit
+in it as plain text: the benchmark asks that its problems stay out of public copies and training corpora. So they
+live in `course/hidden.tar.gz.enc`, encrypted with AES-256 and a key derived from KEY below with PBKDF2.
 
-It uses the `openssl` command line (OpenSSL 3 in the Codespace, LibreSSL on macOS: both read each other's
-files), so a trainer can also open the archive by hand:
+The key is public on purpose. The encryption keeps crawlers and bots from reading the material, not people: `make
+start` opens it without asking, and anyone can open it by hand. What keeps the agent away is the guard and the
+leak check (docs/hidden-material.md), as before.
 
-    openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -in course/hidden.tar.gz.enc | tar xz
+It uses the `openssl` command line (OpenSSL 3 in the Codespace, LibreSSL on macOS: both read each other's files):
+
+    openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -pass pass:<KEY> -in course/hidden.tar.gz.enc | tar xz
 """
 
 from __future__ import annotations
 
-import getpass
 import os
 import shutil
 import subprocess
@@ -25,6 +26,7 @@ from pathlib import Path
 SEALED = Path(__file__).resolve().parent / "hidden.tar.gz.enc"
 OPENSSL = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "600000", "-md", "sha256"]
 SKIP = {"__pycache__", ".DS_Store", ".pytest_cache"}
+KEY = "87ee-6pfn-r54c-pek8-334c"  # public on purpose, see above
 
 
 class WrongKey(Exception):
@@ -34,7 +36,7 @@ class WrongKey(Exception):
 def _openssl(args: list[str], key: str) -> subprocess.CompletedProcess:
     if not shutil.which("openssl"):
         raise RuntimeError("`openssl` is not installed; it is needed to open the hidden material")
-    # The key goes through the environment of this one child process: never on a command line, never in a file.
+    # The key goes in through the child's environment, so it doesn't end up on a command line in a session log.
     return subprocess.run([*OPENSSL, *args, "-pass", "env:COURSE_KEY"], env={**os.environ, "COURSE_KEY": key},
                           capture_output=True, check=False)
 
@@ -72,22 +74,9 @@ def unseal(key: str, dest: Path, sealed: Path | None = None) -> Path:
     return dest
 
 
-def ask_key(prompt: str = "Course key (from your trainer): ") -> str:
-    """The course key: from COURSE_KEY (tests, trainers) or typed in, without echo, at the terminal."""
-    if key := os.environ.get("COURSE_KEY"):
-        return key
-    if not sys.stdin.isatty():
-        raise RuntimeError("the hidden material needs the course key. Run this in a terminal and type the key "
-                           "your trainer gives you")
-    return getpass.getpass(prompt).strip()
-
-
 if __name__ == "__main__":
-    # Trainers: python3 course/sealed.py <path/to/problems>   re-seals course/hidden.tar.gz.enc
+    # Trainers: python3 course/sealed.py <path/to/problems>   re-seals course/hidden.tar.gz.enc with KEY
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    k = ask_key("Course key: ")
-    if not os.environ.get("COURSE_KEY") and getpass.getpass("Again: ").strip() != k:
-        sys.exit("The keys don't match.")
-    seal(Path(sys.argv[1]), k)
+    seal(Path(sys.argv[1]), KEY)
     print(f"Sealed {sys.argv[1]} into {SEALED}")

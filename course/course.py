@@ -12,7 +12,7 @@
     status                          where you are per track
 
 Hidden material (specs, tests, reference solutions) is sealed in course/hidden.tar.gz.enc. The first `start`
-asks for the course key and unpacks it into ~/.cache/agentic-sdlc/, so it is never in your working tree.
+unpacks it into ~/.cache/agentic-sdlc/, so it is never in your working tree.
 """
 
 from __future__ import annotations
@@ -115,17 +115,17 @@ def run(cmd: list[str], cwd: Path | None = None, **kw) -> subprocess.CompletedPr
 
 
 def problems() -> Path:
-    """Unseal the hidden material into the cache (once, with the course key) and return its problems/ dir."""
+    """Unseal the hidden material into the cache (once) and return its problems/ dir."""
     if env := os.environ.get("COURSE_PROBLEMS"):
         return Path(env)
     dest = CACHE / "problems"
     if dest.exists():
         return dest
     try:
-        key = sealed.ask_key()
-        sealed.unseal(key, dest)
+        sealed.unseal(sealed.KEY, dest)
     except sealed.WrongKey:
-        die("that course key doesn't open the hidden material. Check it with your trainer and run the command again.")
+        die("course/hidden.tar.gz.enc doesn't open with the key in course/sealed.py. Did someone re-seal it "
+            "with another key? `git pull` and try again.")
     except RuntimeError as e:
         die(str(e))
     print(f"Unsealed the hidden material into {dest} (outside your working tree).")
@@ -440,7 +440,7 @@ def cmd_start(track: str) -> None:
     if track in state and wd.exists():
         die(f"track '{track}' already started (checkpoint {state[track]['checkpoint']}). "
             "Use `make next`, or delete exercise/{track} and .course/ to restart.")
-    problems()  # asks for the course key the first time, before anything is created
+    problems()  # unseal first, so a failure leaves nothing half set up
     (wd / "specs").mkdir(parents=True, exist_ok=True)
     (wd / "tests").mkdir(exist_ok=True)
     (wd / "tests" / "__init__.py").touch()
@@ -608,7 +608,7 @@ def cmd_oneshot(track: str) -> None:
         die(f"'{harness}' is not installed")
     if (os.environ.get("ONESHOT_PROMPT") or "just-solve") not in ONESHOT_PROMPTS:
         die(f"unknown ONESHOT_PROMPT, pick one of: {', '.join(ONESHOT_PROMPTS)}")
-    problems()  # the background run has no terminal to ask for the course key
+    problems()  # unseal here, so a failure shows in the terminal instead of the background log
     STATE_DIR.mkdir(exist_ok=True)
     log = STATE_DIR / f"oneshot-{track}.log"
     cps = os.environ.get("CHECKPOINTS") or "3"

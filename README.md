@@ -32,7 +32,7 @@ Later checkpoints stay hidden from you, your agent and Wout's agent alike, becau
 | Command | When | What happens |
 |---|---|---|
 | `make doctor` | Once, at setup | Checks that the model answers |
-| `make start` | Once, at setup | Asks for the course key your trainer gives you, creates `exercise/db/` and hands out act 1 |
+| `make start` | Once, at setup | Creates `exercise/db/` and hands out act 1 |
 | `make oneshot` | Once, right after `make start` | Starts Wout's agent in the background: checkpoints 1 to 3, about 5 minutes each, in a folder outside the repo |
 | `make check` | Whenever; your agent can run it too | Lint and your own tests, the same as CI |
 | `make score` | When a checkpoint is done | Runs the hidden tests and puts your row on the board next to Wout's |
@@ -150,7 +150,7 @@ Pair up and swap screens. Ask each other three questions about your code: how it
 | `oneshot/<track>/` (created by `make oneshot`) | Wout's version: code per checkpoint, logs, scores |
 | `AGENTS.md`, `opencode.json`, `.opencode/`, `.claude/skills/` | What your agent reads: the agent guide, the permissions, the guard plugin and the reviewer subagent, and the skills |
 | `course/course.py` | What the `make` commands run |
-| `course/hidden.tar.gz.enc` | Specs, hidden tests and reference solutions, encrypted. `make start` opens it with the course key and unpacks it into `~/.cache/agentic-sdlc/`, outside your working tree. Keep the key: after the course it still opens everything |
+| `course/hidden.tar.gz.enc` | Specs, hidden tests and reference solutions, encrypted. only to keep bots and crawlers out: the key is public, in `course/sealed.py`. `make start` unpacks it into `~/.cache/agentic-sdlc/`, outside your working tree. After the course, open it there to see the solutions |
 | `slides/` | The theory deck and the trainer guide ([slides/TEACHING.md](slides/TEACHING.md)) |
 
 The problems come from [SlopCodeBench](https://www.scbench.ai/) by Gabe Orlanski and colleagues ([problems](https://github.com/gabeorlanski/scb-problems), Apache-2.0). The benchmark data must never end up in training corpora, which is why the hidden material is only in the repo encrypted. Don't publish it unencrypted.
