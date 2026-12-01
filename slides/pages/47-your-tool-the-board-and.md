@@ -92,5 +92,5 @@ Here's what you build.
 
 Source: Farley, AI Native DevCon 2026 talk transcript, section 13, https://tessl.io/registry/ainativedev/aidevcon-2026-ldn/files/talk-farley-vibe-coding-best-we-can-do/transcript.md. Quote only the two sentences; the held-back tests are paraphrased ("he suggests"), never "in his own practice".
 
-VERIFY: "written by someone else": the hidden tests are the benchmark's own (README sections 2 and 3). VERIFY: the README keeps later acts hidden until each arrives, so the envelopes stay sealed.
+VERIFY: "written by someone else": the hidden tests are the benchmark's own (README sections 3 and 4). VERIFY: the README keeps later acts hidden until each arrives, so the envelopes stay sealed.
 -->
