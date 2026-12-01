@@ -9,10 +9,10 @@
   },
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
   // Codespaces asks for this when the codespace is created. It's optional: without it,
-  // you log in inside the codespace with OpenCode's /connect (README, section 4).
+  // you log in inside the codespace with OpenCode's /connect (README, section 1).
   "secrets": {
     "OPENROUTER_API_KEY": {
-      "description": "The OpenRouter key from your trainer. Leave empty to log in with /connect inside OpenCode instead (README, section 4).",
+      "description": "The OpenRouter key from your trainer. Leave empty to log in with /connect inside OpenCode instead (README, section 1).",
       "documentationUrl": "https://openrouter.ai/settings/keys"
     }
   },

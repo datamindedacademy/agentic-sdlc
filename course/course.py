@@ -409,6 +409,8 @@ def fmt_row(r: dict) -> str:
     mins = f"{r['minutes']:.0f}" if r.get("minutes") is not None else "-"
     cost = f"{r['cost_usd']:.2f}" if r.get("cost_usd") is not None else "-"
     run_ = f"{r['run']} ⚠ unguarded or saw a later checkpoint" if r.get("leak") else r["run"]
+    if r.get("failed"):
+        run_ += f" ⚠ {r['failed']}"
     return (f"| {r['who']} | {r['track']} | {r['checkpoint']} | {run_} | {r['harness']} | {r['model']} | "
             f"{ok}/{n} | {t['regression'][0]}/{t['regression'][1]} | {er} | {vb} | {q.get('total_loc', '-')} | "
             f"{ch} | {mins} | {cost} |")
@@ -606,6 +608,8 @@ def cmd_oneshot(track: str) -> None:
             "or set OPENROUTER_API_KEY")
     if not shutil.which(harness):
         die(f"'{harness}' is not installed")
+    if harness == "opencode" and os.environ.get("OPENROUTER_API_KEY"):
+        refresh_opencode_key()
     if (os.environ.get("ONESHOT_PROMPT") or "just-solve") not in ONESHOT_PROMPTS:
         die(f"unknown ONESHOT_PROMPT, pick one of: {', '.join(ONESHOT_PROMPTS)}")
     problems()  # unseal here, so a failure shows in the terminal instead of the background log
@@ -618,6 +622,15 @@ def cmd_oneshot(track: str) -> None:
                          start_new_session=True)
     print(f"One-shot baseline started in the background: {harness} / {model}, checkpoints 1..{cps}.")
     print(f"Progress: tail -f {log.relative_to(REPO)}   Results land in oneshot/{track}/")
+
+
+def agent_failed(returncode: int, churn: dict, n: int) -> str:
+    """Why a one-shot checkpoint didn't really run, or "". Without this, the previous code gets scored as new work."""
+    if returncode != 0:
+        return f"the agent exited with code {returncode}"
+    if n > 1 and churn == {"added": 0, "removed": 0}:
+        return "the agent changed nothing"
+    return ""
 
 
 def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
@@ -652,12 +665,17 @@ def cmd_oneshot_run(track: str, harness: str, model: str, cps: int) -> None:
         if harness == "claude":
             with contextlib.suppress(json.JSONDecodeError):
                 cost = json.loads(r.stdout).get("total_cost_usd")
+        if cost is None:  # OpenCode's print mode has no cost, but its session log does
+            cost = session_cost(ws, t0)
         snapshot(ws, out / f"checkpoint_{n}")
         res = score_dir(track, ws, n, out / f"checkpoint_{n - 1}" if n > 1 else None)
         run_name = "one-shot" if variant == "just-solve" else f"one-shot ({variant})"
         row = {"who": who(), "track": track, "checkpoint": n, "run": run_name, "harness": harness, "model": model,
                "minutes": round(wall / 60, 1), "cost_usd": cost, "at": datetime.now(UTC).isoformat(), **res,
-               "leak": leaks(ws, future_markers(cfg, n), t0)}
+               "leak": leaks(ws, future_markers(cfg, n), t0),
+               "failed": agent_failed(r.returncode, res.get("churn") or {}, n)}
+        if row["failed"]:
+            print(f"WARNING: checkpoint {n}: {row['failed']}. See oneshot/{track}/logs/cp{n}.out", flush=True)
         results.append(row)
         (out / "results.json").write_text(json.dumps(results, indent=2))
         post(row)
@@ -738,6 +756,8 @@ def cmd_doctor() -> None:
         die(f"'{harness}' is not installed")
     if not model:
         die("no model: set MODEL=provider/model (see `opencode models`), log in with /connect, or set OPENROUTER_API_KEY")
+    if harness == "opencode" and os.environ.get("OPENROUTER_API_KEY"):
+        refresh_opencode_key()
     ok = "Reply with the single word OK."
     cmd = {"claude": ["claude", "-p", ok, "--model", OPENROUTER_CLAUDE.get(model, model)
                       if os.environ.get("OPENROUTER_API_KEY") else model, "--setting-sources", "project,local"],
@@ -749,8 +769,16 @@ def cmd_doctor() -> None:
         print("Model access works. You're ready: make start")
     else:
         die("No answer from the model.\n" + out[-800:] + "\nRun `opencode` and log in with /connect, or set "
-            "OPENROUTER_API_KEY, then run make doctor again. OpenCode's background server keeps the environment it "
-            'started with: for a key you set later, run `opencode service set env OPENROUTER_API_KEY "$OPENROUTER_API_KEY"`.')
+            "OPENROUTER_API_KEY, then run make doctor again. Still \"User not found\" with a key that works? An old key "
+            "saved with /connect wins over it: run `opencode auth logout`, pick openrouter, and run make doctor again.")
+
+
+def refresh_opencode_key() -> None:
+    """OpenCode's background server keeps the environment it started with, so a key exported later never reaches
+    it. Hand it the current key, so make doctor tests the key you have now."""
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        subprocess.run(["opencode", "service", "set", "env", "OPENROUTER_API_KEY", os.environ["OPENROUTER_API_KEY"]],
+                       cwd=REPO, capture_output=True, timeout=30, stdin=subprocess.DEVNULL)
 
 
 def cmd_status() -> None:

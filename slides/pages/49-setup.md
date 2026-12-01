@@ -43,7 +43,7 @@ Setup, twelve minutes. Your Codespace, the ready-made coding workspace in your b
 
 [click] In terminal one, type opencode. It starts on the course model, the same one for everyone, so don't switch models. One habit for the whole exercise: a fresh session for every checkpoint; in OpenCode that's /new. A fresh session is a new conversation that starts from zero: it remembers nothing from the last checkpoint, so it only knows the current one. Stuck? Hand up, and the README's last section has the usual fixes. Once you're set up, one more picture: the loop you'll run at every checkpoint.
 
-Source: GitHub Docs, Codespaces secrets, https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces. README section 4 (Set up) and section 9 (When something's off).
+Source: GitHub Docs, Codespaces secrets, https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces. README section 1 (Set up) and section 8 (When something's off).
 
 TODO: 12 minutes assumes people started the Codespace at the end of the break slide; if org Codespace access and the model login don't allow that, setup needs its full 15. No OpenRouter key? The README's fallback: /connect in OpenCode, and a MODEL override for make doctor and make start.
 -->

@@ -173,3 +173,13 @@ def test_every_oneshot_prompt_formats():
     for name, text in course.ONESHOT_PROMPTS.items():
         out = text.format(cont=course.ANTI_SLOP_CONT, entry="migration_tool", spec="SPEC")
         assert "python3 migration_tool.py" in out and out.rstrip().endswith("SPEC"), name
+
+
+def test_a_oneshot_checkpoint_that_did_nothing_is_marked():
+    assert course.agent_failed(0, {"added": 10, "removed": 2}, 2) == ""
+    assert course.agent_failed(0, {}, 1) == ""
+    assert course.agent_failed(1, {"added": 10, "removed": 2}, 2) == "the agent exited with code 1"
+    assert course.agent_failed(0, {"added": 0, "removed": 0}, 2) == "the agent changed nothing"
+    row = {"who": "a", "track": "db", "checkpoint": 2, "run": "one-shot", "harness": "opencode", "model": "m",
+           "tests": {"core": [1, 1], "regression": [0, 0]}, "failed": "the agent changed nothing"}
+    assert "⚠ the agent changed nothing" in course.fmt_row(row)
