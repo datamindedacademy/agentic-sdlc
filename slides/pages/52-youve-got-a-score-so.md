@@ -24,14 +24,14 @@ source: 'Our dry run, Nov 2026, one run each'
   <div class="row63 tie63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }"><span /><span>dry run, checkpoint 1: tied on tests, not on erosion</span></div>
 </div>
 <div v-else>
-  <div class="q63">Which decisions did you make?<br>Which did the agent make?</div>
-  <div class="cap63">YOUR GRILLING · 5 QUESTIONS</div>
+  <div class="q63">Which decisions are written down?</div>
+  <div class="cap63">YOUR GRILLING · DOCS/ADR</div>
   <div class="ans63">
-    <div v-for="(a, i) in ['yes', 'yes', 'no: one module per operation', 'yes', 'yes']" :key="i" :class="i === 2 ? 'mine63' : 'agt63'">
-      <div class="pill63">{{ a }}</div><div class="lab63">{{ i === 2 ? 'yours' : 'the agent’s?' }}</div>
+    <div v-for="(a, i) in ['one handler per operation', 'skip a version that ran', 'errors: exit code 1']" :key="i" class="mine63">
+      <div class="pill63">{{ a }}</div><div class="lab63">000{{ i + 1 }}</div>
     </div>
   </div>
-  <div class="foot63">A yes you can’t explain is the agent’s decision.</div>
+  <div class="foot63">Written down, the next session builds on it.<br>Not written down, the agent guesses again.</div>
 </div>
 </div>
 <div v-else style="position: relative">
@@ -81,11 +81,11 @@ Two or three of you, read your row out loud next to Wout's. [pause, take two row
 
 [click] Read a row left to right. Hidden tests first: does it work, and does everything from before still work? Then erosion and churn: what the next person inherits. Churn starts meaning something from the next checkpoint: it's how much you rewrote to fit the new requirement. In our dry run both rows passed all 39 hidden tests at this point, so expect yours to be close. Erosion didn't tie: 0.00 against Wout's 0.91. Wout was done in a minute; the steered run took 23 and cost 38 cents.
 
-[click] Now a different question. Which decisions in this checkpoint did you make, and which did the agent make for you? Think back to the grilling. Hands up if you changed at least one recommendation. [pause, take two answers] Every yes you can't explain was the agent's decision, even once it's written down in docs/adr. Say yes to all of it and you've run Wout's checkpoint with more steps: every decision was the agent's guess, and the hidden tests can still be green.
+[click] Now a different question: which decisions are written down? Open docs/adr. [pause, take two answers: how many ADRs, what's in one] Taking the agent's recommendation is fine. What matters is that the decision is recorded: where the next operation goes, what happens when a version already ran. At checkpoint 2 you start a fresh session, and that session knows nothing. The ADRs are what it reads. Wout's agent decided the same things, but nothing was written down, so his next run guesses again.
 
-[click] That's the first half of the sentence of the day: how well it's written down. Whatever isn't written down, the agent guesses, and with one prompt and nobody watching, nobody notices the guess. The second half is what checks itself.
+[click] That's the first half of the sentence of the day: how well it's written down. Whatever isn't written down, the next session guesses. The second half is what checks itself.
 
-[click] So, what checks itself? Checks itself means a check that runs without you, not the agent's say-so. Your own tests, the ones make check runs, came back green. But could they ever fail? Hold that question for the next checkpoint.
+[click] So, what checks itself? Checks itself means a check that runs without you, not the agent's say-so. Your own tests, the ones make check runs, came back green. But could they ever fail? The agent wrote the code and the tests together, so a test can pass without testing anything: it checks the wrong thing, or it would pass even if the feature were gone. The only way to know is to see it go red: break the code on purpose and watch the test fail. That's checkpoint 2.
 
 TODO: VERIFY dry-run numbers may be stale since Wout got a better prompt (the old deck said 39 of 39 hidden tests for both rows at checkpoint 1; the narrative only says "tied").
 -->
