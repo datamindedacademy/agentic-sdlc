@@ -44,7 +44,7 @@ clicks: 5
     <text x="310" y="82" text-anchor="middle" class="t50">decisions · glossary</text>
     <rect x="270" y="115" width="80" height="30" rx="15" class="p50"/>
     <text x="310" y="136" text-anchor="middle" class="w50">Grill</text>
-    <text :x="$clicks >= 5 ? 272 : 310" y="164" :text-anchor="$clicks >= 5 ? 'start' : 'middle'" :class="$clicks >= 5 ? 'you50' : 'ptr50'">{{ $clicks >= 5 ? 'you: change one, or say why' : 'the interview at Decide' }}</text>
+    <text :x="$clicks >= 5 ? 272 : 310" y="164" :text-anchor="$clicks >= 5 ? 'start' : 'middle'" :class="$clicks >= 5 ? 'you50' : 'ptr50'">{{ $clicks >= 5 ? 'you: decide, it gets recorded' : 'the interview at Decide' }}</text>
   </g></g>
   <!-- 3 Implement, from Write round to the test -->
   <g v-click="3"><g :class="$clicks === 3 ? 'cur50' : 'done50'">
@@ -74,8 +74,8 @@ clicks: 5
   <!-- 5 what each step asks of you -->
   <g v-click="5">
     <rect x="486" y="286" width="368" height="62" rx="8" style="fill:#080635"/>
-    <text x="670" y="312" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#fff">Said yes to everything?</text>
-    <text x="670" y="336" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#fff">Then the agent made every decision.</text>
+    <text x="670" y="312" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#fff">A decision in docs/adr</text>
+    <text x="670" y="336" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#fff">is one the next session won’t guess.</text>
   </g>
 </svg>
 
@@ -109,7 +109,7 @@ Here's your loop: the inner loop from this morning, with four steps on it, and e
 
 [click] Retro: before you close the session, the agent reads it back and suggests what to change in the instruction file, the checks or the review. It leaves a better desk for the next session. If a step leaves nothing you can check, you skipped it. That's the bet behind your way of working: a record at every step, so the next change has one place to go.
 
-[click] Each step also asks one thing of you, and that's what makes it your way of working. Explain: answer all three yourself. Grill: change at least one recommendation, or say out loud why it's right. Implement: read the diff before you accept it. Retro: keep or drop each suggestion. Say yes to everything and wait, and the agent made every decision: that's Wout's checkpoint with more steps. Each command is on the checkpoint slide. Let's start: checkpoint 1.
+[click] Each step also asks one thing of you, and that's what makes it your way of working. Explain: answer all three yourself. Grill: decide each question; taking the recommendation is fine, as long as the decision ends up in docs/adr. Implement: read the diff before you accept it. Retro: keep or drop each suggestion. What makes it different from Wout's checkpoint is the record: every decision is written down, so the next session, and the next person, builds on it instead of guessing again. Each command is on the checkpoint slide. Let's start: checkpoint 1.
 
 Sources: README section 5 (Your toolbox: the default flow); Matt Pocock's skills, https://github.com/mattpocock/skills (MIT); Anthropic, Claude Code best practices, https://code.claude.com/docs/en/best-practices.
 -->

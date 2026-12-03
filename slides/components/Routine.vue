@@ -5,7 +5,7 @@ defineProps<{ review?: boolean }>()
 const rows = [
   ['/new', 'fresh session'],
   ['@explain-the-code', 'answer all 3'],
-  ['@grill-with-docs', 'change one, or say why'],
+  ['@grill-with-docs', 'decide, it gets recorded'],
   ['@implement', 'read the diff'],
   ['@retro', 'keep or drop each'],
 ]
