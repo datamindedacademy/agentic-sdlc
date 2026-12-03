@@ -15,11 +15,6 @@ clicks: 3
   </template>
 </div>
 
-<div v-else class="fw48"><Field grey :cards="[
-  { label: 'Wout', icon: 'i-ph-ticket-bold', tone: 'wout', x: 0.22, y: 0.2 },
-  { label: 'You', icon: 'i-ph-users-bold', tone: 'violet', x: 0.6, y: 0.8 },
-]" />
-</div>
 
 <script setup>
 const rows48 = [
@@ -28,7 +23,7 @@ const rows48 = [
 ]
 </script>
 
-<div class="bet48" :style="{ opacity: $clicks >= 3 ? 1 : 0 }">
+<div v-if="$clicks >= 3" class="bet48">
   <div class="cap48">ON PAPER</div>
   <div style="font-size: 1.5rem; line-height: 1.3; font-weight: 700; color: var(--dm-navy); margin-top: 0.4rem">Whose code would you rather inherit?</div>
   <div class="flex gap-4" style="margin-top: 1.6rem">
@@ -49,7 +44,7 @@ const rows48 = [
 :deep(.c48 b) { color: inherit; }
 .mono48 { font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; color: #543edc; }
 :deep(.nh48) { margin-top: 0.3rem; width: fit-content; font-size: 0.75rem; background: #ececf0; color: var(--dm-muted); border-radius: 8px; padding: 0.1rem 0.5rem; }
-.bet48 { position: absolute; right: 2.5rem; top: 5.6rem; width: 42%; transition: opacity 0.4s; }
+.bet48 { margin: 3rem auto 0; width: 46%; }
 .cap48 { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; letter-spacing: 0.14em; color: var(--dm-purple); }
 .bc48 { flex: 1; background: #fff; border: 2px solid; border-radius: 8px; padding: 0.6rem 0.5rem 0.8rem; box-shadow: 0 2px 6px rgba(8, 6, 53, 0.08); }
 .rk48 { width: 2.6rem; height: 2.6rem; margin: 0.6rem auto 0; border: 2px dashed #b4b2c6; border-radius: 6px; }
@@ -63,9 +58,7 @@ Two people build this same tool with an agent. Read each row the same way: what 
 
 [click] And you: "I'll sit next to mine." You run the loop you'll see in a minute: explain, grill, implement. You decide the design in the grilling, the agent types, and you check each step. That's your row.
 
-[click] Put them on the field from this morning: across, checks that run without you; up, how well it's written down. Wout low and left, you high up. You pay in minutes, Wout's next colleague pays in erosion. And it's per change: one team works in both ways in the same week.
+[click] Now, before you start, a bet, on paper. After three checkpoints, whose code would you rather inherit: Wout's or your own? Write it down. Hands up: who has their own first? Wout's? I'm writing the room's answers on the whiteboard, and we come back to them in the debrief. Now, let's get your machine ready.
 
-Now, before you start, a bet, on paper. After three checkpoints, whose code would you rather inherit: Wout's or your own? Write it down. Hands up: who has their own first? Wout's? I'm writing the room's answers on the whiteboard, and we come back to them in the debrief. Now, let's get your machine ready.
-
-VERIFY: positions on the field are a judgement, not a measurement; check them with the exercise's author. The Wout coffee line and "Wout runs twice" are persona text; confirm they match the dry run.
+The Wout coffee line and "Wout runs twice" are persona text; confirm they match the dry run.
 -->

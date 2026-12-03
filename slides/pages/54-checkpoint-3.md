@@ -28,10 +28,6 @@ clicks: 3
     <div class="st54" style="margin-top: 0.6rem; color: #8a88a3"><span class="i-ph-flag-checkered-bold"></span>then <code>make score</code></div>
   </div>
   <div class="side54">
-    <div class="flex items-center gap-3" style="color: var(--dm-purple)">
-      <span class="i-ph-timer-bold" style="display: inline-block; font-size: 2.4rem"></span>
-      <span class="font-bold" style="font-size: 1.5rem">21 minutes</span>
-    </div>
     <div class="sn54"><div class="sn54-h">Triage</div>Each line in <code>REVIEW.md</code>: fix it, or reject it with a reason.</div>
   </div>
 </div>
@@ -58,7 +54,7 @@ Your tests can fail now. But who wrote them? The same agent that wrote the code,
 
 [click] And the third question on the checklist: is the check independent of whoever wrote the code? The author doesn't get the last word on done.
 
-[click] The task: make next, and read specs/act_3.md first. At Zending it's month-end, and finance finds 212 invoiced parcels that point at routes that don't exist. Every test passed. So who finds this? Same loop, with one step added at the end: run @fresh-review and ask it to probe. The review inside implement only reads the code; this one runs your tool on a real database, a parent and a child row, a migration, then checks the foreign keys, and writes REVIEW.md. This time, read what the reviewer finds, and decide per line: fix it, or reject it with a reason. A foreign key is a column that points at a row in another table: each parcel points at its route. A table rebuild is how SQLite changes a table it can't alter: copy into a new table, keep what you don't change. Twenty-one minutes of work, then make score.
+[click] The task: make next, and read specs/act_3.md first. At Zending it's month-end, and finance finds 212 invoiced parcels that point at routes that don't exist. Every test passed. So who finds this? Same loop, with one step added at the end: run @fresh-review and ask it to probe. The review inside implement only reads the code; this one runs your tool on a real database, a parent and a child row, a migration, then checks the foreign keys, and writes REVIEW.md. This time, read what the reviewer finds, and decide per line: fix it, or reject it with a reason. A foreign key is a column that points at a row in another table: each parcel points at its route. A table rebuild is how SQLite changes a table it can't alter: copy into a new table, keep what you don't change. When you\'re done, make score.
 
 TODO: VERIFY the act 3 story line (212 invoiced parcels pointing at routes that don't exist) against the current act_3.md; it comes from the old deck.
 -->

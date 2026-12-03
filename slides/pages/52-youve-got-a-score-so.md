@@ -11,17 +11,17 @@ source: 'Our dry run, Nov 2026, one run each'
 
 <div v-if="$clicks < 3">
 <div v-if="$clicks < 2" class="board63">
-  <div class="row63 head63"><span /><span>hidden tests</span><span>erosion</span><span>churn</span></div>
+  <div class="row63 head63"><span /><span>hidden tests</span><span>erosion</span><span>verbosity</span><span>churn</span><span>minutes</span><span>cost $</span></div>
   <div class="row63 gl63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">
-    <span /><span class="g63">does it work?</span><span class="v63">what the next person inherits</span>
+    <span /><span class="g63">does it work?</span><span class="v63">what the next person inherits</span><span class="g63" style="grid-column: span 2">what it took</span>
   </div>
   <div class="row63 you63" :class="{ lit: $clicks === 1 }">
-    <span class="who63" style="color: #543edc"><span class="i-ph-users-bold"></span>You</span><span class="cell63" /><span class="cell63" /><span class="cell63" />
+    <span class="who63" style="color: #543edc"><span class="i-ph-users-bold"></span>You</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">39/39</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">0.00</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">0.24</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">–</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">23</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">0.38</span>
   </div>
   <div class="row63">
-    <span class="who63" style="color: #7b74b8"><span class="i-ph-ticket-bold"></span>Wout</span><span class="cell63" /><span class="cell63" /><span class="cell63" />
+    <span class="who63" style="color: #7b74b8"><span class="i-ph-ticket-bold"></span>Wout</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">39/39</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">0.91</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">0.49</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">–</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">1</span><span class="val63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">–</span>
   </div>
-  <div class="row63 tie63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }"><span /><span>dry run: tied at this point</span></div>
+  <div class="row63 tie63" :style="{ opacity: $clicks >= 1 ? 1 : 0 }"><span /><span>dry run, checkpoint 1: tied on tests, not on erosion</span></div>
 </div>
 <div v-else>
   <div class="q63">Which decisions did you make?<br>Which did the agent make?</div>
@@ -45,16 +45,17 @@ source: 'Our dry run, Nov 2026, one run each'
 
 <style>
 .board63 { margin-top: 2.4rem; border: 1px solid var(--dm-lavender); border-radius: 8px; padding: 0.4rem 1.4rem 0.6rem; background: #fff; transition: opacity 0.3s; }
-.row63 { position: relative; display: grid; grid-template-columns: 9rem 1fr 1fr 1fr; gap: 1.4rem; align-items: center; padding: 1rem 0.6rem; border-bottom: 1px solid var(--dm-lavender); border-radius: 6px; transition: background 0.3s; }
+.row63 { position: relative; display: grid; grid-template-columns: 8rem repeat(6, 1fr); gap: 1rem; align-items: center; padding: 1rem 0.6rem; border-bottom: 1px solid var(--dm-lavender); border-radius: 6px; transition: background 0.3s; }
 .row63:last-child { border-bottom: none; }
 .row63.lit { background: #f3f1fd; }
 .head63 { padding: 0.6rem 0.6rem 0; border-bottom: none; }
 .head63 span { font-family: ui-monospace, Menlo, monospace; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dm-muted); }
 .gl63 { padding: 0.2rem 0.6rem 0.6rem; transition: opacity 0.4s; }
 .g63 { font-size: 14px; color: #8a88a3; }
-.v63 { grid-column: span 2; font-size: 14px; font-weight: 700; color: #543edc; border-top: 2.5px solid #543edc; padding-top: 0.25rem; text-align: center; }
+.v63 { grid-column: span 3; font-size: 14px; font-weight: 700; color: #543edc; border-top: 2.5px solid #543edc; padding-top: 0.25rem; text-align: center; }
 .who63 { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.3rem; }
 .who63 span { font-size: 1.5rem; }
+.val63 { font-size: 1.3rem; font-weight: 700; color: var(--dm-navy); font-variant-numeric: tabular-nums; transition: opacity 0.3s; }
 .cell63 { height: 1.6rem; border: 1.5px dashed #d6d5e0; border-radius: 4px; }
 .q63 { margin-top: 2.6rem; text-align: center; font-weight: 700; font-size: 1.8rem; line-height: 1.35; color: var(--dm-navy); }
 .cap63 { margin-top: 2.2rem; text-align: center; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; letter-spacing: 0.14em; color: #8a88a3; }
@@ -78,7 +79,7 @@ source: 'Our dry run, Nov 2026, one run each'
 <!--
 Two or three of you, read your row out loud next to Wout's. [pause, take two rows]
 
-[click] Read a row left to right. Hidden tests first: does it work, and does everything from before still work? Then erosion and churn: what the next person inherits. Churn starts meaning something from the next checkpoint: it's how much you rewrote to fit the new requirement. In our dry run both rows tied on hidden tests at this point, so expect yours to be close.
+[click] Read a row left to right. Hidden tests first: does it work, and does everything from before still work? Then erosion and churn: what the next person inherits. Churn starts meaning something from the next checkpoint: it's how much you rewrote to fit the new requirement. In our dry run both rows passed all 39 hidden tests at this point, so expect yours to be close. Erosion didn't tie: 0.00 against Wout's 0.91. Wout was done in a minute; the steered run took 23 and cost 38 cents.
 
 [click] Now a different question. Which decisions in this checkpoint did you make, and which did the agent make for you? Think back to the grilling. Hands up if you changed at least one recommendation. [pause, take two answers] Every yes you can't explain was the agent's decision, even once it's written down in docs/adr. Say yes to all of it and you've run Wout's checkpoint with more steps: every decision was the agent's guess, and the hidden tests can still be green.
 
