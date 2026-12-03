@@ -8,7 +8,7 @@ clicks: 2
 # Where were you wrong?
 
 <div class="flex justify-center gap-10 mt-6" :class="{ 'dg-dim': $clicks >= 1 }" style="transition: opacity 0.3s">
-  <div v-for="p in [{ n: 'Wout', i: 'i-ph-ticket-bold', t: 'rotate(-2deg)' }, { n: 'Bram', i: 'i-ph-factory-bold', t: 'translateY(1.2rem) rotate(1.5deg)' }, { n: 'You', i: 'i-ph-users-bold', t: 'translateY(0.4rem) rotate(-1deg)' }]" :key="p.n" class="bet" :style="{ transform: p.t }">
+  <div v-for="p in [{ n: 'Wout', i: 'i-ph-ticket-bold', t: 'rotate(-2deg)' }, { n: 'You', i: 'i-ph-users-bold', t: 'translateY(0.4rem) rotate(-1deg)' }]" :key="p.n" class="bet" :style="{ transform: p.t }">
     <div :class="p.i" style="font-size: 2.6rem" />
     <div class="font-bold mt-2" style="font-size: 1.3rem">{{ p.n }}</div>
     <div class="slot" />
@@ -44,7 +44,7 @@ clicks: 2
 </style>
 
 <!--
-Take out the bet you wrote before the first checkpoint: whose code would you rather inherit, Wout's, Bram's or your own? The room's bets are on the whiteboard. Before we look at any number: where do you think you were wrong? [pause]
+Take out the bet you wrote before the first checkpoint: whose code would you rather inherit, Wout's or your own? The room's bets are on the whiteboard. Before we look at any number: where do you think you were wrong? [pause]
 
 [click] First, the explain test. How fast could you answer your neighbour's questions about your own code? And about Wout's? [pause, take three or four answers and write the times on the badges] Same honesty here: you always know your own code best, because you were there for every decision. So this doesn't prove your code is easier to take over than Wout's; it shows how much of your own code you still carry in your head.
 

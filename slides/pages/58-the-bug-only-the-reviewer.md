@@ -103,13 +103,13 @@ const cut = (x, w, r, holes) => `M${x + r} 20 H${x + w - r} A${r} ${r} 0 0 1 ${x
 </style>
 
 <!--
-My favourite result from the dry run. Remember finance at month-end: 212 invoiced parcels pointing at routes that don't exist. Our dry run found the same kind of bug in its own tool. At checkpoint 3, the fresh reviewer in Bram's run, the reviewer with a clean desk from this morning, didn't only read the code, it probed it.
+My favourite result from the dry run. Remember finance at month-end: 212 invoiced parcels pointing at routes that don't exist. Our dry run found the same kind of bug in its own tool. At checkpoint 3, the fresh reviewer in the structured run, the reviewer with a clean desk from this morning, didn't only read the code, it probed it.
 
 [click] It made up two small tables to test with, users and posts, where each post points at its user; read them as routes and parcels. Then it ran a backfill that changed the user's id from 1 to 99. Exit code 0, the program's "I didn't crash", and the database saved the change. The post still points at user 1, who no longer exists: an orphaned row, a parcel on a route that's gone.
 
 [click] The cause: the link from a post to its user is called a foreign key, and the database can guard it, so the post follows or the change is refused. To rebuild a table the tool switches that guard off, and it kept it off for the whole migration. So nothing followed, nothing complained, and none of the hidden tests caught it.
 
-[click] Remember the Swiss cheese from this morning: no slice catches everything. The hidden tests let this one through a hole; the fresh review stopped it, in front of the team's own review and CI. The fix step added one check before the database saves the change, and a test that pins it. Still 84 of 86: the hidden tests didn't see the bug, and they didn't see the fix either. It took a reviewer who didn't write the code. So should you all go home and work like Bram?
+[click] Remember the Swiss cheese from this morning: no slice catches everything. The hidden tests let this one through a hole; the fresh review stopped it, in front of the team's own review and CI. The fix step added one check before the database saves the change, and a test that pins it. Still 84 of 86: the hidden tests didn't see the bug, and they didn't see the fix either. It took a reviewer who didn't write the code. So should you all go home and let a pipeline do it?
 
-TODO: VERIFY dry-run numbers may be stale since Wout got a better prompt (the foreign-key bug found by the review in Bram's run, still 84 of 86 after the fix). VERIFY the 212-parcels line against the current act_3.md, as on 54. VERIFY the probe's users and posts tables read as act 3's routes and parcels.
+TODO: VERIFY dry-run numbers may be stale since Wout got a better prompt (the foreign-key bug found by the review in the structured run, still 84 of 86 after the fix). VERIFY the 212-parcels line against the current act_3.md, as on 54. VERIFY the probe's users and posts tables read as act 3's routes and parcels.
 -->

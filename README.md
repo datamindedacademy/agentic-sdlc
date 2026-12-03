@@ -54,12 +54,11 @@ export HARNESS=claude     # or: export HARNESS=copilot
 
 **Zending** is a parcel company in Ghent: 38 depots, 900 drivers, about 120,000 parcels a day. Every depot runs a small box with a SQLite database that the drivers' scanners write into. Schema changes are done by hand, per depot, from a wiki page, and last month that went wrong. The depots need a tool that applies a schema change the same way everywhere. You build it.
 
-Three people bet on how to build it with an agent:
+Two people bet on how to build it with an agent:
 
 | Who | How they work | Where you see it |
 |---|---|---|
 | **Wout**, data team lead | One prompt per checkpoint, no checks | `make oneshot` runs his agent next to you; its row is on your board |
-| **Bram**, platform engineer | A fixed pipeline: the agent builds, and automatic checks plus a second agent review every step. No person looks at it | Not in your exercise. He ran before the course, and the trainer shows his result in the debrief |
 | **You**, data engineer | You decide, the agent types, you check every step | Your row on the board |
 
 ## 3. How it works
