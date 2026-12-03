@@ -221,13 +221,13 @@ outline: 42
 ---
 
 ---
-src: ./pages/42a-five-resolutions.md
-outline: 42a
+src: ./pages/43-the-exercise.md
+outline: 43
 ---
 
 ---
-src: ./pages/43-the-exercise.md
-outline: 43
+src: ./pages/42a-five-resolutions.md
+outline: 42a
 ---
 
 ---
