@@ -21,12 +21,7 @@ clicks: 2
     <div class="st51" style="margin-top: 0.7rem; color: #8a88a3"><span class="i-ph-flag-checkered-bold"></span>then <code>make score</code></div>
   </div>
   <div class="side51">
-    <div class="flex items-center gap-3" style="color: var(--dm-purple)">
-      <span class="i-ph-timer-bold" style="display: inline-block; font-size: 2.4rem"></span>
-      <span class="font-bold" style="font-size: 1.5rem">21 minutes</span>
-    </div>
     <div class="sn51"><div class="sn51-h">Focus</div>Where does the next operation go?<div class="sn51-s">Write it down: file · function</div></div>
-    <div class="sh51">Short on time? Skip <code>@retro</code>, never the grilling.</div>
   </div>
 </div>
 
@@ -47,5 +42,5 @@ Checkpoint 1. One thing to remember: write the decisions down before the agent w
 
 [click] That's the first question on the hand-over checklist from this morning: is the task clear enough to write down? Whatever you leave unwritten, the agent guesses.
 
-[click] Now the task. Read specs/act_1.md first: the story, and Lien's first request. Then the routine in terminal one: /new for a fresh session, then explain, grill, implement, retro, one command each, and next to each command, your part. Your focus this time is the first design: where does the next operation type go? Write it down, file and function, before the agent writes code; you'll check your note at checkpoint 2. Short on time? Skip the retro, never the grilling. Twenty-one minutes of work, then run make score, the scoring command from the README, in terminal two.
+[click] Now the task. Read specs/act_1.md first: the story, and Lien's first request. Then the routine in terminal one: /new for a fresh session, then explain, grill, implement, retro, one command each, and next to each command, your part. Your focus this time is the first design: where does the next operation type go? Write it down, file and function, before the agent writes code; you'll check your note at checkpoint 2. When you\'re done, run make score, the scoring command from the README, in terminal two.
 -->

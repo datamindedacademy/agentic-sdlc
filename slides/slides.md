@@ -251,6 +251,11 @@ outline: 47
 ---
 
 ---
+src: ./pages/47a-three-levers.md
+outline: 47a
+---
+
+---
 src: ./pages/48-three-colleagues-and-your-bet.md
 outline: 48
 ---

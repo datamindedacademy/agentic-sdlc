@@ -16,7 +16,7 @@ const rows = [
     <div class="rt-h">1 · agent</div>
     <div class="rt-b">
       <div v-for="[c, y] in rows" :key="c" class="rt-r"><span class="rt-p">&gt; </span><span class="rt-c">{{ c }}</span><span class="rt-y"># {{ y }}</span></div>
-      <div v-if="review" class="rt-r rt-hl"><span class="rt-p">&gt; </span><span class="rt-c">REVIEW.md</span><span class="rt-y"># triage line by line</span></div>
+      <div v-if="review" class="rt-r rt-hl"><span class="rt-p">&gt; </span><span class="rt-c">@fresh-review</span><span class="rt-y"># probe, then triage REVIEW.md</span></div>
     </div>
   </div>
 </template>

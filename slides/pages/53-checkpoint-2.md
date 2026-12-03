@@ -28,10 +28,6 @@ clicks: 3
     <div class="st53" style="margin-top: 0.6rem; color: #8a88a3"><span class="i-ph-flag-checkered-bold"></span>then <code>make score</code></div>
   </div>
   <div class="side53">
-    <div class="flex items-center gap-3" style="color: var(--dm-purple)">
-      <span class="i-ph-timer-bold" style="display: inline-block; font-size: 2.4rem"></span>
-      <span class="font-bold" style="font-size: 1.5rem">21 minutes</span>
-    </div>
     <div class="sn53"><div class="sn53-h">Your note</div>From checkpoint 1: were you right?</div>
     <div class="sn53"><div class="sn53-h">Revert once</div>Rollback test green? Break the rollback, watch it go red.</div>
   </div>
@@ -60,7 +56,7 @@ I asked whether your tests could fail. You don't know until you've seen one go r
 
 [click] That's the second question on the checklist: can a machine check done? Only if the check can fail. Reverting once shows you it can; the hook then runs it every time, without you.
 
-[click] The task. Run make next in terminal two, which hands out the next checkpoint, and read specs/act_2.md first. At Zending, your tool worked and every depot has the new column, and it's empty everywhere. The driver app shows "no delivery window" on 41,000 parcels. And in Antwerp someone fixed it by hand, the copy stopped halfway, and for an hour the scanners refused to load the route. Lien never wants "halfway" again. A transaction means all of it or none of it: if one operation fails, the whole migration rolls back. Same routine in terminal one, starting with /new. First take out your note from checkpoint 1: where did you say the next operation would go? See whether you were right about your own code. And once your rollback test is green, revert once: break the rollback and watch the test go red. Twenty-one minutes of work, then make score.
+[click] The task. Run make next in terminal two, which hands out the next checkpoint, and read specs/act_2.md first. At Zending, your tool worked and every depot has the new column, and it's empty everywhere. The driver app shows "no delivery window" on 41,000 parcels. And in Antwerp someone fixed it by hand, the copy stopped halfway, and for an hour the scanners refused to load the route. Lien never wants "halfway" again. A transaction means all of it or none of it: if one operation fails, the whole migration rolls back. Same routine in terminal one, starting with /new. First take out your note from checkpoint 1: where did you say the next operation would go? See whether you were right about your own code. And once your rollback test is green, revert once: break the rollback and watch the test go red. When you\'re done, make score.
 
 TODO: VERIFY the act 2 story line against the current act_2.md once it is handed out to the trainer.
 -->
