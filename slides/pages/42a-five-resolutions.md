@@ -5,30 +5,28 @@ tag: 'The exercise'
 clicks: 1
 ---
 
-# Five resolutions before you start
+# Before we start
 
-<div class="res42a">
-  <div v-for="r in [['Outcomes', 'output'], ['Understanding', 'speed'], ['Our own thinking', 'a model’s first draft'], ['Better work', 'easier work'], ['Improving the system', 'patching the output']]" :key="r[0]" class="row42a">
-    <span class="win42a">{{ r[0] }}</span><span class="over42a">over</span><span class="lose42a">{{ r[1] }}</span>
+<div v-if="$clicks < 1" style="margin-top: 2.6rem">
+  <div class="cap42a">FIVE RESOLUTIONS</div>
+  <div class="res42a">
+    <p v-for="r in [['Outcomes', 'output'], ['Understanding', 'speed'], ['Our own thinking', 'a model’s first draft'], ['Better work', 'easier work'], ['Improving the system', 'patching the output']]" :key="r[0]"><b>{{ r[0] }}</b> over {{ r[1] }}</p>
   </div>
+  <div class="src42a">After Dex Horthy’s resolutions for working with AI</div>
 </div>
 
-<div class="slop42a" :style="{ opacity: $clicks >= 1 ? 1 : 0 }">
+<div v-else style="margin-top: 3.4rem; max-width: 62%">
   <div class="cap42a">SLOP</div>
-  <div style="font-size: 1.25rem; font-weight: 700; color: var(--dm-navy); line-height: 1.35">Work that takes longer to review than it took to make.</div>
-  <div style="margin-top: 0.5rem; color: var(--dm-muted)">Hand it to a colleague and you've dropped a slop bomb.</div>
+  <p class="font-bold" style="font-size: 2rem; line-height: 1.3; margin-top: 0.6rem; color: var(--dm-navy)">Work that takes longer to review than it took to make.</p>
+  <p style="font-size: 1.25rem; margin-top: 1.4rem; color: var(--dm-navy)">Hand it to a colleague, and you’ve dropped a slop bomb.</p>
 </div>
-
-<div style="position: absolute; bottom: 1.2rem; left: 3.5rem; font-size: 0.75rem; color: #8a88a3">After Dex Horthy's resolutions, gist.github.com/dexhorthy</div>
 
 <style>
-.res42a { margin-top: 1.6rem; display: flex; flex-direction: column; gap: 0.7rem; width: 58%; }
-.row42a { display: grid; grid-template-columns: 15rem 3rem 1fr; align-items: baseline; font-size: 1.3rem; }
-.win42a { font-weight: 700; color: #543edc; }
-.over42a { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; color: #8a88a3; }
-.lose42a { color: #8a88a3; }
-.slop42a { position: absolute; right: 3rem; top: 9rem; width: 30%; padding: 1.1rem 1.3rem; border-left: 4px solid #543edc; background: #faf9ff; border-radius: 0 8px 8px 0; transition: opacity 0.4s; }
-.cap42a { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; letter-spacing: 0.14em; color: var(--dm-purple); margin-bottom: 0.4rem; }
+.cap42a { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; letter-spacing: 0.14em; color: var(--dm-purple); }
+.res42a { margin-top: 0.8rem; }
+.res42a p { margin: 0.55rem 0 0; font-size: 1.6rem; line-height: 1.3; color: #8a88a3; }
+.res42a b { color: var(--dm-navy); }
+.src42a { margin-top: 1.6rem; font-size: 0.8rem; color: #8a88a3; }
 </style>
 
 <!--
